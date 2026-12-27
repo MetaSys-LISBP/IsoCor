@@ -149,7 +149,7 @@ def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, 
     The legacy solver returns one estimate even if the composition is not
     uniquely determined. Report only identified fractions in that situation.
     """
-    from .generalized_corrector import space
+    from .identifiability import space
     record = dict(sample=sample, metabolite=label[0], derivative=label[1],
                   dataset="MS", tracer_order=[tracer], role="result")
     if len(label)>2:

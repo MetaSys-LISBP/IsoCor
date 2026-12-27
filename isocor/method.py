@@ -9,50 +9,87 @@ and isotope conventions.
 import csv
 import io
 import json
-import math
 import re
 
-import numpy as np
 from collections import defaultdict, OrderedDict
 from pathlib import Path
-from .generalized_corrector import GeneralizedMetaboliteCorrector, require, composition, HR, positive, _freeze
-from .measurement_validation import isotopologue_index
+from .generalized_corrector import GeneralizedMetaboliteCorrector, _freeze
+from .base import require, composition
+from .measurements import COLUMNS, identifier, targets, channel, template_channels
 from .response_matrix import MatrixCache
-from .experiment_file import DEFS, definition, records
-from .advanced import save
-from .table import field
+from .file_io import records, field, save
 
-COLUMNS = {
-    "sample",
-    "metabolite",
-    "derivative",
-    "fragment",
-    "precursor_isotopologue",
-    "precursor_mz",
-    "isotopologue",
-    "mz",
-    "area",
-    "group",
-    "response",
-    "resolution",
-    "precursor_resolution",
-    "isotopic_inchi",
-    "precursor_isotopic_inchi",
-    "mz_min",
-    "mz_max",
-    "precursor_mz_min",
-    "precursor_mz_max",
-    "theoretical_mz",
-    "theoretical_precursor_mz",
-}
-METHOD = (DEFS - {"tracers"}) | {
-    "molecule_id",
-    "fragment_inchi",
-    "precursor_resolution",
-    "precursor_model",
-    "precursor_reference",
-    "derivative",
-}
+# Accepted ion and fragment properties. Tracer settings belong to a correction run.
+ION = {"charge", "mz", "resolution", "reference", "model", "formula"}
+METHOD = ION | {"metabolite", "name", "inchi", "fragment", "derivative_formula",
+                "fragment_derivative", "atoms", "conditional_fit", "molecule_id",
+                "fragment_inchi", "precursor_resolution", "precursor_model",
+                "precursor_reference", "derivative"} | {"fragment_" + k for k in ION}
+
+
+def definition(rows, tracers):
+    """Combine rows describing one precursor into GeneralizedMetaboliteCorrector keyword arguments.
+
+    Precursor properties may be repeated or supplied once. A disagreement
+    indicates that two methods are sharing an identifier. Keep every product
+    separate even when several products have exactly the same formula.
+    """
+
+    def ion(data, prefix=""):
+        """Read either precursor settings or their fragment-prefixed equivalents."""
+
+        def value(k):
+            return field(data, prefix + k)
+
+        require(
+            value("charge") and value("formula"),
+            f"Provide {prefix}formula and {prefix}charge",
+        )
+        d = {"charge": int(value("charge"))}
+        for k in ("mz", "resolution", "reference", "model"):
+            if value(k):
+                d[k] = value(k) if k == "model" else float(value(k))
+        return d
+
+    names = list(tracers)
+    require(names and len(names) == len(set(names)), "List the tracers once each")
+    cfg = dict(
+        formula=field(rows, "formula"),
+        derivative=field(rows, "derivative_formula"),
+        precursor=ion(rows),
+        tracers=tracers,
+        conditional_fit=field(rows, "conditional_fit", "least_squares"),
+    )
+    tracer_elements = [t.lstrip("0123456789") for t in names]
+    frags = {}
+    for r in rows:
+        name = r.get("fragment") or "MS"
+        require(name not in frags, "Duplicate fragment " + name)
+        if name == "MS":
+            require(
+                not any(
+                    v for k, v in r.items() if k.startswith("fragment_") or k == "atoms"
+                ),
+                "Name the product ion in fragment",
+            )
+            frags[name] = dict(
+                formula=cfg["formula"], derivative=cfg["derivative"], **cfg["precursor"]
+            )
+        else:
+            d = frags[name] = dict(
+                formula=r.get("fragment_formula", ""),
+                derivative=r.get("fragment_derivative", ""),
+                **ion([r], "fragment_"),
+            )
+            # An ion such as PO3 in a carbon labelling experiment retains
+            # no tracer sites. An empty map then specifies the loss exactly.
+            if not any(el in composition(d["formula"]) for el in tracer_elements):
+                d["atoms"] = []
+            if r.get("atoms"):
+                d["atoms"] = [v.strip() for v in r["atoms"].split(",")]
+    if set(frags) != {"MS"}:
+        cfg["fragments"] = frags
+    return cfg
 
 
 def find_method(path, database=None):
@@ -76,22 +113,6 @@ def save_sources(out, sources):
     stem = re.sub("_res$", "", out.stem)
     for name, data in sources.items():
         out.with_name(stem + "_" + name).write_bytes(data)
-
-
-def identifier(e, base, f, counts):
-    """Append the isotope-count layer to the supplied precursor or product InChI."""
-    layer = []
-    for (element, tracer), count in zip(e.tr.items(), counts):
-        size = (e.parent if f is None else e.parts[f][0])[element]
-        if not size:
-            continue
-        masses = list(map(float, e.db[element]["mass"]))
-        avg = round(sum(x * y for x, y in zip(masses, e.nat[element])))
-        heavy = next(m for m in masses if round(m) == int(tracer[: -len(element)]))
-        for n, m in ((count, heavy), (size - count, masses[0])):
-            if n:
-                layer.append(f"({element}{n}{round(m-avg):+d})")
-    return base + ("/a" + ",".join(layer) if layer else "")
 
 
 def annotations(e, inchis):
@@ -149,119 +170,6 @@ def _build_annotations(e, inchis):
         for (t, n), ids in marginal.items():
             add(title + f"/{t}={n} marginal", " | ".join(sorted(ids)))
     return labels
-
-
-def targets(e, f, base):
-    """Calculate nominal shifts, exact tracer m/z values and identifiers.
-
-    These are the target peaks of ideal tracer isotopologues. The full
-    natural isotope and impurity clusters enter the correction matrix later."""
-    spec = e.q if f is None else e.fragments[f]
-    peaks = defaultdict(set)
-    for state in e.states:
-        v = e.counts(state, f)
-        exact = sum(n * m for n, m in zip(v, e.delta.values()))
-        nominal = sum(n * round(m / 1e9) for n, m in zip(v, e.delta.values()))
-        x = spec["mz"] + exact / 1e9 / abs(spec["charge"])
-        peaks[nominal, x].add(identifier(e, base, f, v))
-    return [(n, x, " | ".join(sorted(ids))) for (n, x), ids in sorted(peaks.items())]
-
-
-def groups(peaks, spec):
-    """Group theoretical tracer targets by nominal mass or resolution.
-
-    At finite resolving power merge intersecting extraction regions.
-    This conservative grouping avoids assigning the same mass to multiple
-    automatically generated observations. Explicit integration limits can
-    describe other acquisition conventions."""
-    result = []
-    for n, x, ids in peaks:
-        if spec.get("resolution"):
-            width = HR.RES_FORMULAS[spec.get("model", "constant")](
-                x,
-                positive(float(spec["resolution"])),
-                positive(float(spec.get("reference", 200))),
-            )
-            lo, hi = x - width, x + width
-            merge = result and lo <= result[-1][1]
-        else:
-            lo = hi = x
-            merge = result and result[-1][2] == n
-        if merge:
-            result[-1][1] = max(result[-1][1], hi)
-            result[-1][3].append(x)
-            result[-1][4].append(ids)
-        else:
-            result.append([lo, hi, n, [x], [ids]])
-    return result
-
-
-def channel(row, prefix, peaks, spec, ppm):
-    """Convert one integrated peak into a channel understood by GeneralizedMetaboliteCorrector.
-
-    Explicit m/z limits specify an effective rectangular response. Otherwise
-    find the theoretical target region by index or observed m/z. The ppm
-    tolerance determines assignment, not the physical resolving power."""
-    index = row.get(prefix + "isotopologue", "")
-    mass = row.get(prefix + "mz", "")
-    lo = row.get(prefix + "mz_min", "")
-    hi = row.get(prefix + "mz_max", "")
-    if lo or hi:
-        require(lo and hi and not index, "Specify both m/z limits without an index")
-        return f"{lo}:{hi}"
-    if prefix and not mass and index in ("", "all"):
-        return "all"
-    require(
-        bool(index) != bool(mass),
-        "Supply either " + prefix + "mz or " + prefix + "isotopologue",
-    )
-    if row.get(prefix + "resolution"):
-        spec = dict(
-            spec,
-            resolution=positive(float(row[prefix + "resolution"])),
-            model="constant",
-        )
-    if index:
-        n = isotopologue_index(index)
-        if not spec.get("resolution"):
-            return f"M+{n}"
-        choices = [g for g in groups(peaks, spec) if g[2] == n]
-        require(
-            len(choices) == 1, "Multiple or missing peaks for M+" + index + ". Use m/z."
-        )
-    else:
-        x = positive(float(mass))
-        tol = max(0.00000051, x * positive(ppm) * 1e-6)
-        choices = [
-            g for g in groups(peaks, spec) if min(g[3]) - tol <= x <= max(g[3]) + tol
-        ]
-        require(
-            len(choices) == 1,
-            f"Unmatched or ambiguous m/z {x}. Check charge, resolution or integration limits.",
-        )
-        if not spec.get("resolution"):
-            return f"M+{choices[0][2]}"
-    lo, hi, n, xs, ids = choices[0]
-    return f"{lo}:{float(np.nextafter(hi, math.inf))}"
-
-
-def template_channels(peaks, spec, prefix):
-    """Represent a resolvable peak by its m/z or an unresolved group by its limits.
-
-    Nominal acquisition uses integer mass increments. Theoretical masses
-    and isotope-count identifiers are informational columns."""
-    for lo, hi, n, xs, ids in groups(peaks, spec):
-        values = {prefix + "isotopic_inchi": " | ".join(ids)}
-        if spec.get("resolution") and len(xs) == 1:
-            values[prefix + "mz"] = f"{xs[0]:.10f}"
-        else:
-            if spec.get("resolution"):
-                values[prefix + "mz_min"] = repr(lo)
-                values[prefix + "mz_max"] = repr(float(np.nextafter(hi, math.inf)))
-            else:
-                values[prefix + "isotopologue"] = str(n)
-            values["theoretical_" + prefix + "mz"] = " | ".join(f"{x:.10f}" for x in xs)
-        yield values
 
 
 def run_method(
@@ -394,12 +302,11 @@ def run_method(
                 }
                 require(ts, "None of the selected tracer elements is present")
                 for r in rows:
-                    r["tracers"] = ",".join(ts)
                     for key in ("resolution", "model", "reference"):
                         if r.get("precursor_" + key):
                             r[key] = r["precursor_" + key]
-                cfg = definition(rows)
-                cfg.update(tracers=ts, isotopes=dict(isotope_data))
+                cfg = definition(rows, ts)
+                cfg.update(isotopes=dict(isotope_data))
                 if conditional_fit is not None:
                     cfg["conditional_fit"] = conditional_fit
                 if derivative:
@@ -527,7 +434,7 @@ def run_method(
                                  field(rows, "molecule_id"), sources))
                 continue
             if assess:
-                from .generalized_corrector import space
+                from .identifiability import space
 
                 result = space(e.matrix(channels))[1]
             else:

@@ -7,15 +7,12 @@ in scripts or incorporate IsoCor into a data processing pipeline.
 Method-based corrections
 ========================
 
-IsoCor installs two correction commands. Use ``isocor3`` for the general
-method-based interface described below, and ``isocorcli`` for established
-single-tracer MS commands. The separate entry points preserve existing
-scripts and options. Both commands ship with the same installation.
+Use ``isocorcli`` for all corrections, including MS and MS/MS with one or several tracers. IsoCor uses the method description and correction options to select the workflow. The established single-tracer MS commands and their output format remain supported.
 
 From the repository directory, correct the high-resolution
 multiple-tracer MS example::
 
-    isocor3 examples/MS/Multiple_13C_15N_high_resolution/Measurements.tsv -t 13C -t 15N -p 13C=0.01,0.99 -p 15N=0.005,0.995 -n 13C -n 15N --resolution 100000 -o corrected.tsv
+    isocorcli examples/MS/Multiple_13C_15N_high_resolution/Measurements.tsv -t 13C -t 15N -p 13C=0.01,0.99 -p 15N=0.005,0.995 -n --resolution 100000 -o corrected.tsv
 
 Method.dat is located beside the measurements by default. Supply
 ``--method`` to select another file. The same command with
@@ -24,7 +21,7 @@ an output ending in .json saves the complete diagnostics.
 For selected precursor measurements, use the same options and
 provide precursor analyser settings independently when needed::
 
-    isocor3 examples/MSMS_selected_precursors/Multiple_13C_15N_high_Q1_low_product/Measurements.tsv -t 13C -t 15N -p 13C=0.01,0.99 -p 15N=0.005,0.995 -n 13C -n 15N --precursor-resolution 100000 --bounds -o corrected.json
+    isocorcli examples/MSMS_selected_precursors/Multiple_13C_15N_high_Q1_low_product/Measurements.tsv -t 13C -t 15N -p 13C=0.01,0.99 -p 15N=0.005,0.995 -n --precursor-resolution 100000 --bounds -o corrected.json
 
 Here the product resolution is nominal. For an Orbitrap product
 at resolving power 60 000 at m/z 200, use
@@ -32,7 +29,7 @@ at resolving power 60 000 at m/z 200, use
 
 Generate a template for an acquisition::
 
-    isocor3 examples/MSMS_selected_precursors/Multiple_13C_15N_low_resolution/Method.dat --template --selected -t 13C -t 15N -o template.tsv
+    isocorcli examples/MSMS_selected_precursors/Multiple_13C_15N_low_resolution/Method.dat --template --selected -t 13C -t 15N -o template.tsv
 
 Omit --selected for intact MS and complete precursor transmission.
 Use --assess and a JSON destination to report calibrated design rank
@@ -41,8 +38,7 @@ before fitting areas. Enter a sample name in each template row
 supply --method when assessing it. This diagnostic assumes a common
 calibrated signal scale. For a method correction the isotope and
 optional derivative tables can be placed beside the method; the
-packaged tables are otherwise used. The GUI correction-settings
-JSON is not the same as the direct corrector JSON configuration.
+packaged tables are otherwise used. Select alternative isotope and derivative files with ``-I`` and ``-D``.
 
 Joint correction of multiple datasets
 =====================================
@@ -51,7 +47,7 @@ From the repository directory, run the :ref:`joint example <tutorial_joint>`::
 
     isocorcli examples/Joint_MS_MSMS/MS.tsv --add examples/Joint_MS_MSMS/MSMS.tsv -t 13C -t 15N --bounds -o joint_results
 
-The same multi-file command is accepted by ``isocor3``. Repeat
+Repeat
 ``--add`` for further files. The output must be a new directory in an
 existing folder. Each file has independent signal scales. By default
 the matching sample and metabolite names are corrected jointly.
@@ -78,19 +74,20 @@ Options
 
    * - Option
      - Contents
-   * - config
-     - Measurements TSV (correction), Method.dat (template) or
-       JSON configuration (with measurements as a second positional argument).
+   * - inputdata
+     - Measurements TSV (correction) or Method.dat (template).
    * - -o, --output
-     - Required destination.
+     - Destination for results or a template. If omitted, method-based correction prints JSON and template generation prints TSV to standard output.
    * - --method
      - Explicit method file path.
    * - -t, --tracer
      - Repeat for each tracer isotope, defaults to 13C.
    * - -p, --purity
-     - Repeat for each tracer, format isotope=comma-separated fractions.
-   * - -n, --natural
-     - Repeat with each tracer isotope for which natural abundance is corrected.
+     - Repeat for each tracer, format isotope=comma-separated fractions. For one tracer, the isotope prefix may be omitted.
+   * - -n, --correct_NA_tracer
+     - Correct natural abundance of all selected tracer elements.
+   * - --natural TRACER
+     - Correct natural abundance of only the specified tracer element(s). Repeat for each relevant tracer.
    * - --resolution, --model, --reference
      - Product or intact ion resolving power, model and reference m/z.
    * - --precursor-resolution, --precursor-model, --precursor-reference
@@ -104,10 +101,10 @@ Options
    * - --assess
      - Save matrix diagnostics rather than corrected fractions (JSON).
 
-Run ``isocor3 --help`` for the method-based argument list, including
-``--add``, ``--separate`` and ``--exact``. The established
-``isocorcli`` options remain supported. It dispatches the method-based
-multi-file command when ``--add`` is used.
+Run ``isocorcli --help`` for the full list of options, including
+``--add``, ``--separate`` and ``--exact``. For example, use
+``--natural 13C`` to correct the natural abundance of carbon but not
+nitrogen in a double-labeling experiment.
 
 MS with a metabolite database
 =============================
@@ -116,7 +113,7 @@ For single-tracer MS with Metabolites.dat::
 
     isocorcli examples/MS/Single_13C_fumarate_low_resolution/Measurements.tsv -M examples/MS/Single_13C_fumarate_low_resolution/Metabolites.dat -D examples/MS/Single_13C_fumarate_low_resolution/Derivatives.dat -I examples/MS/Single_13C_fumarate_low_resolution/Isotopes.dat -t 13C
 
-The results are written to standard output. Redirect to a TSV file
+The results of this single-tracer MS workflow are written to standard output. Redirect to a TSV file
 to save them. Default databases are located in the home isocordb
 directory. The command accepts tracer purity with -p, correction
 of the natural abundance of the tracer element with -n, and

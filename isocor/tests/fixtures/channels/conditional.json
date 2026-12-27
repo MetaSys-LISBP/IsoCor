@@ -1,0 +1,53 @@
+{
+  "configuration": {
+    "formula": "C2",
+    "tracers": {
+      "13C": {
+        "natural": false
+      }
+    },
+    "fragments": {
+      "F": {
+        "formula": "C"
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "M+0",
+      "product": "M+0",
+      "area": "1.0",
+      "group": "M+0",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "M+1",
+      "product": "M+0",
+      "area": "0.4",
+      "group": "M+1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "M+1",
+      "product": "M+1",
+      "area": "0.6",
+      "group": "M+1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "M+2",
+      "product": "M+1",
+      "area": "1.0",
+      "group": "M+2",
+      "response": "1"
+    }
+  ]
+}

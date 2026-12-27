@@ -344,7 +344,7 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
                 ion.pop(k,None)
         data = self.controls.settings()
         db = {}
-        from ..advanced import read
+        from ..file_io import read
         for r in sorted(read(self.controls.isotope_path,","),key=lambda r:float(r["mass"])):
             d = db.setdefault(r["element"],dict(mass=[],abundance=[]))
             for k in d:

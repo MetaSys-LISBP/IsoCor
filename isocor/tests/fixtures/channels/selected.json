@@ -1,0 +1,94 @@
+{
+  "configuration": {
+    "formula": "C2N",
+    "derivative": "",
+    "precursor": {
+      "charge": 1
+    },
+    "tracers": {
+      "13C": {},
+      "15N": {}
+    },
+    "fragments": {
+      "F1": {
+        "charge": 1,
+        "formula": "C2",
+        "derivative": ""
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+0",
+      "product": "M+0",
+      "area": "5.8509118155383995",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+1",
+      "product": "M+0",
+      "area": "4.9149475744616",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+1",
+      "product": "M+1",
+      "area": "4.0693595369232",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+2",
+      "product": "M+1",
+      "area": "3.0886216830767994",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+2",
+      "product": "M+2",
+      "area": "2.0360486475384",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+3",
+      "product": "M+2",
+      "area": "1.0401107424615998",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    }
+  ]
+}

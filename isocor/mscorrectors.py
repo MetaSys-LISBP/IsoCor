@@ -14,7 +14,8 @@ from decimal import Decimal as D
 import numpy as np
 from scipy.optimize import fmin_l_bfgs_b
 from isocor.base import LabelledChemical, InterfaceMSCorrector
-from isocor.high_resolution import SingleTracerMassKernel
+from isocor.isotope_clusters import SingleTracerMassKernel
+from isocor.resolution import RES_FORMULAS
 from isocor.least_squares import direct_solution
 
 logger = logging.getLogger(__name__)
@@ -376,12 +377,7 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
     """
     # Registered resolution formulas to compute local resolution
     # parameters: molecular weight (mw), resolution (res) at mass-to-charge ratio (at_mz)
-    RES_FORMULAS = {
-        "orbitrap": lambda mw, res, at_mz: 1.66*mw**(3/2)/(res*math.sqrt(at_mz)),
-        "ft-icr": lambda mw, res, at_mz: 1.66*mw**2/(res*at_mz),
-        "constant": lambda mw, res, at_mz: 1.66*mw/res,
-        "datafile": lambda mw, res, at_mz: 1.66*mw/res
-    }
+    RES_FORMULAS = RES_FORMULAS
 
     def __init__(self, formula, tracer, resolution, mz_of_resolution, resolution_formula_code, charge, **kwargs):
         max_peaks = kwargs.pop("max_peaks", 200000)
@@ -691,4 +687,3 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         else:
             correction_matrix = self._correctionmatrix_combination()
         return correction_matrix
-

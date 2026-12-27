@@ -65,7 +65,7 @@ information (see :doc:`definitions` for the terminology):
 
 IsoCor reads integrated areas, not raw instrument files. Peak detection and
 integration must have been performed before correction. The first two items
-are described in :doc:`experiment`. A method file (usually ``Method.dat``)
+are described in :doc:`input_files`. A method file (usually ``Method.dat``)
 can be prepared once by the analytical platform and reused for all samples
 measured by the same method. The method is independent of the labeling
 experiment: the tracer and its purity are selected when performing the
@@ -235,8 +235,7 @@ Other interfaces
 ================
 
 The same correction workflows are available from the command line and
-Python. Use ``isocorcli`` for the established single-tracer MS commands;
-``isocor3`` provides the method-based correction and template operations
-without changing the original command's options (:doc:`cli`). Use
-:doc:`library_doc` to call the corrections directly from Python. Existing
-IsoCor v2 files and calls remain supported.
+Python. Use ``isocorcli`` for single- and multiple-isotope labeling,
+MS and MS/MS correction, and theoretical measurements templates
+(:doc:`cli`). Use :doc:`library_doc` to call the corrections directly
+from Python. Existing IsoCor v2 files and calls remain supported.

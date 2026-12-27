@@ -3,10 +3,11 @@
 import csv
 import math
 from pathlib import Path
-from isocor.method import COLUMNS, METHOD
-from isocor.experiment_file import records
-from isocor.generalized_corrector import require
-from isocor.measurement_validation import peak_area, isotopologue_index
+from isocor.method import METHOD
+from isocor.measurements import COLUMNS
+from isocor.file_io import records
+from isocor.base import require
+from isocor.measurements import peak_area, isotopologue_index
 
 
 def locate_method(path, default_db):

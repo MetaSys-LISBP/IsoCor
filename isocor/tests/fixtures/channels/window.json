@@ -1,0 +1,83 @@
+{
+  "configuration": {
+    "formula": "CN",
+    "precursor": {
+      "mz": 120,
+      "charge": 2,
+      "profiles": {
+        "gate": [
+          [
+            120,
+            0
+          ],
+          [
+            120.498,
+            1
+          ],
+          [
+            120.502,
+            0.75
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      }
+    },
+    "tracers": {
+      "13C": {},
+      "15N": {}
+    },
+    "fragments": {
+      "F": {
+        "formula": "C",
+        "mz": 50
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "all",
+      "product": "49.9:50.1",
+      "area": "6.9251"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "all",
+      "product": "50.9:51.1",
+      "area": "3.0749000000000004"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "120.49:120.51",
+      "product": "49.9:50.1",
+      "area": "2.982304208"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "120.49:120.51",
+      "product": "50.9:51.1",
+      "area": "2.035364208"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "~gate",
+      "product": "49.9:50.1",
+      "area": "2.885855091957618"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F",
+      "precursor": "~gate",
+      "product": "50.9:51.1",
+      "area": "1.5675589606630436"
+    }
+  ]
+}

@@ -9,10 +9,10 @@ import pytest
 from scipy.optimize import least_squares
 
 import isocor
-from isocor.experiment import Experiment
+from isocor import GeneralizedMetaboliteCorrector
 from isocor.mscorrectors import HighResMetaboliteCorrector as HR
 from isocor.qc import fit_warnings
-from isocor.ui.experiment_cli import main as isocor3
+from isocor.ui.isocorcli import start_cli
 
 ISOTOPES = {e: {k: [float(x) for x in v[k]] for k in ("mass", "abundance")}
             for e, v in HR.DEFAULT_ISODATA.items()}
@@ -59,7 +59,7 @@ def design(seed, high):
     precursor = dict(charge=r.choice([1, -1, 2]))
     if high:
         precursor.update(resolution=r.choice([30000, 140000, 1e6]))
-    experiment = Experiment(formula(parent), {TRACERS[e]: dict(config[e]) for e in chosen},
+    experiment = GeneralizedMetaboliteCorrector(formula(parent), {TRACERS[e]: dict(config[e]) for e in chosen},
                             fragments=fragments, derivative=formula(derivative),
                             precursor=precursor)
     return r, experiment, parent, derivative, config, kept
@@ -102,7 +102,7 @@ def simulate(seed, noise):
 
 # A. Consistent data that the linear programme used to declare infeasible.
 def test_consistent_data_are_not_rejected():
-    e = Experiment(
+    e = GeneralizedMetaboliteCorrector(
         "C2N2H1O2", {"18O": {"purity": [0, 0, 1], "natural": True}}, derivative="C1H2",
         fragments={
             "F0": dict(formula="C2N1H1", derivative="C1", atoms=["C2", "C1", "N2", "H1"]),
@@ -312,8 +312,8 @@ def test_noisy_data_rejected_when_exact_is_requested(tmp_path):
 def test_noisy_batch_from_command_line(tmp_path, monkeypatch):
     path = write_noisy(tmp_path, samples=("S1", "S2", "S3"))
     out = tmp_path / "out.tsv"
-    monkeypatch.setattr("sys.argv", ["isocor3", str(path), "-n", "13C", "-o", str(out)])
-    isocor3()
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(path), "--natural", "13C", "-o", str(out)])
+    start_cli()
     with out.open(newline="") as handle:
         assert {r["sample"] for r in csv.DictReader(handle, delimiter="\t")} == {"S1", "S2", "S3"}
 
@@ -323,16 +323,16 @@ def test_poor_fit_is_reported_on_the_command_line(tmp_path, monkeypatch, capsys)
     text = path.read_text().replace("728202.083528", "72820.2083528")
     path.write_text(text)
     out = tmp_path / "out.tsv"
-    monkeypatch.setattr("sys.argv", ["isocor3", str(path), "-n", "13C", "-o", str(out)])
-    isocor3()
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(path), "--natural", "13C", "-o", str(out)])
+    start_cli()
     assert "X, S1 — approximate fit" in capsys.readouterr().err
 
 
 def test_good_noisy_fit_is_not_reported(tmp_path, monkeypatch, capsys):
     path = write_noisy(tmp_path)
     out = tmp_path / "out.tsv"
-    monkeypatch.setattr("sys.argv", ["isocor3", str(path), "-n", "13C", "-o", str(out)])
-    isocor3()
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(path), "--natural", "13C", "-o", str(out)])
+    start_cli()
     assert "approximate fit" not in capsys.readouterr().err
 
 
@@ -340,7 +340,7 @@ def test_uninformative_spectrum_does_not_matter():
     """A one-channel spectrum is 100 % whatever x: it must not change anything."""
     fragments = {"F12": dict(formula="C2", charge=1, atoms=["C1", "C2"]),
                  "F3": dict(formula="C1", charge=1, atoms=["C3"])}
-    e = Experiment("C3", {"13C": {"natural": False}}, fragments=fragments)
+    e = GeneralizedMetaboliteCorrector("C3", {"13C": {"natural": False}}, fragments=fragments)
     rows = [dict(fragment="F12", precursor="all", product=f"M+{i}", area=a)
             for i, a in enumerate([50, 30, 20])]
     alone = e.correct(rows, bounds=True)
@@ -372,7 +372,7 @@ def test_unexplained_spectrum_is_excluded_and_reported(noise):
 
 def precursor_missed_by_ms(ms, extra=()):
     """C3 ion: intact-ion areas and an MS/MS spectrum of the M+2 precursor."""
-    e = Experiment("C3", {"13C": {"natural": False}}, fragments={
+    e = GeneralizedMetaboliteCorrector("C3", {"13C": {"natural": False}}, fragments={
         "MS": dict(formula="C3", charge=1),
         "F": dict(formula="C2", charge=1, atoms=["C1", "C2"])})
     rows = [dict(fragment="MS", group="MS", precursor="all", product=f"M+{i}", area=a)
@@ -425,7 +425,7 @@ def test_solver_iteration_limits_are_not_fatal(monkeypatch):
 
     e, rows, x = simulate(24, 0)
     expected = e.correct(rows)
-    monkeypatch.setattr("isocor.experiment.nnls", exhausted)
+    monkeypatch.setattr("isocor.composition_fitting.nnls", exhausted)
     result = e.correct(rows)
     for a, b in zip(expected["quantities"], result["quantities"]):
         if a["fraction"] is not None:
@@ -434,7 +434,7 @@ def test_solver_iteration_limits_are_not_fatal(monkeypatch):
 
 def test_independently_scaled_spectra_keep_all_possible_precursors(monkeypatch):
     """An exact minimizer on a boundary must not exclude measured spectra."""
-    from isocor import generalized_corrector as gc
+    from isocor import composition_fitting as gc
 
     original = gc._best_composition
 
@@ -447,7 +447,7 @@ def test_independently_scaled_spectra_keep_all_possible_precursors(monkeypatch):
 
     monkeypatch.setattr(gc, "_best_composition", boundary)
 
-    e = Experiment(
+    e = GeneralizedMetaboliteCorrector(
         "C2N",
         {"13C": {"natural": False}, "15N": {"natural": False}},
         fragments={
@@ -499,7 +499,7 @@ def test_missing_signal_feasibility_with_overlapping_states(
     monkeypatch, possible
 ):
     """Recover a possible signal, but never invent an absent state."""
-    from isocor import generalized_corrector as gc
+    from isocor import composition_fitting as gc
 
     x = np.array([.5, .5, 0.])
 

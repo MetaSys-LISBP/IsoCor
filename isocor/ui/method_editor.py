@@ -4,13 +4,13 @@ from tkinter import ttk, filedialog, messagebox
 from functools import wraps
 from copy import copy
 from pathlib import Path
-from ..advanced import save
+from ..file_io import save
 from .method_controls import MethodControls
 from .isocorgui import IsotopeControlsMixin
 from .fraction_ranges import FractionRanges
 from concurrent.futures import ThreadPoolExecutor
 
-from isocor.generalized_corrector import require, composition
+from isocor.base import require, composition
 from .method_draft import MethodFile, name, simulate, generate_draft
 
 def channel_key(rows, options):

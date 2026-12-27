@@ -6,9 +6,8 @@ import numpy as np
 import pytest
 
 import isocor
-from isocor.advanced import run
-from isocor.experiment import Experiment
-from isocor.ui.experiment_cli import main as isocor3
+from isocor import GeneralizedMetaboliteCorrector
+from isocor.ui.isocorcli import start_cli
 
 FRAGMENTS = {"MS": dict(formula="C3", charge=1),
              "F12": dict(formula="C2", charge=1, atoms=["C1", "C2"]),
@@ -22,7 +21,7 @@ BAD = {"MS": [13678.399889, 729355.120723, 178999.966323, 85087.867121],
 
 def measurements(samples):
     """Rows of the requested samples; "good" ones are exactly consistent."""
-    e = Experiment("C3", TRACERS, fragments=FRAGMENTS)
+    e = GeneralizedMetaboliteCorrector("C3", TRACERS, fragments=FRAGMENTS)
     channels = list(e.template())
     good = e.matrix(channels) @ np.full(len(e.states), 1e5 / len(e.states))
     rows = []
@@ -50,14 +49,11 @@ def method_files(folder, samples, name="Method.dat"):
         "conditional_fit\n" + "".join(
             f"X\tC3\t1\t{row}\texact\n"
             for row in ("MS\t\t\t", "F12\tC2\t1\tC1,C2", "F23\tC2\t1\tC2,C3")))
-    columns = ["sample", "metabolite", "fragment",
-               "isotopologue" if name == "Method.dat" else "product", "area"]
-    if name != "Method.dat":
-        columns.insert(3, "precursor")
     rows = measurements(samples)
     for row in rows:
-        row["fragment"] = "" if row["fragment"] == "MS" and name == "Method.dat" else row["fragment"]
-    return write_tsv(folder / "measurements.tsv", rows, columns)
+        row["fragment"] = "" if row["fragment"] == "MS" else row["fragment"]
+    return write_tsv(folder / "measurements.tsv", rows,
+                     ["sample", "metabolite", "fragment", "isotopologue", "area"])
 
 
 def check(results):
@@ -73,23 +69,18 @@ def check(results):
 SAMPLES = ("good1", "bad", "good2")
 
 
-@pytest.mark.parametrize("name", ["Method.dat", "experiment.dat"])
+@pytest.mark.parametrize("name", ["Method.dat", "Custom_method.dat"])
 def test_method_files(name, tmp_path):
     path = method_files(tmp_path, SAMPLES, name)
-    out = tmp_path / "out.tsv"
-    kwargs = dict(tracers=TRACERS) if name == "Method.dat" else {}
-    if name == "experiment.dat":
-        text = (tmp_path / name).read_text().replace("conditional_fit", "conditional_fit\ttracers")
-        (tmp_path / name).write_text(text.replace("\texact\n", "\texact\t13C\n"))
-    results = isocor.correct_file(path, **kwargs)
+    results = isocor.correct_file(path, method=tmp_path / name, tracers=TRACERS)
     check(results["X"])
 
 
 def test_command_line_writes_all_samples(tmp_path, monkeypatch, capsys):
     path = method_files(tmp_path, SAMPLES)
     out = tmp_path / "out.tsv"
-    monkeypatch.setattr("sys.argv", ["isocor3", str(path), "-n", "13C", "-o", str(out)])
-    isocor3()
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(path), "--natural", "13C", "-o", str(out)])
+    start_cli()
     with out.open(newline="") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     assert {r["sample"] for r in rows} == set(SAMPLES)
@@ -99,13 +90,14 @@ def test_command_line_writes_all_samples(tmp_path, monkeypatch, capsys):
     assert "Not corrected" in report and "Inconsistent" in report
 
 
-def test_json_configuration(tmp_path):
-    (tmp_path / "config.json").write_text(json.dumps(dict(
-        formula="C3", tracers=TRACERS, fragments=FRAGMENTS, conditional_fit="exact")))
-    rows = measurements(SAMPLES)
-    path = write_tsv(tmp_path / "m.tsv", rows,
-                     ["sample", "fragment", "precursor", "product", "area"])
-    check(run(tmp_path / "config.json", path))
+def test_in_memory_batch():
+    from collections import defaultdict
+    e = GeneralizedMetaboliteCorrector("C3", TRACERS, fragments=FRAGMENTS,
+                                      conditional_fit="exact")
+    samples = defaultdict(list)
+    for row in measurements(SAMPLES):
+        samples[row["sample"]].append(row)
+    check(e.correct_samples(samples))
 
 
 def test_joint_correction(tmp_path):

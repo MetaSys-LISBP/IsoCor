@@ -1,9 +1,9 @@
-import isocor.ui.isocorgui
-import isocor.ui.isocorcli
+"""Start the command-line or graphical interface."""
 import sys
 
-# start CLI if arguments provided, otherwise switch to GUI
 if len(sys.argv) > 1:
-    isocor.ui.isocorcli.start_cli()
+    from isocor.ui.isocorcli import start_cli
+    start_cli()
 else:
-    isocor.ui.isocorgui.start_gui()
+    from isocor.ui.isocorgui import start_gui
+    start_gui()

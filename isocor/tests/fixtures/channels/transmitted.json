@@ -1,0 +1,58 @@
+{
+  "configuration": {
+    "formula": "C2N",
+    "derivative": "",
+    "precursor": {
+      "charge": 1
+    },
+    "tracers": {
+      "13C": {},
+      "15N": {}
+    },
+    "fragments": {
+      "F1": {
+        "charge": 1,
+        "formula": "C2",
+        "derivative": ""
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "all",
+      "product": "M+0",
+      "area": "10.76585939",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "all",
+      "product": "M+1",
+      "area": "7.157981219999999",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "all",
+      "product": "M+2",
+      "area": "3.07615939",
+      "formula": "C2N",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "fragment_formula": "C2",
+      "fragment_charge": "1"
+    }
+  ]
+}

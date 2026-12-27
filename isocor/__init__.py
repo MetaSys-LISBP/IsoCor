@@ -12,7 +12,8 @@ from isocor.mscorrectors import LowResMetaboliteCorrector, HighResMetaboliteCorr
 
 # The MS/MS model accepts in-memory channel records and has no GUI dependencies.
 # Keep the three established v2 names above as direct imports, including the factory.
-from isocor.generalized_corrector import GeneralizedMetaboliteCorrector, Experiment, ion_mz
+from isocor.generalized_corrector import GeneralizedMetaboliteCorrector
+from isocor.base import ion_mz
 
 
 def correct_file(measurements, *, bounds=False, assess=False, method=None, output=None, **options):
@@ -36,18 +37,15 @@ def correct_file(measurements, *, bounds=False, assess=False, method=None, outpu
         returned by GeneralizedMetaboliteCorrector.correct(). With assess=True, the values
         describe the calibrated response matrix.
 
-    If no Method.dat is found, the experiment.dat format is supported.
     Omit output to perform the correction entirely in memory.
     """
     # Keep optional file readers out of the import path of the v2 API.
     from .method import find_method, run_method
     selected_method=method or find_method(measurements,options.get("database"))
-    if selected_method:
-        return run_method(measurements,selected_method,output,bounds=bounds,assess=assess,**options)
-    if options or output:
-        raise ValueError("Provide Method.dat for these options.")
-    from .experiment_file import calculate, load_batch
-    return calculate(load_batch(measurements), bounds=bounds, assess=assess)
+    if not selected_method:
+        raise ValueError("Provide Method.dat or place it beside the measurements.")
+    return run_method(measurements,selected_method,output,bounds=bounds,assess=assess,**options)
+
 
 def measurements_template(method, output=None, **options):
     """List theoretically measurable tracer channels for a method.
@@ -64,3 +62,5 @@ from .datasets import correct_datasets
 
 from .qc import write_qc_report
 from .design import design_method, export_design
+
+from .examples import save_examples

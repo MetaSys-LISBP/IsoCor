@@ -6,10 +6,13 @@ import csv
 import json
 import numpy as np
 
-from .advanced import save
-from .experiment_file import definition, records
-from .generalized_corrector import GeneralizedMetaboliteCorrector, require, space, positive, response
-from .method import METHOD, targets, template_channels, channel, field
+from .file_io import save, records, field
+from .method import METHOD, definition
+from .generalized_corrector import GeneralizedMetaboliteCorrector
+from .base import require, positive
+from .identifiability import space
+from .resolution import response
+from .measurements import targets, template_channels, channel
 
 GOALS = {"joint": "Joint precursor fractions", "nominal": "Nominal precursor fractions",
          "enrichment": "Mean precursor enrichments", "marginal": "Per-tracer distributions",
@@ -52,13 +55,13 @@ def _model(ion, fragments, tracers, isotopes):
     # fragment quantities comparable across designs with different atom maps.
     """Build a common labeling-state basis for all proposed acquisitions."""
     require(ion.get("name") and ion["name"].strip()==ion["name"] and tracers, "Specify the metabolite and tracers.")
-    rows = [dict(ion, tracers=",".join(tracers))]
+    rows = [dict(ion)]
     for f in fragments:
         require(f.get("fragment") and "/" not in f["fragment"] and f["fragment"].lower() != "ms",
                 "Give each fragment a unique name without /, other than MS.")
         rows.append(dict(rows[0], **f))
-    cfg = definition(rows)
-    cfg.update(tracers=tracers, isotopes=isotopes)
+    cfg = definition(rows, tracers)
+    cfg.update(isotopes=isotopes)
     return GeneralizedMetaboliteCorrector(**cfg)
 
 
@@ -268,7 +271,7 @@ def design_method(ion, tracers, candidates, fragments=(), goals=("joint",), comb
     require(all(not any(c in str(v) for c in "\r\n\t") for d in [ion,*fragments] for v in d.values()),
             "Remove tabs and line breaks from ion fields.")
     if isotopes is None:
-        from .advanced import read
+        from .file_io import read
         isotopes = {}
         for r in sorted(read(Path(__file__).parent/"data"/"Isotopes.dat",","),key=lambda r:float(r["mass"])):
             d = isotopes.setdefault(r["element"],dict(mass=[],abundance=[]))

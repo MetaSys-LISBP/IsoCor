@@ -1,0 +1,100 @@
+{
+  "configuration": {
+    "formula": "C3H8NO2",
+    "precursor": {
+      "mz": 90.054955,
+      "charge": 1,
+      "resolution": 120000,
+      "model": "orbitrap",
+      "reference": 200
+    },
+    "tracers": {
+      "13C": {
+        "purity": [
+          0.01,
+          0.99
+        ]
+      },
+      "15N": {
+        "purity": [
+          0.005,
+          0.995
+        ]
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@90.0549550000",
+      "area": "7.765720338265368",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@91.0519898950",
+      "area": "6.781851684795844",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@91.0583098350",
+      "area": "6.1129026297532",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@92.0553447300",
+      "area": "5.097041843808324",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@92.0616646700",
+      "area": "4.048207621215801",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@93.0586995650",
+      "area": "3.031938506346314",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@93.0650195050",
+      "area": "1.972712239723392",
+      "group": "MS",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@94.0620544000",
+      "area": "1.0010799205322654",
+      "group": "MS",
+      "response": "1"
+    }
+  ]
+}

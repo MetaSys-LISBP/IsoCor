@@ -1,6 +1,0 @@
-{
-  "formula": "C3H4O6P",
-  "precursor": {"charge": -1},
-  "tracers": {"13C": {}},
-  "fragments": {"Phosphate": {"formula": "PO3", "charge": -1}}
-}

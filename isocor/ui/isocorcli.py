@@ -1,4 +1,5 @@
 import argparse
+import json
 import isocor as hr
 import isocor.ui.isocordb
 from isocor.ui.isocordb import legacy_results_frame
@@ -10,6 +11,23 @@ import sys
 
 
 def process(args):
+    """Run the original single-tracer MS workflow and its stdout format."""
+    # The unified parser collects repeated options. This workflow requires
+    # one tracer and one purity vector, just as the original CLI did.
+    if isinstance(args.tracer, list):
+        if len(args.tracer) != 1:
+            raise ValueError("Provide one tracer for this MS workflow.")
+        args.tracer = args.tracer[0]
+    purity = getattr(args, "tracer_purity", None)
+    if purity and isinstance(purity[0], str):
+        if len(purity) != 1:
+            raise ValueError("Provide one purity vector for this MS workflow.")
+        value = purity[0]
+        if "=" in value:
+            tracer, value = value.split("=", 1)
+            if tracer != args.tracer:
+                raise ValueError("Unknown tracer purity.")
+        args.tracer_purity = [float(item) for item in value.split(",")]
     # create logger (should be root to catch all 'mscorrectors' loggers)
     logger = logging.getLogger()
     formatter = logging.Formatter(
@@ -236,36 +254,169 @@ def process(args):
 
 
 def parseArgs():
-    parser = argparse.ArgumentParser(argument_default=argparse.SUPPRESS,
-                                     description='correction of MS data for naturally occurring isotopes')
-
-    parser.add_argument("inputdata", help="measurements file to process")
-    parser.add_argument("-M", type=str, help="path to metabolites database")
-    parser.add_argument("-D", type=str, help="path to derivatives database")
-    parser.add_argument("-I", type=str, help="path to isotopes database")
-
-    parser.add_argument("-t", "--tracer", type=str, required=True,
-                        help='the isotopic tracer (e.g. "13C")')
-    parser.add_argument("-r", "--resolution", type=float,
-                        help='HR only: resolution of the mass spectrometer (e.g. "1e4")')
-    parser.add_argument("-m", "--mz_of_resolution", type=float,
-                        help='HR only: mz at which resolution is given (e.g. "400")')
-    parser.add_argument("-f", "--resolution_formula_code", type=str,
-                        choices=hr.HighResMetaboliteCorrector.RES_FORMULAS, help="HR only: spectrometer formula code")
-    parser.add_argument("-p", "--tracer_purity", type=lambda s: [float(item) for item in s.split(',')],
-                        help="purity vector of the tracer")
-    parser.add_argument("-n", "--correct_NA_tracer",
-                        help="flag to correct tracer natural abundance", action='store_true')
-    parser.add_argument("-v", "--verbose",
-                        help="flag to enable verbose logs", action='store_true')
-    parser.add_argument("--report", metavar="HTML", help="Save a standalone quality-control report (stdout is unchanged).")
+    """Build the single correction CLI, retaining the original MS options."""
+    parser = argparse.ArgumentParser(
+        argument_default=argparse.SUPPRESS,
+        description="Correct MS and MS/MS measurements for naturally occurring isotopes and tracer purity.")
+    parser.add_argument("inputdata", help="Measurements file, or Method.dat with --template")
+    parser.add_argument("-M", help="Path to the metabolites or method database")
+    parser.add_argument("-D", help="Path to the optional derivatives database")
+    parser.add_argument("-I", help="Path to the isotopes database")
+    parser.add_argument("--method", help="Path to Method.dat (otherwise located beside the measurements)")
+    parser.add_argument("-t", "--tracer", action="append",
+                        help="Isotopic tracer, e.g. 13C; repeat for multiple tracers")
+    parser.add_argument("-p", "--tracer_purity", "--purity", action="append",
+                        help="Purity vector, e.g. 0.01,0.99 or 13C=0.01,0.99; repeat per tracer")
+    parser.add_argument("-n", "--correct_NA_tracer", action="store_true",
+                        help="Correct natural abundance of all selected tracer elements")
+    parser.add_argument("--natural", action="append", metavar="TRACER",
+                        help="Correct natural abundance of this tracer; repeat per tracer")
+    parser.add_argument("-r", "--resolution", type=float, help="MS or product analyser resolving power")
+    parser.add_argument("-m", "--mz_of_resolution", "--reference", type=float,
+                        help="Reference m/z for resolving power")
+    parser.add_argument("-f", "--resolution_formula_code", "--model",
+                        choices=hr.HighResMetaboliteCorrector.RES_FORMULAS, help="Resolution model")
+    parser.add_argument("--precursor-resolution", type=float, help="Precursor analyser resolving power")
+    parser.add_argument("--precursor-reference", type=float, help="Precursor reference m/z")
+    parser.add_argument("--precursor-model", choices=("constant", "orbitrap", "ft-icr"),
+                        help="Precursor resolution model")
+    parser.add_argument("-o", "--output", help="Method-based results (TSV or JSON), template or new output folder")
+    parser.add_argument("--template", action="store_true", help="Generate a theoretical measurements TSV")
+    parser.add_argument("--selected", action="store_true", help="Include precursor selections in the template")
+    parser.add_argument("--bounds", action="store_true", help="Compute feasible ranges for unresolved fractions")
+    parser.add_argument("--assess", action="store_true", help="Assess calibrated response information (JSON)")
+    parser.add_argument("--ppm", type=float, help="Tolerance for matching measured and theoretical m/z (default 5)")
+    parser.add_argument("--add", action="append", metavar="MEASUREMENTS",
+                        help="Add an acquisition with its own adjacent Method.dat; repeat as needed")
+    parser.add_argument("--separate", action="store_true", help="Process added files independently")
+    parser.add_argument("--exact", action="store_true", help="Require compatible independently scaled spectra")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose logs")
+    parser.add_argument("--report", metavar="HTML", help="Save a standalone quality-control report (original MS workflow)")
     return parser
 
 
+def _method_options(args, parser):
+    """Interpret identical tracer and resolution options for method-based correction."""
+    from ..base import require
+    tracers = getattr(args, "tracer", None) or ["13C"]
+    natural = getattr(args, "natural", [])
+    require(len(tracers) == len(set(tracers)) and set(natural) <= set(tracers),
+            "Check tracer names")
+    settings = {t: dict(natural=getattr(args, "correct_NA_tracer", False) or t in natural)
+                for t in tracers}
+    for entry in getattr(args, "tracer_purity", []):
+        if "=" in entry:
+            tracer, value = entry.split("=", 1)
+        elif len(tracers) == 1:
+            tracer, value = tracers[0], entry
+        else:
+            parser.error("For multiple tracers use --purity TRACER=VECTOR.")
+        require(tracer in settings and "purity" not in settings[tracer], "Unknown or repeated tracer purity")
+        settings[tracer]["purity"] = list(map(float, value.split(",")))
+
+    def stage(resolution, reference, model):
+        if model == "datafile":
+            # Per-row resolving powers are already read from the measurements.
+            return {}
+        if resolution is None:
+            return {}
+        require(resolution > 0 and (reference is None or reference > 0),
+                "Specify positive resolution and reference m/z.")
+        return dict(resolution=resolution, reference=200 if reference is None else reference,
+                    model=model or "constant")
+
+    product = stage(getattr(args, "resolution", None),
+                    getattr(args, "mz_of_resolution", None),
+                    getattr(args, "resolution_formula_code", None))
+    precursor = stage(getattr(args, "precursor_resolution", None),
+                      getattr(args, "precursor_reference", None),
+                      getattr(args, "precursor_model", None))
+    databases = {name: getattr(args, flag) for name, flag in
+                 (("Isotopes.dat", "I"), ("Derivatives.dat", "D")) if hasattr(args, flag)}
+    return settings, dict(product=product, precursor=precursor, ppm=getattr(args, "ppm", 5),
+                          database_files=databases)
+
+
+def _run_method_cli(args, parser, method):
+    """Execute the same file-based correction and template API as the GUI."""
+    from ..method import run_method
+    from ..qc import fit_warnings
+
+    path = Path(args.inputdata)
+    output = getattr(args, "output", None)
+    tracers, options = _method_options(args, parser)
+    added = getattr(args, "add", [])
+    separate = getattr(args, "separate", False)
+    template = getattr(args, "template", False)
+    assess = getattr(args, "assess", False)
+    selected = getattr(args, "selected", False)
+    bounds = getattr(args, "bounds", False)
+    exact = getattr(args, "exact", False)
+    if separate and not added:
+        parser.error("--separate requires --add")
+    if selected and not template:
+        parser.error("--selected requires --template")
+    if template and assess:
+        parser.error("Choose either --template or --assess")
+    if added:
+        from ..datasets import correct_datasets
+        if template:
+            parser.error("--add requires measurement files")
+        jobs = [dict(measurements=f, method=method if i == 0 else None, **options)
+                for i, f in enumerate([path]+added)]
+        report = correct_datasets(jobs, tracers=tracers, combine=not separate,
+                                  fit="exact" if exact else "least_squares",
+                                  bounds=bounds, output=None if assess else output)
+        for message in fit_warnings(report["results"]):
+            print(f"Warning: {message}", file=sys.stderr)
+        if assess and output:
+            with open(output, "x", encoding="utf-8") as stream:
+                json.dump(report["comparison"], stream, indent=2)
+        elif not output:
+            print(json.dumps(report["comparison"] if assess else report["results"], indent=2, allow_nan=False))
+        return
+    if not method:
+        parser.error("Provide Method.dat or place it beside the measurements.")
+    results = run_method(None if template else path, method, output,
+                         tracers=tracers, selected=selected, bounds=bounds,
+                         assess=assess, conditional_fit="exact" if exact else None, **options)
+    if not template:
+        for message in fit_warnings(results):
+            print(f"Warning: {message}", file=sys.stderr)
+    if output is None:
+        if template:
+            import csv
+            fields = list(dict.fromkeys(k for row in results for k in row))
+            writer = csv.DictWriter(sys.stdout, fields, delimiter="\t")
+            writer.writeheader()
+            writer.writerows(results)
+        else:
+            print(json.dumps(results, indent=2, allow_nan=False))
+
+
 def start_cli():
-    if any(arg == "--add" or arg.startswith("--add=") for arg in sys.argv[1:]):
-        from .experiment_cli import main
-        return main()
+    """Select the supported file workflow without changing the original MS syntax."""
+    from ..method import find_method
     parser = parseArgs()
     args = parser.parse_args()
-    process(args)
+    method = getattr(args, "method", None)
+    # An explicit original -M invocation stays on the published MS pipeline
+    # unless an additional option specifically requests method-based correction.
+    new_options = ("method", "output", "template", "selected", "bounds", "assess",
+                   "add", "separate", "exact", "natural", "ppm", "precursor_resolution",
+                   "precursor_reference", "precursor_model")
+    requested = any(hasattr(args, name) for name in new_options)
+    requested = requested or len(getattr(args, "tracer", [])) > 1
+    if getattr(args, "template", False):
+        method = method or getattr(args, "M", None) or args.inputdata
+    elif requested:
+        method = method or getattr(args, "M", None) or find_method(args.inputdata)
+    elif not hasattr(args, "M"):
+        method = find_method(args.inputdata)
+    if method or requested:
+        if hasattr(args, "report"):
+            parser.error("--report is for the original MS workflow. Method-based correction saves its report with -o.")
+        return _run_method_cli(args, parser, method)
+    if not hasattr(args, "tracer"):
+        parser.error("the following arguments are required: -t/--tracer")
+    return process(args)

@@ -71,7 +71,7 @@ def test_invalid_predictions_have_no_residual(bad):
 
 
 def test_missing_vs_measured_zero(tmp_path):
-    e = isocor.Experiment(formula="C2",precursor={"charge":1},tracers={"13C":{"natural":False}})
+    e = isocor.GeneralizedMetaboliteCorrector(formula="C2",precursor={"charge":1},tracers={"13C":{"natural":False}})
     rows = [dict(fragment="MS",precursor="all",product=f"M+{i}",area=v)
             for i,v in enumerate([20.,0.,""])]
     r = e.correct(rows,bounds=True)

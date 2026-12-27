@@ -14,6 +14,7 @@ from scipy.optimize import linprog as reference_linprog, nnls
 from isocor import MetaboliteCorrectorFactory, GeneralizedMetaboliteCorrector
 from isocor.least_squares import PreparedLeastSquares, direct_solution
 from isocor import generalized_corrector as gc
+from isocor import identifiability as ident
 from isocor.method import annotations, _build_annotations
 from isocor.ui.isocordb import EnvComputing, legacy_results_frame
 
@@ -132,7 +133,7 @@ def test_bounds_duplicate_cache_and_sample_specific_constraints(p,monkeypatch):
     def track(*args,**kwargs):
         calls.append(True)
         return reference_linprog(*args,**kwargs)
-    monkeypatch.setattr(gc,"linprog",track)
+    monkeypatch.setattr(ident,"linprog",track)
     lp = gc.PreparedBounds(A,b)
     for sign, value in [(1., 0.),(-1., -p)]:
         c = np.array([sign,0.,0.,0.])
@@ -274,7 +275,7 @@ def test_group_index_matches_original_sorted_iteration(tmp_path,useformula):
         writer=csv.DictWriter(stream,rows[0].keys(),delimiter="\t")
         writer.writeheader();writer.writerows(rows)
     env=EnvComputing();env.registerDatafile(path,useformula)
-    from isocor.measurement_validation import area_vector,isotopologue_index
+    from isocor.measurements import area_vector,isotopologue_index
     for label in env.getLabelsList(useformula):
         n=len(label);valid=[];errors=[]
         for key,frame in env._groupbyDatafile:
@@ -314,7 +315,7 @@ def test_exact_zero_bound_requires_a_feasible_witness(monkeypatch):
     def track(*args,**kwargs):
         calls.append(True)
         return reference_linprog(*args,**kwargs)
-    monkeypatch.setattr(gc,"linprog",track)
+    monkeypatch.setattr(ident,"linprog",track)
     c=np.array([0.,0.,1.])
     # The known feasible composition proves a zero lower bound.
     assert gc.PreparedBounds(A,b,feasible=x).minimum(c,details=True)==(0.,"computed")

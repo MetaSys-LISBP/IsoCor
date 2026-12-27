@@ -1,0 +1,74 @@
+{
+  "configuration": {
+    "formula": "C2N",
+    "tracers": {
+      "13C": {},
+      "15N": {}
+    },
+    "fragments": {
+      "F1": {
+        "formula": "C2",
+        "atoms": [
+          "C1",
+          "C2"
+        ]
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+0",
+      "product": "M+0",
+      "area": "5.8509118155383995",
+      "group": "F1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+1",
+      "product": "M+0",
+      "area": "4.9149475744616",
+      "group": "F1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+1",
+      "product": "M+1",
+      "area": "4.0693595369232",
+      "group": "F1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+2",
+      "product": "M+1",
+      "area": "3.0886216830767994",
+      "group": "F1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+2",
+      "product": "M+2",
+      "area": "2.0360486475384",
+      "group": "F1",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "F1",
+      "precursor": "M+3",
+      "product": "M+2",
+      "area": "1.0401107424615998",
+      "group": "F1",
+      "response": "1"
+    }
+  ]
+}

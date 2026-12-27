@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from isocor.advanced import save
-from isocor.generalized_corrector import require
-from isocor.experiment_file import records
+from isocor.file_io import save
+from isocor.base import require
+from isocor.file_io import records
 from isocor.method import METHOD, run_method
 from isocor.qc import fit_warnings
 

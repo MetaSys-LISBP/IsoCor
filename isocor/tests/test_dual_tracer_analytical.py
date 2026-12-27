@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from isocor import GeneralizedMetaboliteCorrector as Experiment
+from isocor import GeneralizedMetaboliteCorrector
 
 
 @pytest.mark.parametrize("carbon,nitrogen", [(1.0, 1.0), (0.99, 0.99), (0.91, 0.97)])
@@ -31,7 +31,7 @@ def test_CN(carbon, nitrogen, natural_C, natural_N, acquisition):
         fragments = None
         expected = [m00, np.add(m10, m11), m21]
         pairs = [("all", "M+0"), ("all", "M+1"), ("all", "M+2")]
-    e = Experiment(
+    e = GeneralizedMetaboliteCorrector(
         "CN",
         {
             "13C": dict(purity=[1 - u, u], natural=natural_C),

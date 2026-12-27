@@ -147,7 +147,7 @@ same ion definitions.
 Channel labels and custom acquisition responses
 ================================================
 
-When using GeneralizedMetaboliteCorrector directly or describing an ion in JSON,
+When using GeneralizedMetaboliteCorrector directly,
 each measurement records fragment (MS for an intact ion),
 precursor, product, area, optional group and response. The
 precursor and product channel labels support:
@@ -176,22 +176,32 @@ of {"mz": 120, "charge": 2, "profiles": {"gate": [[120, 0],
 m/z and transmission (0 to 1); the response is zero outside the
 specified range.
 
-The JSON interface is available via isocor.advanced.load and
-isocor.advanced.run. A JSON object uses the GeneralizedMetaboliteCorrector constructor
-keys. A fragments value may also be the path to a TSV describing
-fragment, formula and optional atoms, derivative, charge, mz,
-resolution, model and reference. An isotopes value may be the path
-to a CSV isotope database. Relative paths refer to the configuration
-file. Use ``isocor3 config.json measurements.tsv -o results.json``
-for the equivalent correction from the command line.
-The ``isocor/tests/fixtures/advanced`` directory contains workflows using
-explicit channels, profiles and independently normalized spectra.
+Measured transmission profiles are specified directly in the Python
+corrector. For example, the following model evaluates the fraction of a
+one-carbon ion transmitted by a measured precursor selection curve:
 
-A self-contained experiment.dat is also supported by correct_file
-when Method.dat is absent. See the example in the ``isocor/tests/fixtures/experiment``
-folder. Its tab-separated rows describe ion formulas, tracers and
-purity/natural settings, with explicit precursor and product
-channel labels in the measurements.
+.. code-block:: python
+
+    from isocor import GeneralizedMetaboliteCorrector
+
+    corrector = GeneralizedMetaboliteCorrector(
+        "C", {"13C": {"natural": False}},
+        precursor={"mz": 12, "charge": 1,
+                   "profiles": {"gate": [[12, 1], [13, 0.75], [14, 0]]}},
+        fragments={"F": {"formula": "C", "charge": 1}},
+    )
+    channels = [
+        {"fragment": "F", "precursor": "~gate", "product": "M+0", "area": 70},
+        {"fragment": "F", "precursor": "~gate", "product": "M+1", "area": 30},
+    ]
+    matrix = corrector.matrix(channels)
+    result = corrector.correct(channels, bounds=True)
+
+The transmission curve is accounted for when constructing the matrix.
+For ordinary file-based corrections, use Method.dat and the measurements
+file, with :func:`isocor.correct_file`. The test suite also contains
+in-memory channel examples with different transmission profiles and
+independently normalized spectra.
 
 .. toctree::
    :maxdepth: 1

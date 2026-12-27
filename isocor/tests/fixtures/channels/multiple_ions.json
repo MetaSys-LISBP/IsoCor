@@ -1,0 +1,330 @@
+{
+  "Alanine": {
+    "configuration": {
+      "formula": "C3H8NO2",
+      "derivative": "",
+      "precursor": {
+        "charge": 1
+      },
+      "tracers": {
+        "13C": {
+          "natural": true,
+          "purity": [
+            0.01,
+            0.99
+          ]
+        },
+        "15N": {
+          "natural": true,
+          "purity": [
+            0.005,
+            0.995
+          ]
+        }
+      },
+      "conditional_fit": "least_squares",
+      "fragments": {
+        "Ala44": {
+          "formula": "C2H6N",
+          "derivative": "",
+          "charge": 1,
+          "resolution": 60000.0,
+          "reference": 200.0,
+          "model": "orbitrap",
+          "atoms": [
+            "C2",
+            "C3",
+            "N1"
+          ]
+        }
+      }
+    },
+    "measurements": [
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+0",
+        "product": "@44.0494756173",
+        "area": "15025.33325453"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+1",
+        "product": "@44.0494756173",
+        "area": "7640.98161586"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+1",
+        "product": "@45.0465105123",
+        "area": "13737.71797643"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+1",
+        "product": "@45.0528304523",
+        "area": "12935.07996963"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+2",
+        "product": "@44.0494756173",
+        "area": "69.32307794"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+2",
+        "product": "@45.0465105123",
+        "area": "6370.44107473"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+2",
+        "product": "@45.0528304523",
+        "area": "5307.23450682"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+2",
+        "product": "@46.0498653473",
+        "area": "11613.06965205"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+2",
+        "product": "@46.0561852873",
+        "area": "10055.5760112"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@44.0494756173",
+        "area": "31.38335806"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@45.0465105123",
+        "area": "62.7716119"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@45.0528304523",
+        "area": "58.41873088"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@46.0498653473",
+        "area": "4002.86444135"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@46.0561852873",
+        "area": "2643.57182926"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+3",
+        "product": "@47.0532201823",
+        "area": "8778.81192501"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@44.0494756173",
+        "area": "0.08260765"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@45.0465105123",
+        "area": "26.16304504"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@45.0528304523",
+        "area": "21.79418176"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@46.0498653473",
+        "area": "51.69236929"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@46.0561852873",
+        "area": "43.9438509"
+      },
+      {
+        "metabolite": "Alanine",
+        "sample": "S1",
+        "fragment": "Ala44",
+        "precursor": "M+4",
+        "product": "@47.0532201823",
+        "area": "1383.95125606"
+      }
+    ]
+  },
+  "PEP": {
+    "configuration": {
+      "formula": "C3H4O6P",
+      "derivative": "",
+      "precursor": {
+        "charge": -1
+      },
+      "tracers": {
+        "13C": {
+          "natural": true
+        }
+      },
+      "conditional_fit": "least_squares",
+      "fragments": {
+        "Phosphate": {
+          "formula": "PO3",
+          "derivative": "",
+          "charge": -1,
+          "atoms": []
+        }
+      }
+    },
+    "measurements": [
+      {
+        "metabolite": "PEP",
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "47688.59475173"
+      },
+      {
+        "metabolite": "PEP",
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "25725.98817147"
+      },
+      {
+        "metabolite": "PEP",
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+2",
+        "product": "M+0",
+        "area": "15490.98622443"
+      },
+      {
+        "metabolite": "PEP",
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+3",
+        "product": "M+0",
+        "area": "10194.33860385"
+      }
+    ]
+  },
+  "Fumarate": {
+    "configuration": {
+      "formula": "C4H3O4",
+      "derivative": "",
+      "precursor": {
+        "charge": -1,
+        "resolution": 70000.0,
+        "reference": 200.0,
+        "model": "orbitrap"
+      },
+      "tracers": {
+        "13C": {
+          "natural": true
+        }
+      },
+      "conditional_fit": "least_squares"
+    },
+    "measurements": [
+      {
+        "metabolite": "Fumarate",
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@115.0036821565",
+        "area": "31609.26968072"
+      },
+      {
+        "metabolite": "Fumarate",
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@116.0070369915",
+        "area": "26976.5897784"
+      },
+      {
+        "metabolite": "Fumarate",
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@117.0103918265",
+        "area": "20270.65728774"
+      },
+      {
+        "metabolite": "Fumarate",
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@118.0137466615",
+        "area": "13517.95309096"
+      },
+      {
+        "metabolite": "Fumarate",
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@119.0171014965",
+        "area": "6764.25779361"
+      }
+    ]
+  }
+}

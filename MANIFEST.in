@@ -1,4 +1,4 @@
-include LICENSE.md README.md CHANGELOG.md requirements-docs.txt readthedocs.yaml
+include LICENSE.md README.md requirements-docs.txt readthedocs.yaml
 recursive-include isocor/data *.dat *.tsv *.zip
 recursive-include doc *.rst *.py *.png *.zip *.html Makefile make.bat
 recursive-include examples *.tsv *.json *.dat *.md *.py *.html

@@ -40,7 +40,7 @@ For every tutorial:
 If an explicitly selected method from a previous example remains
 active, use **Databases > Reset file selections** (close the preceding
 measurements first if needed). See :ref:`first_correction` for the
-detailed procedure, :doc:`experiment` for preparing your own data,
+detailed procedure, :doc:`input_files` for preparing your own data,
 and :doc:`outputs` for reading the result.
 
 .. _tutorial_ms:

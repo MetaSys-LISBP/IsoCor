@@ -163,7 +163,7 @@ the method, and verify that areas are finite, nonnegative numbers.
 Reference population files and method files are not measurements,
 and Excel workbooks cannot be loaded directly. For a newly generated
 blank template, enter the sample names and measured areas first.
-The error message indicates the problem; see :doc:`experiment`.
+The error message indicates the problem; see :doc:`input_files`.
 
 How should I specify the mass resolution?
 -----------------------------------------

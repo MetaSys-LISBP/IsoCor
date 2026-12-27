@@ -167,7 +167,7 @@ can be a nominal mass (M+1), an m/z value associated with a resolved target,
 or an explicit m/z interval. A selected-precursor MS/MS **transition**
 combines a precursor channel and product channel (e.g. M+2 to M+1). The
 integrated area is the sum of the contributions of all isotope species
-transmitted and detected in those channels. See :doc:`experiment`.
+transmitted and detected in those channels. See :doc:`input_files`.
 
 Labelable atoms and derivatives
 ===============================

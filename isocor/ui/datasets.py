@@ -8,7 +8,7 @@ from tkinter import ttk, messagebox
 
 from ..datasets import correct_datasets
 from ..qc import fit_warnings
-from ..generalized_corrector import require
+from ..base import require
 from .input_files import locate_method, validate
 
 

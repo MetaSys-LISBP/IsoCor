@@ -1,0 +1,55 @@
+{
+  "configuration": {
+    "formula": "C3H4O6P",
+    "precursor": {
+      "charge": -1
+    },
+    "tracers": {
+      "13C": {}
+    },
+    "fragments": {
+      "Phosphate": {
+        "formula": "PO3",
+        "charge": -1
+      }
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "Phosphate",
+      "precursor": "M+0",
+      "product": "M+0",
+      "area": "47688.59475173",
+      "group": "Phosphate",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "Phosphate",
+      "precursor": "M+1",
+      "product": "M+0",
+      "area": "25725.98817147",
+      "group": "Phosphate",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "Phosphate",
+      "precursor": "M+2",
+      "product": "M+0",
+      "area": "15490.98622443",
+      "group": "Phosphate",
+      "response": "1"
+    },
+    {
+      "sample": "S1",
+      "fragment": "Phosphate",
+      "precursor": "M+3",
+      "product": "M+0",
+      "area": "10194.33860385",
+      "group": "Phosphate",
+      "response": "1"
+    }
+  ]
+}

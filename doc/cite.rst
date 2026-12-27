@@ -1,13 +1,13 @@
 How to cite
 ***********
 
-Thank you for using IsoCor and citing us in your work!
+Thank you for using IsoCor and citing it in your work!
 
 IsoCor: isotope correction of MS and MS/MS data in single- and multiple-isotope
 labeling experiments. [Reference to be added when available.]
 
-Authors
-=======
+Author
+======
 
 Pierre Millard
 

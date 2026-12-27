@@ -37,10 +37,11 @@ General isotope correction
 .. autoclass:: isocor.generalized_corrector.GeneralizedMetaboliteCorrector
    :members:
 
-.. autofunction:: isocor.experiment.ion_mz
+.. autofunction:: isocor.ion_mz
 
-JSON and explicit-channel interface
-------------------------------------
+MS method design and reports
+----------------------------
 
-.. automodule:: isocor.advanced
-   :members: load_config, load, read, run, export, save
+.. autofunction:: isocor.design_method
+
+.. autofunction:: isocor.write_qc_report

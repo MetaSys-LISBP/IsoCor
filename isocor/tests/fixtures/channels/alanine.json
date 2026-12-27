@@ -1,0 +1,122 @@
+{
+  "configuration": {
+    "formula": "C3H8NO2",
+    "derivative": "",
+    "precursor": {
+      "charge": 1,
+      "resolution": 120000.0,
+      "model": "orbitrap",
+      "reference": 200.0
+    },
+    "tracers": {
+      "13C": {},
+      "15N": {}
+    }
+  },
+  "measurements": [
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@90.0549549217",
+      "area": "767321.707391",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@91.0519898167",
+      "area": "676662.596835",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@91.0583097567",
+      "area": "606613.067169",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@92.0553446517",
+      "area": "511130.50861",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@92.0616645917",
+      "area": "405319.666783",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@93.0586994867",
+      "area": "307706.742495",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@93.0650194267",
+      "area": "202742.779572",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    },
+    {
+      "sample": "S1",
+      "fragment": "MS",
+      "precursor": "all",
+      "product": "@94.0620543217",
+      "area": "103648.552645",
+      "formula": "C3H8NO2",
+      "charge": "1",
+      "tracers": "13C,15N",
+      "resolution": "120000",
+      "reference": "200",
+      "model": "orbitrap"
+    }
+  ]
+}

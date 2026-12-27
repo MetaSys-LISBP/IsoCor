@@ -1,4 +1,0 @@
-metabolite	formula	charge	fragment	fragment_formula	fragment_charge	atoms	fragment_resolution	fragment_reference	fragment_model	tracers	purity_13C	purity_15N	resolution	model	reference
-Alanine	C3H8NO2	1	Ala44	C2H6N	1	C2,C3,N1	60000	200	orbitrap	13C,15N	0.01,0.99	0.005,0.995			
-PEP	C3H4O6P	-1	Phosphate	PO3	-1					13C					
-Fumarate	C4H3O4	-1								13C			70000	orbitrap	200

@@ -14,7 +14,8 @@ import pytest
 from scipy.stats import binom
 
 from isocor import GeneralizedMetaboliteCorrector, correct_file
-from isocor.response_matrix import MatrixBuilder, Peaks, MatrixCache
+from isocor.response_matrix import MatrixBuilder, MatrixCache
+from isocor.isotope_clusters import Peaks
 
 
 def label(name, precursor, product, response=1):

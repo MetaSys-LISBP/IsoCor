@@ -6,8 +6,10 @@ from pathlib import Path
 import json
 import numpy as np
 
-from .advanced import save
-from .generalized_corrector import GeneralizedMetaboliteCorrector, require, require_some_corrected
+from .file_io import save
+from .generalized_corrector import GeneralizedMetaboliteCorrector
+from .base import require
+from .composition_fitting import require_some_corrected
 from .method import annotations, run_method, find_method
 
 

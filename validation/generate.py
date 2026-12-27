@@ -17,7 +17,7 @@ from operator import mul
 import re
 
 import isocor
-from isocor.advanced import save
+from isocor.file_io import save
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"
 DATA = Path(isocor.__file__).parent / "data"
@@ -177,7 +177,7 @@ def generate(case):
         if fragment:
             truth["transition/F/" + label(a) + " -> " + label(b)] += fraction
         # The forward calculation uses explicit atomic isotope assignments.
-        # It never invokes Experiment.matrix or the correction solver.
+        # It never invokes GeneralizedMetaboliteCorrector.matrix or the correction solver.
         distributions = []
         for atom in atoms:
             e = element(atom)

@@ -256,7 +256,7 @@ class EnvComputing(object):
         so numerical output can contain blank corrected fractions rather
         than silently dropping the sample or inventing a missing measurement.
         """
-        from ..measurement_validation import isotopologue_index, area_vector
+        from ..measurements import isotopologue_index, area_vector
 
         valid, errors = [], []
         length = 2 if useformula else 3

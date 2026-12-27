@@ -9,8 +9,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from isocor import GeneralizedMetaboliteCorrector, Experiment, correct_file
-from isocor.generalized_corrector import FitError, retained_atoms, space
+from isocor import GeneralizedMetaboliteCorrector, correct_file
+from isocor.composition_fitting import FitError
+from isocor.base import retained_atoms
+from isocor.identifiability import space
 from isocor.qc import diagnostics, fit_warnings, write_qc_report
 from isocor.ui.input_files import validate
 from isocor.ui.method_draft import generate_draft, simulate
@@ -50,7 +52,7 @@ def test_single_channel_requires_positive_precursor(fit, precursor_present, tmp_
     # A pure M+2 precursor necessarily produces an M+1 one-carbon fragment.
     # Its measured intensity has an independent scale, but cannot come from
     # a population with absolutely no M+2 precursors.
-    e=Experiment("C2", {"13C":{"natural":False}}, fragments={
+    e=GeneralizedMetaboliteCorrector("C2", {"13C":{"natural":False}}, fragments={
         "MS":{"formula":"C2"}, "F":{"formula":"C","atoms":["C1"]}}, conditional_fit=fit)
     rows=[measurement("MS","all",f"M+{i}",a) for i,a in
           enumerate([90,0,10] if precursor_present else [100,0,0])]
@@ -148,14 +150,15 @@ def test_rank_deficient_and_ill_conditioned():
     _,d=space(np.diag([1.,1e-7,0.]))
     assert d["rank"]==2 and d["ill_conditioned"] and d["effective_condition"]==pytest.approx(1e7)
 
-def test_public_corrector_alias():
-    from isocor.experiment import Experiment as old
-    assert old is Experiment is GeneralizedMetaboliteCorrector
+def test_public_generalized_corrector():
+    import isocor
+    from isocor.generalized_corrector import GeneralizedMetaboliteCorrector
+    assert isocor.GeneralizedMetaboliteCorrector is GeneralizedMetaboliteCorrector
 
 
 def test_documented_partial_example(tmp_path, monkeypatch):
     """Test the analytically defined MS M+2 contradiction through the CLI."""
-    from isocor.ui.experiment_cli import main
+    from isocor.ui.isocorcli import start_cli
     folder=Path(__file__).resolve().parents[2]/"examples/Quality_control_partial"
     r=correct_file(folder/"Measurements.tsv",bounds=True,tracers={"13C":{"natural":False}})["X"]
     assert {s:x["fit_status"] for s,x in r.items()}=={
@@ -164,8 +167,8 @@ def test_documented_partial_example(tmp_path, monkeypatch):
         q={x["quantity"]:x["fraction"] for x in r[sample]["quantities"]}
         np.testing.assert_allclose([q[f"precursor/13C={i}"] for i in range(3)],expected,atol=1e-10)
     path=tmp_path/"strict.json"
-    monkeypatch.setattr("sys.argv",["isocor3",str(folder/"Measurements.tsv"),"--exact","-o",str(path)])
-    main()
+    monkeypatch.setattr("sys.argv",["isocorcli",str(folder/"Measurements.tsv"),"--exact","-o",str(path)])
+    start_cli()
     out=json.loads(path.read_text())["X"]
     assert out["Consistent"]["fit_status"]=="exact"
     assert out["Partial"]["fit_status"]=="not corrected"

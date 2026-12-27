@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import isocor
-from isocor.ui.experiment_cli import main
+from isocor.ui.isocorcli import start_cli
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 TUTORIALS = sorted((f.parents[1] / "Settings.json" for f in EXAMPLES.glob("*/*/Reference/Truth.tsv")))
@@ -45,16 +45,16 @@ def test_documented_tutorial(settings_path, tmp_path, monkeypatch):
     # The same correction is available via the CLI. This also verifies
     # the complete documented option semantics and method copy.
     out = tmp_path / "corrected.json"
-    argv = ["isocor3", str(file), "--bounds", "-o", str(out)]
+    argv = ["isocorcli", str(file), "--bounds", "-o", str(out)]
     for tracer, config in opt["tracers"].items():
         argv.extend(["-t", tracer, "-p", tracer + "=" + ",".join(map(str, config["purity"]))])
         if config["natural"]:
-            argv.extend(["-n", tracer])
+            argv.extend(["--natural", tracer])
     for prefix, stage in (("", opt["product"]), ("precursor-", opt["precursor"])):
         for name, value in stage.items():
             argv += ["--" + prefix + name, str(value)]
     monkeypatch.setattr("sys.argv", argv)
-    main()
+    start_cli()
     actual = json.loads(out.read_text())["X"]["S1"]
     assert actual["quantities"] == result["quantities"]
     assert (tmp_path / "corrected_QC.html").is_file()
@@ -76,22 +76,21 @@ def test_method_example(directory, file):
                 else:
                     assert item["fraction"] == pytest.approx(q["fraction"], abs=1e-7)
 
-@pytest.mark.parametrize("name,config", [
-    ("dual", "dual"), ("all", "dual"), ("high", "high"),
-    ("conditional", "single"), ("mapped", "mapped"), ("window", "window"),
-    ("pep", "pep"), ("alanine", None), ("selected", None), ("transmitted", None)
-])
-def test_explicit_acquisition_examples(name, config):
-    from isocor.advanced import run
-    from isocor.table import detect, configuration, correct
-    folder = Path(__file__).parent / "fixtures/advanced"
-    path = folder / (name + ".tsv")
-    if config:
-        result = run(folder / (config + ".json"), path, bounds=True)
-    else:
-        rows = detect(path)
-        cfg, _ = configuration(path, rows)
-        result = correct(cfg, rows, bounds=True)
+def correct_channels(case):
+    from collections import defaultdict
+    model = isocor.GeneralizedMetaboliteCorrector(**case["configuration"])
+    samples = defaultdict(list)
+    for row in case["measurements"]:
+        samples[row.get("sample") or "S1"].append(row)
+    return model.correct_samples(samples, bounds=True)
+
+
+@pytest.mark.parametrize("name", ["dual", "all", "high", "conditional", "mapped",
+                                  "window", "pep", "alanine", "selected", "transmitted"])
+def test_explicit_acquisition_examples(name):
+    folder = Path(__file__).parent / "fixtures/channels"
+    case = json.loads((folder / (name + ".json")).read_text())
+    result = correct_channels(case)
     expected = json.loads((folder / (name + ".results.json")).read_text())
     for sample in expected:
         actual = {q["quantity"]: q for q in result[sample]["quantities"]}
@@ -103,11 +102,13 @@ def test_explicit_acquisition_examples(name, config):
             else:
                 assert a["fraction"] is None
 
-@pytest.mark.parametrize("directory", ["experiment", "overlap"])
-def test_experiment_table(directory):
-    folder = Path(__file__).parent / "fixtures" / directory
-    actual = isocor.correct_file(folder / "measurements.tsv", bounds=True)
-    expected = json.loads((folder / "results.json").read_text())
+
+@pytest.mark.parametrize("name", ["multiple_ions", "overlapping_fragments"])
+def test_channel_batches(name):
+    folder = Path(__file__).parent / "fixtures/channels"
+    cases = json.loads((folder / (name + ".json")).read_text())
+    actual = {key: correct_channels(case) for key, case in cases.items()}
+    expected = json.loads((folder / (name + ".results.json")).read_text())
     for name in expected:
         for sample in expected[name]:
             a = {r["quantity"]: r for r in actual[name][sample]["quantities"]}

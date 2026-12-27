@@ -13,7 +13,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from isocor.method import run_method
-from isocor.generalized_corrector import require
+from isocor.base import require
 
 MODELS = {
     "orbitrap": "Orbitrap",

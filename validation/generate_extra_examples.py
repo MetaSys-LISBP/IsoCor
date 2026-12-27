@@ -12,7 +12,7 @@ import shutil
 
 import numpy as np
 import isocor
-from isocor.advanced import save
+from isocor.file_io import save
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"
 DATA = Path(isocor.__file__).parent / "data"

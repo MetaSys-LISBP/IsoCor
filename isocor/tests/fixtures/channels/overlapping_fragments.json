@@ -1,0 +1,159 @@
+{
+  "X": {
+    "configuration": {
+      "formula": "C3",
+      "derivative": "",
+      "precursor": {
+        "charge": 1
+      },
+      "tracers": {
+        "13C": {
+          "natural": true
+        }
+      },
+      "conditional_fit": "least_squares",
+      "fragments": {
+        "F12": {
+          "formula": "C2",
+          "derivative": "",
+          "charge": 1,
+          "atoms": [
+            "C1",
+            "C2"
+          ]
+        },
+        "F23": {
+          "formula": "C2",
+          "derivative": "",
+          "charge": 1,
+          "atoms": [
+            "C2",
+            "C3"
+          ]
+        }
+      }
+    },
+    "measurements": [
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "7.745937959655999",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "6.934779390344",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+1",
+        "product": "M+1",
+        "area": "9.954700820688",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+2",
+        "product": "M+1",
+        "area": "8.170264479312",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+2",
+        "product": "M+2",
+        "area": "2.085361219656",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F12",
+        "precursor": "M+3",
+        "product": "M+2",
+        "area": "1.108956130344",
+        "group": "F12",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "7.745937959655999",
+        "group": "F23",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "3.9986359203439994",
+        "group": "F23",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+1",
+        "product": "M+1",
+        "area": "12.890844290687998",
+        "group": "F23",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+2",
+        "product": "M+1",
+        "area": "5.170607949312",
+        "group": "F23",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+2",
+        "product": "M+2",
+        "area": "5.085017749656",
+        "group": "F23",
+        "response": "1"
+      },
+      {
+        "metabolite": "X",
+        "sample": "S1",
+        "fragment": "F23",
+        "precursor": "M+3",
+        "product": "M+2",
+        "area": "1.108956130344",
+        "group": "F23",
+        "response": "1"
+      }
+    ]
+  }
+}

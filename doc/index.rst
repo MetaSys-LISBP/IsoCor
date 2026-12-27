@@ -51,7 +51,7 @@ and available under the :doc:`license`.
 
 **I have labeling data and want to correct them.** Follow the
 :ref:`first_correction` in :doc:`quickstart`. Select the tutorial corresponding
-to the data you have received. See :doc:`experiment` if you need to prepare
+to the data you have received. See :doc:`input_files` if you need to prepare
 input files, :doc:`settings` to choose correction options, and :doc:`outputs`
 to read your results. The :doc:`own_data` tutorial illustrates how to
 prepare the input files from an analytical-service dataset.
@@ -110,7 +110,7 @@ to save it locally and choose the example corresponding to your acquisition.
    quickstart
    own_data
    examples
-   experiment
+   input_files
    settings
    tutorials
    joint_correction

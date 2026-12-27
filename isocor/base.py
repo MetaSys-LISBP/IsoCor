@@ -10,6 +10,7 @@ However, all *correctors* classes should inherit from the classes:
 
 import re
 import collections
+from collections import Counter
 import math
 from decimal import Decimal as D
 
@@ -402,3 +403,105 @@ class InterfaceMSCorrector(object):
         """
         raise NotImplementedError(
             "This method must be overloaded in a child class.")
+
+
+
+def require(test, msg):
+    """Reject invalid physical inputs even when Python assertions are disabled."""
+    if not test:
+        raise ValueError(msg)
+
+
+def composition(s):
+    """Parse an elemental formula into a Counter of atom counts.
+
+    An empty string represents an absent moiety. Both fragment conservation
+    and the composition of the loss are computed with Counter arithmetic.
+    Check containment before subtraction, since Counter drops negative counts.
+    """
+    require(re.fullmatch(r"([A-Z][a-z]*[0-9]*)*", s), "Invalid formula " + s)
+    c = Counter()
+    for e, n in re.findall(r"([A-Z][a-z]*)([0-9]*)", s):
+        require(int(n or 1) > 0, "Zero atom count")
+        c[e] += int(n or 1)
+    return c
+
+
+def prob(v, n):
+    """Validate an isotope distribution against the number of database masses."""
+    require(
+        len(v) == n and all(0 <= p <= 1 for p in v) and abs(sum(v) - 1) < 1e-8,
+        "Invalid isotope probabilities",
+    )
+    return tuple(v)
+
+
+def atoms(c):
+    """Assign positions within each element, e.g. C1, C2 and N1 for C2N."""
+    return {e + str(i + 1) for e, n in c.items() for i in range(n)}
+
+
+def retained_atoms(value, parent):
+    """Expand one-based atom IDs and inclusive ranges against the precursor.
+
+    Accept comma-separated text or an iterable of IDs/ranges. Validate before
+    expanding, so accidentally entering a huge endpoint cannot allocate a
+    huge list. Atom IDs designate accessible positions, not derivative atoms.
+    """
+    fields = value.split(",") if isinstance(value, str) else list(value)
+    result = []
+    seen = set()
+    for field in fields:
+        token = str(field).strip()
+        match = re.fullmatch(r"([A-Z][a-z]*)([0-9]+)(?:\s*-\s*([A-Z][a-z]*)?([0-9]+))?", token)
+        require(match, f"Invalid atom IDs: {token!r}")
+        element, start, end_element, end = match.groups()
+        start, end = int(start), int(end or start)
+        require(end_element in (None, element), f"Invalid atom IDs: different elements in {token}")
+        require(1 <= start <= end <= parent.get(element, 0),
+                f"Invalid atom IDs: {token} is outside the precursor or reversed")
+        for number in range(start, end + 1):
+            atom = f"{element}{number}"
+            require(atom not in seen, f"Invalid atom IDs: duplicate atom {atom}")
+            seen.add(atom)
+            result.append(atom)
+    return result
+
+
+def positive(x):
+    """Validate a scale, mass or denominator before using it in a ratio."""
+    require(math.isfinite(x) and x > 0, "Expected positive finite value")
+    return x
+
+
+def ion_mz(formula, charge, derivative="", isotopes=None):
+    """Compute the reference m/z of a complete ion, including electron mass.
+
+    Args:
+        formula: Composition of the ion after adduct formation and
+            protonation or deprotonation, excluding derivative atoms.
+        charge: Signed integral charge. A cation has lost electrons.
+        derivative: Additional atoms present in the measured ion.
+        isotopes: Custom isotope table in increasing order of mass.
+
+    Returns:
+        The lightest-isotope mass corrected for missing or additional
+        electrons and divided by the magnitude of the charge.
+
+    The reference used to specify instrumental resolving power is a
+    separate instrument setting. It never enters this calculation.
+    """
+    db = LabelledChemical.DEFAULT_ISODATA if isotopes is None else isotopes
+    require(
+        isinstance(charge, (float, int))
+        and not isinstance(charge, bool)
+        and float(charge).is_integer()
+        and charge != 0,
+        "Specify a nonzero signed integer charge",
+    )
+    atoms_ion = composition(formula) + composition(derivative)
+    require(atoms_ion, "Enter an ion formula")
+    for e in atoms_ion:
+        require(e in db and db[e]["mass"], "Missing isotope data for " + e)
+    mass = math.fsum(float(db[e]["mass"][0]) * n for e, n in atoms_ion.items())
+    return positive((mass - charge * 0.000548579909065) / abs(charge))

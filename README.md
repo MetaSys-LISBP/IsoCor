@@ -50,7 +50,7 @@ To combine measurements of the same sample and metabolite, load additional files
 
 After correction, open the HTML quality control report saved with the numerical results to review measurement consistency and isotope-distribution identifiability. See [interpretation of the report](doc/outputs.rst#quality-control-report).
 
-Existing IsoCor v2 files, command-line calls and Python scripts remain compatible.
+Use `isocorcli --help` for command-line correction, including MS/MS, multiple tracers and theoretical measurements templates. Existing IsoCor v2 files, command-line calls and Python scripts remain compatible.
 
 ## Documentation and examples
 
@@ -85,9 +85,11 @@ Open `doc/_build/html/index.html`. When modifying examples, run `python validati
 
 All original and extended tests are collected from `isocor/tests/`. The suite includes independent analytical solutions and covers the acquisition models, identifiability, file formats and interfaces. Run it from the source repository; a graphical display is needed for native GUI tests. Run `python validation/benchmark_matrix.py --output timings.csv` to benchmark matrix construction and reuse independently of the inverse correction.
 
+The computational code is organized by scientific purpose: `base.py` defines the chemical objects, `mscorrectors.py` contains the specialized MS correctors, and `generalized_corrector.py` handles MS and MS/MS with arbitrary supported tracer and acquisition combinations. `isotope_clusters.py` simulates mass distributions, `resolution.py` defines the instrumental response, and `response_matrix.py` constructs the correction matrices. The numerical estimation and identifiability calculations are in `least_squares.py`, `composition_fitting.py` and `identifiability.py`. File-based workflows are implemented in `method.py`, `measurements.py`, `file_io.py` and `datasets.py`.
+
 ## Bug and feature requests
 
-Please get in touch with us via our [GitHub issue tracker](https://github.com/MetaSys-LISBP/IsoCor/issues).
+Please use the [GitHub issue tracker](https://github.com/MetaSys-LISBP/IsoCor/issues).
 
 ## How to cite
 
@@ -101,4 +103,4 @@ Toulouse Biotechnology Institute, Toulouse, France
 
 ## Contact
 
-Pierre Millard, [millard\@insa-toulouse.fr](mailto:millard@insa-toulouse.fr){.email}
+Pierre Millard, [millard@insa-toulouse.fr](mailto:millard@insa-toulouse.fr)

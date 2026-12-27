@@ -302,7 +302,7 @@ Updating a method that already exists
 The editor preserves other columns of an existing method. Additional
 fields such as explicit isotope identifiers, derivative formulas and
 ion-specific analyser calibrations can be edited directly in the
-tab-separated method file (see :doc:`experiment`). Close and reload
+tab-separated method file (see :doc:`input_files`). Close and reload
 the method after external changes. Keep a backup of your original method.
 
 .. important:: A successful numerical correction verifies consistency
