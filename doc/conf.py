@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import isocor
 project='IsoCor'
-author='Baudoin Delépine, Matthieu Guionnet, Pierre Millard'
+author='Pierre Millard'
 copyright='2026, '+author
 release=isocor.__version__
 version=release
@@ -17,7 +17,7 @@ html_title='IsoCor '+release
 html_theme_options={'navigation_depth':3,'style_nav_header_background':'#125a65'}
 
 latex_engine='xelatex'
-latex_documents=[('index','isocor.tex','IsoCor','Baudoin Delépine, Matthieu Guionnet, Pierre Millard','manual',False)]
+latex_documents=[('index','isocor.tex','IsoCor','Pierre Millard','manual',False)]
 latex_elements={'papersize':'a4paper','classoptions':',openany,oneside','preamble':r"""
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{1}

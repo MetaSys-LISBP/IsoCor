@@ -51,7 +51,6 @@ Examples
    * - MS/Multiple_13C_15N_high_resolution_missing_peaks
      - Incomplete information even with resolved targets, because
        two peak areas are missing.
-
    * - Joint_MS_MSMS
      - Nominal MS identifies two of six joint precursor fractions, the
        C2 product spectrum alone identifies none, and joint correction
