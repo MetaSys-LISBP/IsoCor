@@ -19,7 +19,8 @@ html_theme_options={'navigation_depth':3,'style_nav_header_background':'#125a65'
 latex_engine='xelatex'
 latex_documents=[('index','isocor.tex','IsoCor','Pierre Millard','manual',False)]
 latex_elements={'papersize':'a4paper','classoptions':',openany,oneside','preamble':r"""
-\setcounter{tocdepth}{1}
-\setcounter{secnumdepth}{1}
+\addto\captionsenglish{\renewcommand{\contentsname}{Contents}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
 \setlength{\emergencystretch}{3em}
 """}

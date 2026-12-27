@@ -1,8 +1,7 @@
 IsoCor
 ******
 
-Isotope Correction for mass spectrometry labeling experiments
-=============================================================
+.. rubric:: Isotope Correction for mass spectrometry labeling experiments
 
 **IsoCor corrects mass spectrometry (MS) and tandem mass spectrometry
 (MS/MS) data for naturally occurring isotopes and for the isotopic
@@ -22,8 +21,7 @@ IsoCor is one of the tools developed at the Toulouse Biotechnology
 Institute for quantitative studies of metabolism. It is open source
 and available under the :doc:`license`.
 
-Key features
-------------
+.. rubric:: Key features
 
 * Correction for naturally occurring isotopes of all elements, including
   (optionally) the tracer elements, and for tracer isotopic purity.
@@ -49,8 +47,7 @@ Key features
   layers where applicable.
 * Graphical and command-line interfaces and a Python library.
 
-Where to start?
----------------
+.. rubric:: Where to start?
 
 **I have labeling data and want to correct them.** Follow the
 :ref:`first_correction` in :doc:`quickstart`. Select the tutorial corresponding
@@ -70,8 +67,7 @@ and resolution settings before committing to an acquisition. See also
 
 **I want to automate correction.** See :doc:`cli` and :doc:`library_doc`.
 
-Which correction should I use?
-------------------------------
+.. rubric:: Which correction should I use?
 
 .. list-table::
    :header-rows: 1
