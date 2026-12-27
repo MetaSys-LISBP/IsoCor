@@ -36,13 +36,11 @@ To install from PyPI:
 
 ``` bash
 python -m pip install isocor
-isocor
 ```
 
-To install from the source directory:
+Then to start IsoCor:
 
 ``` bash
-python -m pip install .
 isocor
 ```
 
