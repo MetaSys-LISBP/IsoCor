@@ -6,7 +6,7 @@ import isocor
 from isocor import GeneralizedMetaboliteCorrector, ion_mz
 from isocor.file_io import read, save
 from isocor.ui.isocorcli import start_cli
-from isocor.method import find_method
+from isocor.file_io import find_method
 
 HEADER = "name\tformula\tcharge\tfragment\tfragment_formula\tfragment_charge\tatoms\n"
 ROW = "A\tC2N\t1\tF\tC2\t1\tC1,C2\n"
@@ -77,7 +77,7 @@ def test_design(batch,selected):
     assert report["states"]==6 and report["rank"]==len(rows)
 
 def test_joint(batch):
-    from isocor.method import definition
+    from isocor.correction_method import definition
     d,p=batch
     d.write_text(HEADER+ROW+"A\tC2N\t1\tG\tCN\t1\tC2,N1\n")
     e=GeneralizedMetaboliteCorrector(**definition(read(d),TRACERS))

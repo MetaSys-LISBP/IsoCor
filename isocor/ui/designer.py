@@ -11,7 +11,8 @@ from .method_controls import MethodControls
 from .method_editor import MODES, tree, peak, MethodEditor
 from .method_draft import MethodFile, name
 from .isocorgui import IsotopeControlsMixin
-from ..design import GOALS, design_method, export_design, read_ion, method_rows, require
+from ..ms_method_design import GOALS, design_method, method_rows, require
+from ..file_io import read_ion, export_design
 
 
 def action(fn):

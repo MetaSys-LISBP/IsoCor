@@ -1,5 +1,6 @@
 from collections import defaultdict
 import pandas as pd
+from ..file_io import read_dataframe
 from pathlib import Path
 from os.path import expanduser
 import isocor as hr
@@ -74,8 +75,7 @@ class EnvComputing(object):
             raise ValueError(
                 "Isotopes database not found in:\n'{}'.".format(isotopesfile))
         try:
-            with open(str(isotopesfile), 'r', encoding='utf-8') as fp:  # str for compatibility with Python3.5
-                self.dfIsotopes = pd.read_csv(fp, na_values=[''])
+            self.dfIsotopes = read_dataframe(isotopesfile, na_values=[''])
         except Exception as err:
             raise ValueError("An unknown error has occurred opening the isotopes database ('{}').\n\nPlease check this file (details on the expected format can be found in the documentation), correct the issue and rerun IsoCor.\n\nTraceback for debugging:\n{}".format(isotopesfile, err))
         for i in ['element', 'mass', 'abundance']:
@@ -102,9 +102,7 @@ class EnvComputing(object):
             except:
                 raise ValueError("Error in the isotopes database ('{}') at line {}:\nabundance={!r}".format(isotopesfile, i+2, item))
         # reload file
-        with open(str(isotopesfile), 'r', encoding='utf-8') as fp:
-            self.dfIsotopes = pd.read_csv(
-                 fp, converters={'mass': Decimal, 'abundance': np.float64})
+        self.dfIsotopes = read_dataframe(isotopesfile, converters={'mass': Decimal, 'abundance': np.float64})
         self._stripColNames(self.dfIsotopes)
         self._stripCol(self.dfIsotopes, ['element', ])
         self.dictIsotopes = self._makeIsotopesDict(self.dfIsotopes)
@@ -117,8 +115,7 @@ class EnvComputing(object):
             raise ValueError(
                 "Derivatives database not found in:\n'{}'.".format(derivativesfile))
         try:
-            with open(str(derivativesfile), 'r', encoding='utf-8') as fp:
-                self.dfDerivatives = pd.read_csv(fp, delimiter='\t')
+            self.dfDerivatives = read_dataframe(derivativesfile, delimiter='\t')
         except Exception as err:
             raise ValueError("An unknown error has occurred opening the derivatives database ('{}').\n\nPlease check this file (details on the expected format can be found in the documentation) and correct the issue.\n\nTraceback for debugging:\n{}".format(derivativesfile, err))
         for i in ['name', 'formula']:
@@ -132,8 +129,7 @@ class EnvComputing(object):
             raise ValueError(
                 "Metabolites database not found in:\n'{}'.".format(metabolitesfile))
         try:
-            with open(str(metabolitesfile), 'r', encoding='utf-8') as fp:
-                self.dfMetabolites = pd.read_csv(fp, delimiter='\t', converters={'charge': str, 'inchi': str})
+            self.dfMetabolites = read_dataframe(metabolitesfile, delimiter='\t', converters={'charge': str, 'inchi': str})
         except Exception as err:
             raise ValueError("An unknown error has occurred opening the metabolites database ('{}').\n\nPlease check this file (details on the expected format can be found in the documentation) and correct the issue.\n\nTraceback for debugging:\n{}".format(metabolitesfile, err))
         for i in ['name', 'formula', 'charge']:
@@ -149,8 +145,7 @@ class EnvComputing(object):
         if not Path(datafile).is_file():
             raise ValueError("No measurements file selected.")
         try:
-            with open(str(datafile), 'r', encoding='utf-8') as fp:
-                self.dfDatafile = pd.read_csv(fp, delimiter='\t', keep_default_na=False, dtype={'area': str, 'isotopologue': str})
+            self.dfDatafile = read_dataframe(datafile, delimiter='\t', keep_default_na=False, dtype={'area': str, 'isotopologue': str})
         except Exception as err:
             raise ValueError("An unknown error has occurred opening the measurements file ('{}').\n\nPlease check this file (details on the expected format can be found in the documentation) and correct the issue.\n\nTraceback for debugging:\n{}".format(datafile, err))
         tocheck = ['sample', 'metabolite', 'derivative', 'area', 'isotopologue']

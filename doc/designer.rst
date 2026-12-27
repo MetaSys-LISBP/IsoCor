@@ -235,7 +235,7 @@ In Python the noise CV is a fraction. The GUI expresses it as a percentage.
    for row in result["results"]:
        print(row["name"], row["identified"], row["total"])
 
-Use ``isocor.design.read_ion("Method.dat", "X")`` to obtain the ion,
+Use ``isocor.file_io.read_ion("Method.dat", "X")`` to obtain the ion,
 fragment and isotope arguments from an existing method. Candidate modes
 are ``MS``, ``all`` and ``selected``. Use ``windows=[[37.9, 38.1]]`` for a
 specific isolation interval and ``separate=True`` for independent Q1 scales.

@@ -2,13 +2,12 @@
 from collections import defaultdict
 from copy import copy
 from pathlib import Path
-import csv
 import json
 import numpy as np
 
-from .file_io import save, records, field
-from .method import METHOD, definition
-from .generalized_corrector import GeneralizedMetaboliteCorrector
+from .file_io import export_design
+from .correction_method import definition
+from .correctors import MetaboliteCorrectorFactory
 from .base import require, positive
 from .identifiability import space
 from .resolution import response
@@ -17,37 +16,6 @@ from .measurements import targets, template_channels, channel
 GOALS = {"joint": "Joint precursor fractions", "nominal": "Nominal precursor fractions",
          "enrichment": "Mean precursor enrichments", "marginal": "Per-tracer distributions",
          "fragment": "Joint fragment fractions", "conditional": "Product fractions given precursor"}
-
-
-def read_ion(method, name, isotopes=None, derivatives=None):
-    """Import one ion, including reference data. Analyser choices belong to candidates."""
-    path = Path(method)
-    rows = [r for _, r in records(path, METHOD) if (r.get("name") or r.get("metabolite")) == name]
-    require(rows, "Select a metabolite in the method.")
-
-    def table(source, filename, delimiter):
-        local = path.parent / filename
-        source = source or (local if local.exists() else Path(__file__).parent / "data" / filename)
-        with open(source, encoding="utf-8-sig", newline="") as stream:
-            return list(csv.DictReader(stream, delimiter=delimiter))
-
-    db = {}
-    for r in sorted(table(isotopes, "Isotopes.dat", ","), key=lambda r: float(r["mass"])):
-        entry = db.setdefault(r["element"], dict(mass=[], abundance=[]))
-        for k in entry:
-            entry[k].append(float(r[k]))
-    derivative = field(rows, "derivative_formula")
-    if field(rows, "derivative"):
-        formulas = {r["name"]: r["formula"] for r in table(derivatives, "Derivatives.dat", "\t")}
-        value = formulas.get(field(rows, "derivative"))
-        require(value and (not derivative or derivative == value), "Unknown or conflicting derivative.")
-        derivative = value
-    ion = {k: field(rows, k) for k in ("formula", "charge", "inchi", "mz", "molecule_id")}
-    ion.update(name=name, derivative_formula=derivative)
-    fragments = [{k: r.get(k, "") for k in ("fragment", "fragment_formula", "fragment_charge",
-                  "atoms", "fragment_mz", "fragment_inchi", "fragment_derivative")}
-                 for r in rows if r.get("fragment") not in ("", None, "MS")]
-    return dict(ion=ion, fragments=fragments, isotopes=db)
 
 
 def _model(ion, fragments, tracers, isotopes):
@@ -62,7 +30,7 @@ def _model(ion, fragments, tracers, isotopes):
         rows.append(dict(rows[0], **f))
     cfg = definition(rows, tracers)
     cfg.update(isotopes=isotopes)
-    return GeneralizedMetaboliteCorrector(**cfg)
+    return MetaboliteCorrectorFactory(**cfg)
 
 
 def _stage(base, spec):
@@ -426,42 +394,6 @@ def _html(report):
         parts += [f"<h2>A{i} · Theoretical measurements</h2>",table(["#"]+keys+["Natural Q1", "Natural MS / product"],
                   [[j]+[r.get(k,"") for k in keys]+list(report["background"][i-1][j-1]) for j,r in enumerate(rows,1)])]
     return "".join(parts)+"<h2>Design settings</h2><pre>"+_e(json.dumps({k:v for k,v in p.items() if k!="isotopes"},indent=2))+"</pre></main></html>"
-
-
-def export_design(report, output):
-    """Keep distinct scales and instrument settings in separate acquisition folders."""
-    root = Path(output)
-    root.mkdir()
-    p = report["plan"]
-    for name, value in (("Design",p), ("Results",report)):
-        (root/(name+".json")).write_text(json.dumps(value,indent=2,allow_nan=False),encoding="utf-8")
-    (root/"Report.html").write_text(_html(report),encoding="utf-8")
-    for i, blank in enumerate(report["measurements"],1):
-        folder = root/f"A{i}"
-        folder.mkdir()
-        save(folder/"Method.dat", method_rows(p,i))
-        save(folder/"Measurements.tsv", blank)
-        def settings(spec):
-            return dict(high=bool(spec),model=spec.get("model","constant"),
-                        resolution=str(spec.get("resolution",60000)),reference=str(spec.get("reference",200)))
-        candidate = p["candidates"][i-1]
-        cfg = dict(format="IsoCor settings 1",tracers=p["tracers"],
-                   product=settings(candidate.get("product",{})),precursor=settings(candidate.get("precursor",{})))
-        (folder/"Settings.json").write_text(json.dumps(cfg,indent=2),encoding="utf-8")
-        if p["isotopes"]:
-            with (folder/"Isotopes.dat").open("w",newline="",encoding="utf-8") as stream:
-                writer = csv.writer(stream)
-                writer.writerow(["element","mass","abundance"])
-                for e,d in p["isotopes"].items():
-                    writer.writerows((e,m,a) for m,a in zip(d["mass"],d["abundance"]))
-    for j,r in enumerate(report["results"],1):
-        if len(r["retained"]) < r["channels"]:
-            selected = defaultdict(list)
-            for k in r["retained"]:
-                key,n = r["references"][k-1]
-                selected[key].append(report["measurements"][int(key[1:])-1][n-1])
-            for key,rows in selected.items():
-                save(root/key/f"Reduced_design_{j}.tsv",rows)
 
 
 def main():

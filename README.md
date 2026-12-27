@@ -85,7 +85,15 @@ Open `doc/_build/html/index.html`. When modifying examples, run `python validati
 
 All original and extended tests are collected from `isocor/tests/`. The suite includes independent analytical solutions and covers the acquisition models, identifiability, file formats and interfaces. Run it from the source repository; a graphical display is needed for native GUI tests. Run `python validation/benchmark_matrix.py --output timings.csv` to benchmark matrix construction and reuse independently of the inverse correction.
 
-The computational code is organized by scientific purpose: `base.py` defines the chemical objects, `mscorrectors.py` contains the specialized MS correctors, and `generalized_corrector.py` handles MS and MS/MS with arbitrary supported tracer and acquisition combinations. `isotope_clusters.py` simulates mass distributions, `resolution.py` defines the instrumental response, and `response_matrix.py` constructs the correction matrices. The numerical estimation and identifiability calculations are in `least_squares.py`, `composition_fitting.py` and `identifiability.py`. File-based workflows are implemented in `method.py`, `measurements.py`, `file_io.py` and `datasets.py`.
+The source code separates chemical definitions, scientific calculations and file management.
+
+- `base.py` defines and validates labeled chemicals and fragment compositions.
+- `correctors/` groups the corrector factory, specialized low- and high-resolution single-tracer MS correctors, and the generalized MS/MS and multiple-tracer corrector with its matrix builder.
+- `isotope_clusters.py` and `resolution.py` describe isotope mass distributions and instrumental resolution. The inverse calculation and uncertainty due to unresolved isotopic compositions are handled by `least_squares.py`, `composition_fitting.py` and `identifiability.py`.
+- `correction_method.py`, `measurements.py` and `datasets.py` define analytical methods, measured channels and sample-level correction, including joint acquisitions. `file_io.py` handles importing and exporting the associated files.
+- `ms_method_design.py` evaluates candidate acquisitions, and `qc.py` prepares quality-control reports. The desktop and command-line interfaces are in `ui/`.
+
+Python users may directly construct a corrector with `MetaboliteCorrectorFactory`, or use `correct_records` and `correct_record_datasets` to process tables held in memory. All file-based workflows use the same scientific functions. See the [Python library documentation](doc/library_doc.rst) for examples.
 
 ## Bug and feature requests
 

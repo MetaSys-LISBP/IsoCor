@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pytest
 from isocor import design_method, correct_file
-from isocor.design import read_ion
+from isocor.file_io import read_ion
 from isocor.file_io import read, save
 
 ROOT = Path(__file__).parents[2]

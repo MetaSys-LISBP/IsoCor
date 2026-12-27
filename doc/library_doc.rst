@@ -91,6 +91,68 @@ The returned dictionary contains results (a list of sample/metabolite
 corrections) and comparison (a list of individual and joint summaries).
 The saved files are described in :doc:`outputs`.
 
+Working with tables in memory
+=============================
+
+If the areas have already been loaded or calculated in Python, there is
+no need to write a measurements file before correction. Provide records
+with the same column names as in the measurements and method files.
+
+For instance, consider a one-carbon compound measured at nominal resolution
+in an experiment with a pure carbon tracer. The integrated areas are 60
+for M+0 and 40 for M+1. Without correction for the natural abundance of
+the tracer element, the corrected labeled fraction is 0.4.
+
+.. code-block:: python
+
+    import isocor
+
+    method = [{"name": "X", "formula": "C", "charge": 1}]
+    measurements = [
+        {"sample": "S1", "metabolite": "X", "isotopologue": 0, "area": 60},
+        {"sample": "S1", "metabolite": "X", "isotopologue": 1, "area": 40},
+    ]
+    tracers = {"13C": {"natural": False}}
+    result = isocor.correct_records(measurements, method, tracers=tracers)
+    quantities = result["X"]["S1"]["quantities"]
+    print(next(r["fraction"] for r in quantities
+               if r["quantity"] == "precursor/13C=1"))
+
+The same function supports all the acquisition types described in the
+tutorials. Supply the fragment formula, retained atoms and acquisition
+settings in the method records. The result has the same structure as
+the file-based result. To generate the theoretical measurements instead,
+pass None as the measurements argument. For a pandas DataFrame, use
+its to_dict("records") method.
+
+The standard isotope data are used by default. To supply an isotope
+database in memory, use isotopes (a mapping of each element to its mass
+and abundance vectors). For a named derivative, pass derivatives (a
+mapping of derivative names to formulas). Neither the measurements nor
+the reference files are read implicitly.
+
+Several acquisitions held in memory can also be corrected jointly using
+isocor.correct_record_datasets. For example, the following performs the
+joint correction of the two supplied example acquisitions after loading
+the input tables:
+
+.. code-block:: python
+
+    from isocor.file_io import read
+
+    folder = "examples/Joint_MS_MSMS/"
+    method = read(folder + "Method.dat")
+    report = isocor.correct_record_datasets(
+        [{"method": method, "measurements": read(folder + filename)}
+         for filename in ("MS.tsv", "MSMS.tsv")],
+        tracers=["13C", "15N"],
+    )
+
+Each acquisition can have its own method records and analyser settings,
+as for file-based joint correction. Ensure that the ion descriptions and
+tracer atom assignments refer to the same molecular backbone. See
+:ref:`joint_consistency`.
+
 Using arrays directly
 =====================
 
@@ -111,13 +173,18 @@ resolution_formula_code, charge, derivative_formula, data_isotopes,
 tracer_purity and correct_NA_tracer as documented in the
 :doc:`reference`.
 
-For a general MS or MS/MS design, construct a GeneralizedMetaboliteCorrector:
+For a general MS or MS/MS acquisition, including single-tracer MS/MS,
+supply a mapping of isotope settings to the same factory using tracers
+(plural). The factory returns a GeneralizedMetaboliteCorrector.
+For a single-tracer intact MS vector, use tracer (singular) as above.
+The explicit choice of argument distinguishes the two measurement
+representations.
 
 .. code-block:: python
 
-    from isocor import GeneralizedMetaboliteCorrector
+    from isocor import MetaboliteCorrectorFactory
 
-    exp = GeneralizedMetaboliteCorrector(
+    corrector = MetaboliteCorrectorFactory(
         formula="C2N",
         tracers={
             "13C": {"natural": False},
@@ -133,16 +200,18 @@ For a general MS or MS/MS design, construct a GeneralizedMetaboliteCorrector:
         {"fragment": "F", "precursor": "M+2", "product": "M+2", "area": 7},
         {"fragment": "F", "precursor": "M+3", "product": "M+2", "area": 8},
     ]
-    matrix = exp.matrix(rows)
-    report = exp.correct(rows, bounds=True)
+    matrix = corrector.matrix(rows)
+    report = corrector.correct(rows, bounds=True)
 
 The rows correspond to the ideal labeling example in
 :ref:`tutorial_selected`. The correction matrix has six rows
-and six columns. The state order is exposed by exp.states and
-exp.blocks, and exp.counts(state, fragment) returns its isotope
+and six columns. The state order is exposed by corrector.states and
+corrector.blocks, and corrector.counts(state, fragment) returns its isotope
 counts. The report contains the corrected quantities and
-diagnostics. Reuse a GeneralizedMetaboliteCorrector for other samples with the
-same ion definitions.
+diagnostics. Reuse the corrector for other samples with the same ion definitions.
+The chemical property of a generalized corrector contains its validated
+LabelledChemical description. The specialized correctors expose this
+chemical representation directly.
 
 Channel labels and custom acquisition responses
 ================================================

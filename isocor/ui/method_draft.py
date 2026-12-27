@@ -9,7 +9,8 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from isocor.file_io import save
 from isocor.base import require
 from isocor.file_io import records
-from isocor.method import METHOD, run_method
+from isocor.correction_method import METHOD
+from isocor.file_io import run_method
 from isocor.qc import fit_warnings
 
 

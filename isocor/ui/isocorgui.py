@@ -518,7 +518,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         if not check:
             df = legacy_results_frame(result_indices, result_values)
             df.to_csv(str(out_file), sep='\t')
-            from isocor.method import save_sources
+            from isocor.file_io import save_sources
             sources = {"Method.dat": metabolitesfile.read_bytes(),
                        "Isotopes.dat": self.method_controls.isotope_path.read_bytes()}
             if derivativesfile:

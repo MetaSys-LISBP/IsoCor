@@ -14,7 +14,7 @@ import pytest
 from scipy.stats import binom
 
 from isocor import GeneralizedMetaboliteCorrector, correct_file
-from isocor.response_matrix import MatrixBuilder, MatrixCache
+from isocor.correctors.generalized_matrix import MatrixBuilder, MatrixCache
 from isocor.isotope_clusters import Peaks
 
 
@@ -233,7 +233,7 @@ def test_cache_method_batch(tmp_path,monkeypatch):
 
 
 def test_bounded_template_response(monkeypatch):
-    import isocor.generalized_corrector as module
+    import isocor.correctors.generalized as module
     e=GeneralizedMetaboliteCorrector("C3N",{"13C":{},"15N":{}},
              fragments={"F":{"formula":"C2"}})
     rows=list(e.template(True)); A=e.matrix(rows)
@@ -279,7 +279,7 @@ def test_support_keeps_subnormal_impurity():
 
 
 def test_arbitrary_template_population_chunked(monkeypatch):
-    import isocor.generalized_corrector as module
+    import isocor.correctors.generalized as module
     e=GeneralizedMetaboliteCorrector("C3N",{"13C":{},"15N":{}},
              fragments={"F":{"formula":"C2"}})
     rows=list(e.template(True)); A=e.matrix(rows)

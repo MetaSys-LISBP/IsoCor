@@ -11,8 +11,8 @@ from collections import OrderedDict, defaultdict
 from functools import lru_cache
 
 import numpy as np
-from .isotope_clusters import Peaks, Spectrum, elemental_peaks, merge_blocks, power, WORK_ENTRIES
-from .resolution import RES_FORMULAS
+from ..isotope_clusters import Peaks, Spectrum, elemental_peaks, merge_blocks, power, WORK_ENTRIES
+from ..resolution import RES_FORMULAS
 
 # Bound transient Cartesian products and persistent matrix memory independently.
 CACHE_BYTES = 64 * 1024 * 1024

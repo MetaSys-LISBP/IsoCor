@@ -13,9 +13,9 @@ from scipy.optimize import linprog as reference_linprog, nnls
 
 from isocor import MetaboliteCorrectorFactory, GeneralizedMetaboliteCorrector
 from isocor.least_squares import PreparedLeastSquares, direct_solution
-from isocor import generalized_corrector as gc
+from isocor.correctors import generalized as gc
 from isocor import identifiability as ident
-from isocor.method import annotations, _build_annotations
+from isocor.correction_method import annotations, _build_annotations
 from isocor.ui.isocordb import EnvComputing, legacy_results_frame
 
 

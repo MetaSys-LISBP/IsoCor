@@ -1,17 +1,16 @@
 """Correction of intact ions and MS/MS transitions for one or more tracers.
 
-The public entry point is GeneralizedMetaboliteCorrector. Start with its constructor to see how
-atom positions become label counts. Follow matrix() for the forward model
-and correct() for inference. Both accept in-memory records and deliberately
-know nothing about the GUI, file formats or command line.
+The constructor validates the chemical description and organizes atom
+positions into label-count states. The matrix() method defines the forward
+model and correct() estimates the isotope composition. Both accept
+in-memory records independently of the user interface and file formats.
 
 Mass shifts are stored as integer nanodaltons. Channel centres and settings
 are expressed in m/z, resolving powers are dimensionless and probabilities
-are fractions. The classic MS correctors supply isotope data and the same
-instrument resolution functions as in IsoCor 2.
+are fractions. All correctors use the chemical description and instrument
+resolution functions shared by the package.
 """
 
-import math
 import re
 from collections import Counter, defaultdict
 from copy import copy
@@ -19,13 +18,13 @@ from functools import lru_cache
 from itertools import product
 import numpy as np
 from scipy.stats import binom
-from .base import LabelledChemical, require, composition, prob, atoms, retained_atoms, positive, ion_mz
-from .resolution import RES_FORMULAS, mz, response
-from .identifiability import PreparedBounds, space
-from .composition_fitting import FitError, require_fit, require_some_corrected, _nnls, informative, fit_groups, fit_within
-from .measurements import peak_area
-from .least_squares import direct_solution, MAX_FACTOR_ENTRIES
-from .response_matrix import MatrixBuilder, MatrixCache, MATRIX_ENTRIES
+from ..base import LabelledChemical, require, composition, atoms, positive, ion_mz
+from ..resolution import RES_FORMULAS, mz, response
+from ..identifiability import PreparedBounds, space
+from ..composition_fitting import FitError, require_fit, require_some_corrected, _nnls, informative, fit_groups, fit_within
+from ..measurements import peak_area
+from ..least_squares import direct_solution, MAX_FACTOR_ENTRIES
+from .generalized_matrix import MatrixBuilder, MatrixCache, MATRIX_ENTRIES
 
 
 def _freeze(value):
@@ -64,7 +63,7 @@ class GeneralizedMetaboliteCorrector:
         Signed charge, optional calibrated mz, resolution, model, reference
         and transmission profiles. Product settings use the same convention.
     isotopes : dict, optional
-        Per-element masses and abundances in the v2 database format.
+        Per-element mass and abundance vectors.
     conditional_fit : str
         With several response groups, 'least_squares' (default) fits data that
         noise prevents from agreeing exactly; the result is then labelled as
@@ -125,136 +124,44 @@ class GeneralizedMetaboliteCorrector:
             conditional_fit in ("exact", "least_squares"), "Unknown conditional fit"
         )
         self.conditional_fit = conditional_fit
-        self.parent = composition(formula)
-        self.deriv = composition(derivative)
+        # Chemical validation is independent of the measurement coordinates.
+        self.chemical = LabelledChemical(formula, tracers=tracers,
+                                         derivative_formula=derivative,
+                                         data_isotopes=isotopes,
+                                         charge=precursor.get("charge"))
+        self.parent = self.chemical.formula
+        self.deriv = self.chemical.derivative_formula
+        self.db = self.chemical.data_isotopes
         self.q = precursor or {}
-        require(isotopes is None or isotopes, "Empty isotope database")
-        self.db = isotopes or LabelledChemical.DEFAULT_ISODATA
         self.limit = max_peaks
-        require(self.parent and tracers, "Specify formula and tracers")
-        self._prepare_isotopes(tracers)
+        # The integer nanodalton grid belongs to the matrix algorithm, not
+        # the chemical description. Preserve the isotope database order.
+        self.mass = {}
+        self.nat = {}
+        for element in self.parent + self.deriv:
+            m = list(map(float, self.db[element]["mass"]))
+            self.mass[element] = tuple(round((x - m[0]) * 1e9) for x in m)
+            self.nat[element] = tuple(self.db[element]["abundance"])
+        self.tr = self.chemical.tracer_elements
+        self.base = self.nat.copy()
+        self.pure, self.delta = {}, {}
+        for element, spec in self.chemical.tracer_specs.items():
+            size = len(self.mass[element])
+            self.pure[element] = spec["purity"]
+            self.delta[element] = self.mass[element][spec["index"]]
+            if not spec["natural"]:
+                self.base[element] = (1.0,) + (0.0,) * (size - 1)
         require(fragments is None or fragments, "Missing fragment definitions")
         self.fragments = fragments or {
             "MS": dict(formula=formula, derivative=derivative, **self.q)
         }
-        self._map_fragments()
+        self.parts, self.kept = self.chemical.map_fragments(self.fragments)
         self._enumerate_states(max_states)
         # Cache only within this experiment. Isotope abundances and purities
         # can differ across experiments with identical elemental formulas.
         self.cluster = lru_cache(maxsize=256)(self._cluster)
         self._matrix_cache = MatrixCache()
         self._matrix_token = object()
-
-    def _prepare_isotopes(self, tracers):
-        """Build distributions for tracer, unlabelled and derivative sites.
-
-        Three probabilities have distinct roles for one tracer element.
-        For instance, for a 99% pure 13C substrate the distribution of
-        an intended tracer atom is (0.01, 0.99). An unlabelled metabolic
-        carbon follows its natural distribution if correction is enabled,
-        or (1, 0) otherwise. A derivatisation carbon always follows the
-        natural distribution. The same construction applies to elements
-        with more than two stable isotopes.
-
-        The tracer dictionary preserves the user-defined element order.
-        Use this order consistently for all reported tuples and counts.
-        """
-        self.mass = {}
-        self.nat = {}
-        self.pure = {}
-        self.tr = {}
-        self.delta = {}
-        for e in self.parent + self.deriv:
-            require(e in self.db, "Missing isotope data for " + e)
-            m = list(map(float, self.db[e]["mass"]))
-            require(
-                m
-                and all(math.isfinite(x) and x > 0 for x in m)
-                and m == sorted(set(m)),
-                "Invalid isotope masses",
-            )
-            # Use integer keys so equivalent isotope sums coalesce independently
-            # of the order of convolution. The lightest isotope defines shift zero.
-            self.mass[e] = tuple(round((x - m[0]) * 1e9) for x in m)
-            self.nat[e] = prob(self.db[e]["abundance"], len(m))
-        # Keep derivative abundances unchanged when correction for natural
-        # isotopes of a tracer element is disabled in the metabolite.
-        self.base = self.nat.copy()
-        for name, cfg in tracers.items():
-            match = re.fullmatch(r"(\d+)([A-Z][a-z]*)", name)
-            require(
-                match
-                and set(cfg) <= {"purity", "natural"}
-                and isinstance(cfg.get("natural", True), bool),
-                "Check tracer definition",
-            )
-            n, e = match.groups()
-            require(
-                e in self.parent and e not in self.tr,
-                "Use one tracer per accessible element",
-            )
-            idx = [round(float(m)) for m in self.db[e]["mass"]].index(int(n))
-            require(idx > 0, "Use a heavy tracer")
-            self.tr[e] = name
-            self.delta[e] = self.mass[e][idx]
-            size = len(self.mass[e])
-            self.pure[e] = prob(
-                cfg.get("purity", [float(i == idx) for i in range(size)]), size
-            )
-            if not cfg.get("natural", True):
-                self.base[e] = (1.0,) + (0.0,) * (size - 1)
-
-    def _map_fragments(self):
-        """Check atom conservation and assign positions to every product.
-
-        Each formula is split into accessible and inaccessible atoms.
-        Check them separately. An excess of carbon in the derivative
-        cannot compensate for a missing accessible carbon.
-
-        Only the membership of tracer elements influences the label
-        state. Other elements still contribute through their natural
-        isotopes, with counts taken from the product formula. Optional
-        identifiers for these atoms are checked when provided.
-
-        This model assumes a deterministic atom map. If fragmentation
-        proceeds through competing rearrangements, each with a different
-        atom map, their contributions cannot be inferred from the
-        elemental formula alone.
-        """
-        self.parts = {}
-        self.kept = {}
-        for f, d in self.fragments.items():
-            a, b = composition(d["formula"]), composition(d.get("derivative", ""))
-            require(
-                a + b and not (a - self.parent) and not (b - self.deriv),
-                "Invalid fragment " + f,
-            )
-            require(
-                f not in ("precursor", "")
-                and (f != "MS" or (a == self.parent and b == self.deriv)),
-                "Reserved fragment name",
-            )
-            if "atoms" in d:
-                ids = retained_atoms(d["atoms"], self.parent)
-                for e in self.parent:
-                    mapped = len(set(ids) & atoms({e: self.parent[e]}))
-                    require(mapped <= a[e], "Too many mapped atoms of " + e)
-                    if e not in self.tr:
-                        continue
-                    require(
-                        len(set(ids) & atoms({e: self.parent[e]})) == a[e],
-                        "Inconsistent retained " + e,
-                    )
-            # For a single fragment any numbering gives the same distribution.
-            # With several fragments the intersection of retained sites matters.
-            else:
-                require(
-                    len(self.fragments) == 1 or f == "MS" and a == self.parent,
-                    "Map tracer atoms for joint fragments",
-                )
-                ids = atoms(a)
-            self.kept[f] = set(ids)
-            self.parts[f] = (a, b)
 
     def _enumerate_states(self, max_states):
         """Group positions by element and membership in the measured products.

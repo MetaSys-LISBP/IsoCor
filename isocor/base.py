@@ -1,16 +1,9 @@
-"""Parent classes used by IsoCor to define specific *correctors* sub-classes.
-
-There should be no need to instanciate any of those classes directly.
-However, all *correctors* classes should inherit from the classes:
-
-    * :py:class:`~LabelledChemical` that stores data related to the metabolite
-      to correct and checks the inputs,
-    * :py:class:`~InterfaceMSCorrector` that contractualize what any corrector should be able to do.
-"""
+"""Chemical definitions, isotope validation and the specialized MS interface."""
 
 import re
-import collections
 from collections import Counter
+from collections.abc import Mapping
+from itertools import product
 import math
 from decimal import Decimal as D
 
@@ -36,7 +29,9 @@ class LabelledChemical(object):
             h2-11H,1H2/t2-,3-,4+,5-,6+/m1/s1" for alpha- D -glucopyranose).
             Note that the InChI might represents the metabolite moiety (e.g. a fragment
             ion) or the metabolite, hence its formula may differ from :py:attr:`~formula`.
-        tracer (str): the isotopic tracer (e.g. "13C")
+        tracer (str): single isotopic tracer (e.g. "13C").
+        tracers (dict): mapping of isotope names to purity vectors and natural flags.
+            Use one tracer per element. Do not combine with scalar tracer arguments.
         charge (int): charge of the detected ion
         label (str): metabolite abbreviation (e.g. "G3P")
         data_isotopes (dict): isotopic data with mass and abundance
@@ -69,49 +64,148 @@ class LabelledChemical(object):
                        "Si": {"abundance": [0.92223, 0.04685, 0.03092],
                               "mass": [D('27.976926535'), D('28.976494665'), D('29.9737701')]}}
 
-    def __init__(self, formula, tracer, derivative_formula, tracer_purity,
-                 correct_NA_tracer, data_isotopes, charge=None, label=None, inchi=None):
+    def __init__(self, formula, tracer=None, derivative_formula=None, tracer_purity=None,
+                 correct_NA_tracer=False, data_isotopes=None, charge=None, label=None,
+                 inchi=None, *, tracers=None):
         """Initialize a new LabelledChemical with its associated data."""
-        # Load data_isotope first as it is critical for the other attributes
+        # Load the isotope table before validating the chemical composition.
         self._data_isotopes = self.DEFAULT_ISODATA if data_isotopes is None else data_isotopes
-        self._check_data_isotopes(self._data_isotopes)
+        require(self._data_isotopes, "Empty isotope database")
+        generalized = tracers is not None
+        if generalized:
+            require(tracer is None and tracer_purity is None and not correct_NA_tracer,
+                    "Specify tracer options in the tracers mapping")
+        else:
+            self._check_data_isotopes(self._data_isotopes)
         # Pseudo-private attributes (mostly to work with properties)
         self._molecular_weight = None
         self._tracer_purity = tracer_purity
         self._correct_NA_tracer = correct_NA_tracer
-        self._formula = None
+        self._formula = composition(formula)
         self._inchi = inchi if inchi is not None else ""
         self._isotopic_inchi = None
-        self._derivative_formula = None
+        self._derivative_formula = composition(derivative_formula or "")
         self._correction_formula = None
         self._mzshift_tracer = None
         self._str_formula = formula
         self._str_derivative_formula = derivative_formula if derivative_formula is not None else ""
         self._str_tracer_code = tracer
+        self.signed_charge = None
         try:
-            self._charge = None if charge is None else abs(int(charge))
+            if generalized and charge is not None:
+                require(isinstance(charge, (int, float)) and not isinstance(charge, bool)
+                        and float(charge).is_integer(), "Invalid charge")
+            self.signed_charge = None if charge is None else int(charge)
+            self._charge = None if charge is None else abs(self.signed_charge)
             if self._charge == 0:
                 raise ValueError(
                     "'charge' parameter should not be 0 ({})".format(charge))
         except:
             raise ValueError("'charge' parameter should be a non-null integer ({})".format(charge))
-        # Protected attributes (user should not see them, but must stay available in sub-class)
-        self._tracer_el, self._idx_tracer = self._parse_strtracer(
-            self._str_tracer_code)
-        # Public attributes that could be modified at runtime (not safe)
-        # NB: self.data_isotopes is in this category
-        self.label = label if label is not None else "|".join([self._str_formula,
-                                                               self._str_derivative_formula,
-                                                               self._str_tracer_code])
-        # Check a few things
-        # NB: in the future those checks should be in the setters
-        if len(self.data_isotopes[self._tracer_el]["mass"]) != len(self.tracer_purity):
-            raise ValueError("Unexpected length of tracer purity vector.")
-        if not self.formula:
-            raise ValueError("The elemental formula ({}) is empty.".format(self.label))
-        if self._tracer_el not in self.formula:
-            raise ValueError("The isotopic tracer ({}) must be present in the"
-                             " metabolite {}.".format(self._tracer_el, self._str_formula))
+        require(self.formula, "The elemental formula is empty.")
+        # Both algorithms require isotope data for every atom in the ion.
+        for element in self.formula + self.derivative_formula:
+            require(element in self.data_isotopes, "Missing isotope data for " + element)
+            if generalized:
+                validate_isotope_element(element, self.data_isotopes[element])
+        if generalized:
+            require(isinstance(tracers, Mapping) and tracers, "Specify formula and tracers")
+            self.tracer_specs = self._validate_tracers(tracers)
+            self.tracer_elements = {e: spec["name"] for e, spec in self.tracer_specs.items()}
+            self.label = label if label is not None else "|".join(
+                [formula, self._str_derivative_formula, ",".join(tracers)])
+            # A single-tracer description also exposes the scalar properties.
+            if len(self.tracer_specs) == 1:
+                self._tracer_el, spec = next(iter(self.tracer_specs.items()))
+                self._idx_tracer = spec["index"]
+                self._str_tracer_code = spec["name"]
+                self._tracer_purity = spec["purity"]
+                self._correct_NA_tracer = spec["natural"]
+        else:
+            self._tracer_el, self._idx_tracer = self._parse_strtracer(tracer)
+            self.label = label if label is not None else "|".join(
+                [formula, self._str_derivative_formula, tracer])
+            require(self._tracer_el in self.formula,
+                    "The isotopic tracer must be present in the metabolite.")
+            require(self._idx_tracer > 0, "Use a heavy tracer")
+            prob(self.tracer_purity, len(self.data_isotopes[self._tracer_el]["mass"]))
+            self.tracer_elements = {self._tracer_el: tracer}
+            self.tracer_specs = {self._tracer_el: dict(
+                name=tracer, index=self._idx_tracer, purity=tuple(self.tracer_purity),
+                natural=self.correct_NA_tracer)}
+
+    def _validate_tracers(self, tracers):
+        """Check isotope identities, purity and natural-abundance settings."""
+        specs = {}
+        for name, cfg in tracers.items():
+            match = re.fullmatch(r"(\d+)([A-Z][a-z]*)", name) if isinstance(name, str) else None
+            require(match and isinstance(cfg, Mapping) and set(cfg) <= {"purity", "natural"}
+                    and isinstance(cfg.get("natural", True), bool),
+                    "Check tracer definition")
+            number, element = match.groups()
+            require(element in self.formula and element not in specs,
+                    "Use one tracer per accessible element")
+            masses = self.data_isotopes[element]["mass"]
+            idx = [round(float(m)) for m in masses].index(int(number))
+            require(idx > 0, "Use a heavy tracer")
+            purity = prob(cfg.get("purity", [float(i == idx) for i in range(len(masses))]),
+                          len(masses))
+            specs[element] = dict(name=name, index=idx, purity=purity,
+                                  natural=cfg.get("natural", True))
+        return specs
+
+    def map_fragments(self, fragments):
+        """Check atom conservation and assign positions to every product.
+
+        Each formula is split into accessible and inaccessible atoms.
+        Check them separately. An excess of carbon in the derivative
+        cannot compensate for a missing accessible carbon.
+
+        Only the membership of tracer elements influences the label
+        state. Other elements still contribute through their natural
+        isotopes, with counts taken from the product formula. Optional
+        identifiers for these atoms are checked when provided.
+
+        This model assumes a deterministic atom map. If fragmentation
+        proceeds through competing rearrangements, each with a different
+        atom map, their contributions cannot be inferred from the
+        elemental formula alone.
+        """
+        parts = {}
+        kept = {}
+        for f, d in fragments.items():
+            a, b = composition(d["formula"]), composition(d.get("derivative", ""))
+            require(
+                a + b and not (a - self.formula) and not (b - self.derivative_formula),
+                "Invalid fragment " + f,
+            )
+            require(
+                f not in ("precursor", "")
+                and (f != "MS" or (a == self.formula and b == self.derivative_formula)),
+                "Reserved fragment name",
+            )
+            if "atoms" in d:
+                ids = retained_atoms(d["atoms"], self.formula)
+                for e in self.formula:
+                    mapped = len(set(ids) & atoms({e: self.formula[e]}))
+                    require(mapped <= a[e], "Too many mapped atoms of " + e)
+                    if e not in self.tracer_elements:
+                        continue
+                    require(
+                        len(set(ids) & atoms({e: self.formula[e]})) == a[e],
+                        "Inconsistent retained " + e,
+                    )
+            # For a single fragment any numbering gives the same distribution.
+            # With several fragments the intersection of retained sites matters.
+            else:
+                require(
+                    len(fragments) == 1 or f == "MS" and a == self.formula,
+                    "Map tracer atoms for joint fragments",
+                )
+                ids = atoms(a)
+            kept[f] = set(ids)
+            parts[f] = (a, b)
+        return parts, kept
 
     @property
     def data_isotopes(self):
@@ -147,6 +241,15 @@ class LabelledChemical(object):
         Returns:
             list: isotopic inchis
         """
+        if len(self.tracer_specs) > 1:
+            if self._isotopic_inchi is None:
+                self._isotopic_inchi = [
+                    isotope_count_inchi(self._inchi, self.formula, self.tracer_elements,
+                                        self.data_isotopes, counts)
+                    for counts in product(*(range(self.formula[e] + 1)
+                                            for e in self.tracer_elements))
+                ]
+            return self._isotopic_inchi
         if self._isotopic_inchi is None:
             tracer_info = self.data_isotopes[self._tracer_el]
             average_iso_mass = round(sum([D(tracer_info["abundance"][i]) * tracer_info["mass"][i] for i in range(len(tracer_info["abundance"]))]))
@@ -186,6 +289,8 @@ class LabelledChemical(object):
     @property
     def tracer_purity(self):
         """list: proportion of each isotope for the tracer element of the metabolite"""
+        if len(getattr(self, "tracer_specs", {})) > 1:
+            raise ValueError("This property applies to a single tracer; use tracer_specs.")
         if self._tracer_purity is None:  # silently replace None by default value
             default_purity = [0.0] * \
                 len(self.data_isotopes[self._tracer_el]["mass"])
@@ -196,6 +301,8 @@ class LabelledChemical(object):
     @property
     def correct_NA_tracer(self):
         """bool: correct tracer natural abundance if set to True"""
+        if len(getattr(self, "tracer_specs", {})) > 1:
+            raise ValueError("This property applies to a single tracer; use tracer_specs.")
         return self._correct_NA_tracer
 
     @property
@@ -220,6 +327,8 @@ class LabelledChemical(object):
         Warning:
             Mass shift is computed from the first isotope of the list in :py:attr:`~data_isotopes`.
         """
+        if len(getattr(self, "tracer_specs", {})) > 1:
+            raise ValueError("This property applies to a single tracer; use tracer_specs.")
         if self._mzshift_tracer is None:
             tracer_mass = self.data_isotopes[self._tracer_el]["mass"][self._idx_tracer]
             m0_mass = self.data_isotopes[self._tracer_el]["mass"][0]
@@ -237,6 +346,8 @@ class LabelledChemical(object):
         from the measured metabolite (all elements excluding the tracer element)
         and **all atoms** from the derivative (including the tracer element).
         """
+        if len(getattr(self, "tracer_specs", {})) > 1:
+            raise ValueError("This property applies to a single tracer; use tracer_specs.")
         if self._correction_formula is None:
             self._correction_formula = {}
             for element, n_atoms in self.formula.items():
@@ -259,15 +370,7 @@ class LabelledChemical(object):
             dict: the number of each element in a dictionnary-like
                 counter (e.g. {'H':2,'O':1}).
         """
-        if str_formula is None:
-            return None
-        pformula = re.findall(r'([A-Z][a-z]*)(\d*)', str_formula)
-        counter = collections.Counter()
-        for element, cnt in pformula:
-            if cnt == '':
-                cnt = 1
-            counter[element] += int(cnt)
-        return counter
+        return None if str_formula is None else composition(str_formula)
 
     def _parse_strtracer(self, str_tracer):
         """Parse the tracer code.
@@ -281,23 +384,23 @@ class LabelledChemical(object):
                 - (int) tracer index in :py:attr:`~data_isotopes`
         """
         try:
-            tracer = re.search(r'(\d*)([A-Z][a-z]*)', str_tracer)
+            tracer = re.fullmatch(r'(\d+)([A-Z][a-z]*)', str_tracer)
             count = int(tracer.group(1))
             tracer_el = tracer.group(2)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, TypeError):
             raise ValueError("Invalid tracer code: '{}'."
                              " Please check your inputs.".format(str_tracer))
         best_diff = float("inf")
         idx_tracer = None
         unexpected_msg = "Unexpected tracer code. Are you sure this isotope is "\
                          "in data_isotopes? '{}'".format(str_tracer)
-        assert tracer_el in self.data_isotopes, unexpected_msg
+        require(tracer_el in self.data_isotopes, unexpected_msg)
         for i, mass in enumerate(self.data_isotopes[tracer_el]["mass"]):
             test_diff = abs(mass - count)
             if test_diff < best_diff:
                 best_diff = test_diff
                 idx_tracer = i
-        assert best_diff < 0.5, unexpected_msg
+        require(best_diff < 0.5, unexpected_msg)
         return (tracer_el, idx_tracer)
 
     @staticmethod
@@ -307,49 +410,18 @@ class LabelledChemical(object):
         Raises:
             ValueError: :py:attr:`~data_isotopes` is corrupted in some way.
         """
-        tol_isomass = 1.2  # arbitrary max mass allowed between two isotope masses (in u)
         for element, data_el in data_isotopes.items():
-            if "mass" not in data_el or "abundance" not in data_el:
-                raise ValueError(
-                    "Invalid data_isotopes. Please check your inputs.")
-            if len(data_el["mass"]) != len(data_el["abundance"]):
-                raise ValueError("There should ALWAYS be the same number of"
-                                 " isotopes mass and abundance in data_isotopes."
-                                 " This is not the case for {}.".format(element))
-            # Mass specific checks
-            if sorted(data_el["mass"]) != data_el["mass"]:
-                raise ValueError("Isotopes masses in data_isotopes should"
-                                 " ALWAYS be in increasing number. This is not"
-                                 " the case for {}.".format(element))
-            previous_mass = None
-            for mass in data_el["mass"]:
-                if previous_mass and mass - previous_mass > tol_isomass:
-                    raise ValueError("It seems that data_isotopes is incomplete"
-                                     " and that we are missing data for an isotope"
-                                     " between masses {} Da and {} Da"
-                                     " for {}.".format(previous_mass, mass, element))
-                if mass <= 0:
-                    raise ValueError("One or several masses are negatives in"
-                                     " data_isotopes for element {}.".format(element))
-                previous_mass = mass
-            # Abundance specific checks
-            if math.fsum(data_el["abundance"]) != 1.:
-                raise ValueError("The sum of the natural abundance of each isotope"
-                                 " should ALWAYS equal 1."
-                                 " This is not the case for {}.".format(element))
-            for abundance in data_el["abundance"]:
-                if not (0. <= abundance <= 1.):
-                    raise ValueError("One or several natural abundance are invalid"
-                                     " probabilities for isotopic data object for element"
-                                     " {}.".format(element))
+            validate_isotope_element(element, data_el, consecutive=True)
+
 
 
 class InterfaceMSCorrector(object):
     """Interface for Mass Spectrometry correctors.
 
     This class defines the minimal methods that a corrector should implement.
-    Keep in mind that a corrector must inherit from both :py:class:`~InterfaceMSCorrector`
-    and :py:class:`~LabelledChemical`.
+    The specialized MS correctors share this vector interface. Generalized
+    corrections require measured channel records and expose matrix(rows)
+    and correct(rows) instead of a single cached, fixed-channel matrix.
     """
 
     class ImproperUsageError(Exception):
@@ -427,6 +499,27 @@ def composition(s):
     return c
 
 
+def validate_isotope_element(element, data, consecutive=False):
+    """Check mass and abundance vectors without altering their numeric types.
+
+    The specialized convolution kernels index isotopes by nominal increment.
+    Their database must therefore list even zero-abundance intermediate
+    isotopes, and preserve the original exact normalization requirement.
+    The general mass-grid algorithm also accepts gaps in isotope masses.
+    """
+    require("mass" in data and "abundance" in data, "Invalid isotope data for " + element)
+    masses, abundance = data["mass"], data["abundance"]
+    require(len(masses) and len(masses) == len(abundance),
+            "Invalid isotope vector lengths for " + element)
+    require(all(math.isfinite(x) and x > 0 for x in masses)
+            and all(a < b for a, b in zip(masses, masses[1:])), "Invalid isotope masses")
+    if consecutive:
+        require(all(b-a <= 1.2 for a, b in zip(masses, masses[1:])),
+                "Missing intermediate isotope masses for " + element)
+        require(math.fsum(abundance) == 1., "Isotope abundances must sum to one")
+    prob(abundance, len(masses))
+
+
 def prob(v, n):
     """Validate an isotope distribution against the number of database masses."""
     require(
@@ -434,6 +527,22 @@ def prob(v, n):
         "Invalid isotope probabilities",
     )
     return tuple(v)
+
+
+def isotope_count_inchi(base, formula, tracers, isotopes, counts):
+    """Append an isotope-count layer, using the supplied tracer order."""
+    layer = []
+    for (element, tracer), count in zip(tracers.items(), counts):
+        size = formula[element]
+        if not size:
+            continue
+        masses = list(map(float, isotopes[element]["mass"]))
+        avg = round(sum(x * y for x, y in zip(masses, isotopes[element]["abundance"])))
+        heavy = next(m for m in masses if round(m) == int(tracer[: -len(element)]))
+        for n, m in ((count, heavy), (size - count, masses[0])):
+            if n:
+                layer.append(f"({element}{n}{round(m-avg):+d})")
+    return base + ("/a" + ",".join(layer) if layer else "")
 
 
 def atoms(c):

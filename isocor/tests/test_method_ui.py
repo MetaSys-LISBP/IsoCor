@@ -52,7 +52,7 @@ def test_fraction_ranges_match_reference(selected):
 
 @pytest.mark.parametrize("with_derivative", [False, True])
 def test_optional_named_derivative(tmp_path, with_derivative):
-    from isocor.method import run_method
+    from isocor.file_io import run_method
     method = tmp_path / "Method.dat"
     method.write_text("name\tformula\tcharge\nX\tC\t1\n")
     custom = tmp_path / "tables" / "Adducts.tsv"

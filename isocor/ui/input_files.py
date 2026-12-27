@@ -3,7 +3,7 @@
 import csv
 import math
 from pathlib import Path
-from isocor.method import METHOD
+from isocor.correction_method import METHOD
 from isocor.measurements import COLUMNS
 from isocor.file_io import records
 from isocor.base import require

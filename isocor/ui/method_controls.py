@@ -12,7 +12,7 @@ import queue
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from isocor.method import run_method
+from isocor.file_io import run_method
 from isocor.base import require
 
 MODELS = {

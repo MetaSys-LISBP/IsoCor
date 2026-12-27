@@ -339,7 +339,7 @@ def _method_options(args, parser):
 
 def _run_method_cli(args, parser, method):
     """Execute the same file-based correction and template API as the GUI."""
-    from ..method import run_method
+    from ..file_io import run_method
     from ..qc import fit_warnings
 
     path = Path(args.inputdata)
@@ -359,7 +359,7 @@ def _run_method_cli(args, parser, method):
     if template and assess:
         parser.error("Choose either --template or --assess")
     if added:
-        from ..datasets import correct_datasets
+        from ..file_io import correct_datasets
         if template:
             parser.error("--add requires measurement files")
         jobs = [dict(measurements=f, method=method if i == 0 else None, **options)
@@ -396,7 +396,7 @@ def _run_method_cli(args, parser, method):
 
 def start_cli():
     """Select the supported file workflow without changing the original MS syntax."""
-    from ..method import find_method
+    from ..file_io import find_method
     parser = parseArgs()
     args = parser.parse_args()
     method = getattr(args, "method", None)

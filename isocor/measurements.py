@@ -2,7 +2,7 @@
 import math
 from collections import defaultdict
 import numpy as np
-from .base import require, positive
+from .base import require, positive, isotope_count_inchi
 from .resolution import RES_FORMULAS
 from decimal import Decimal, InvalidOperation
 
@@ -63,18 +63,8 @@ COLUMNS = {
 
 def identifier(e, base, f, counts):
     """Append the isotope-count layer to the supplied precursor or product InChI."""
-    layer = []
-    for (element, tracer), count in zip(e.tr.items(), counts):
-        size = (e.parent if f is None else e.parts[f][0])[element]
-        if not size:
-            continue
-        masses = list(map(float, e.db[element]["mass"]))
-        avg = round(sum(x * y for x, y in zip(masses, e.nat[element])))
-        heavy = next(m for m in masses if round(m) == int(tracer[: -len(element)]))
-        for n, m in ((count, heavy), (size - count, masses[0])):
-            if n:
-                layer.append(f"({element}{n}{round(m-avg):+d})")
-    return base + ("/a" + ",".join(layer) if layer else "")
+    return isotope_count_inchi(base, e.parent if f is None else e.parts[f][0],
+                               e.tr, e.db, counts)
 
 
 def targets(e, f, base):

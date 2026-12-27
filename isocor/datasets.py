@@ -1,16 +1,294 @@
-"""Combine independent acquisitions with shared tracer-origin populations."""
+"""In-memory correction of samples and combinations of independent acquisitions."""
 
-from collections import defaultdict
+from collections import defaultdict, OrderedDict
 from copy import copy
-from pathlib import Path
-import json
 import numpy as np
 
-from .file_io import save
-from .generalized_corrector import GeneralizedMetaboliteCorrector
-from .base import require
+from .correctors.generalized import GeneralizedMetaboliteCorrector
+from .base import require, composition
 from .composition_fitting import require_some_corrected
-from .method import annotations, run_method, find_method
+from .correction_method import METHOD, definition, annotations, field
+from .measurements import COLUMNS, targets, channel, template_channels
+from .correctors import MetaboliteCorrectorFactory
+from .correctors.generalized_matrix import MatrixCache
+
+
+def tracer_options(tracers):
+    """Normalize tracer selection for a correction run without changing its order."""
+    settings = tracers or {"13C": {"natural": False}}
+    return settings if isinstance(settings, dict) else {t: {"natural": False} for t in settings}
+
+
+def _process_records(measurements, method_records, *, tracers=None, product=None,
+                     precursor=None, selected=False, isotopes=None, derivatives=None,
+                     bounds=False, assess=False, ppm=5, conditional_fit=None,
+                     collect=False, example_areas=False):
+    """Prepare and correct in-memory method and measurement records.
+
+    Return the scientific results and the information needed for optional
+    serialization. Collection mode retains the uncorrected channel operators
+    for joint fitting. No file paths or filesystem operations enter this routine.
+    """
+    has_measurements = measurements is not None
+    tracer_settings = tracer_options(tracers)
+    derivatives = derivatives or {}
+    collected = []
+    methods = defaultdict(list)
+    for no, r in enumerate(method_records, 2):
+        name = r.get("name") or r.get("metabolite")
+        require(name, f"Missing name in Method.dat line {no}")
+        methods[name].append(r)
+    require(methods, "Empty Method.dat")
+    todo = defaultdict(list)
+    if has_measurements:
+        for no, r in enumerate(measurements, 2):
+            require(r.get("metabolite") in methods, f"Unknown metabolite on line {no}")
+            require(
+                r.get("sample") and (assess or "area" in r),
+                f"Missing sample or area column on line {no}",
+            )
+            todo[r["metabolite"], r.get("derivative", ""), r["sample"]].append(r)
+        require(todo, "Empty measurements")
+    else:
+        for name, rows in methods.items():
+            todo[name, field(rows, "derivative"), ""] = []
+    templates = []
+    results = {}
+    flat = []
+    details = []
+    qc_records = []
+    # The ion definition does not depend on sample identity or peak areas.
+    # Cache its model and theoretical targets, but still identify the actual
+    # channels (including any per-measurement resolution) for every sample.
+    # All models in this run share one bounded matrix cache.
+    models = OrderedDict()
+    matrix_cache = MatrixCache()
+    for (name, derivative, sample), data in todo.items():
+        try:
+            model_key = name, derivative
+            if model_key in models:
+                models.move_to_end(model_key)
+                e, inchis, peaks = models[model_key]
+            else:
+                rows = [dict(r) for r in methods[name]]
+                elements = composition(field(rows, "formula"))
+                ts = {
+                    t: opts
+                    for t, opts in tracer_settings.items()
+                    if t.lstrip("0123456789") in elements
+                }
+                require(ts, "None of the selected tracer elements is present")
+                for r in rows:
+                    for key in ("resolution", "model", "reference"):
+                        if r.get("precursor_" + key):
+                            r[key] = r["precursor_" + key]
+                cfg = definition(rows, ts)
+                cfg.update(isotopes=isotopes)
+                if conditional_fit is not None:
+                    cfg["conditional_fit"] = conditional_fit
+                if derivative:
+                    derivs = derivatives
+                    require(derivative in derivs, "Unknown derivative " + derivative)
+                    require(
+                        not cfg["derivative"] or cfg["derivative"] == derivs[derivative],
+                        "Conflicting derivative",
+                    )
+                    cfg["derivative"] = derivs[derivative]
+
+                # Explicit analyser settings in the method describe this ion.
+                # Run-level defaults are applied only in their absence.
+                def settings(d, default):
+                    """Combine acquisition settings with ion-specific definitions and supplied defaults."""
+                    if not d.get("resolution"):
+                        d.update(default or {})
+
+                if "fragments" in cfg:
+                    settings(cfg["precursor"], precursor)
+                    for f, d in cfg["fragments"].items():
+                        if f == "MS":
+                            d.update(derivative=cfg["derivative"])
+                        settings(d, product)
+                else:
+                    settings(cfg["precursor"], product)
+                e = MetaboliteCorrectorFactory(**cfg)
+                inchis = {None: field(rows, "inchi")}
+                inchis.update(
+                    {
+                        r["fragment"]: r.get("fragment_inchi", "")
+                        for r in rows
+                        if r.get("fragment") and r["fragment"] != "MS"
+                    }
+                )
+                inchis["MS"] = inchis[None]
+                peaks = {f: targets(e, f, inchis[f]) for f in [None] + list(e.fragments)}
+                e._matrix_cache = matrix_cache
+                models[model_key] = e, inchis, peaks
+                if len(models) > 128:
+                    models.popitem(last=False)
+            details.append(
+                dict(
+                    metabolite=name,
+                    sample=sample,
+                    ions={str(k or "precursor"): v for k, v in peaks.items()},
+                )
+            )
+            if not has_measurements:
+                data = []
+                for f, d in e.fragments.items():
+                    q = (
+                        list(template_channels(peaks[None], e.q, "precursor_"))
+                        if selected and f != "MS"
+                        else [{}]
+                    )
+                    for parent in q:
+                        for ion in template_channels(peaks[f], d, ""):
+                            data.append(
+                                dict(
+                                    sample="",
+                                    metabolite=name,
+                                    derivative=derivative,
+                                    fragment="" if f == "MS" else f,
+                                    **parent,
+                                    **ion,
+                                    area="",
+                                )
+                            )
+            # Validate the physical channels before fitting, and prevent
+            # accidental counting of the same integrated peak twice.
+            channels = []
+            seen = set()
+            for r in data:
+                try:
+                    f = r.get("fragment") or "MS"
+                    require(f in e.fragments, "Unknown fragment " + f)
+                    q = channel(r, "precursor_", peaks[None], e.q, ppm)
+                    require(
+                        f != "MS" or q == "all",
+                        "Specify a fragment for precursor selection",
+                    )
+                    p = channel(r, "", peaks[f], e.fragments[f], ppm)
+                    key = (f, q, p, r.get("group", ""))
+                    require(
+                        key not in seen,
+                        "Duplicate channel. Check resolution or sample names.",
+                    )
+                    seen.add(key)
+                    channels.append(
+                        dict(
+                            fragment=f,
+                            precursor=q,
+                            product=p,
+                            area=r.get("area", ""),
+                            group=r.get("group", ""),
+                            response=r.get("response", ""),
+                        )
+                    )
+                except (ValueError, TypeError, KeyError) as err:
+                    if not has_measurements or assess:
+                        raise
+                    channels.append(dict(fragment=r.get("fragment") or "MS",
+                        precursor=r.get("precursor_mz") or r.get("precursor_isotopologue") or "all",
+                        product=r.get("mz") or r.get("isotopologue") or "unknown",
+                        group=r.get("group", ""), area=r.get("area", ""),
+                        measurement_error=str(err)))
+            if not has_measurements:
+                if example_areas:
+                    predicted = e._template_response(channels,e.example_composition())
+                    # One common illustrative scale, preserving ratios across
+                    # precursor selections within each fragment.
+                    templates.extend(dict(r, area=float(v * 100000))
+                                     for r, v in zip(data, predicted))
+                else:
+                    measurable = e._template_response(channels)
+                    templates.extend(r for r, ok in zip(data,measurable) if ok)
+                continue
+            if collect:
+                # A joint fit needs the original channels, including constraints
+                # that would be lost by exporting individual corrected values.
+                collected.append((name, sample, derivative, e, channels, inchis,
+                                  field(rows, "molecule_id")))
+                continue
+            if assess:
+                from .identifiability import space
+
+                result = space(e.matrix(channels))[1]
+            else:
+                result = e.correct_or_report(channels, bounds=bounds)
+                qc_records.append(dict(metabolite=name, derivative=derivative, sample=sample, **result))
+                labels = annotations(e, inchis)
+                for item in result["quantities"]:
+                    item.update(labels.get(item["quantity"], {}))
+                    flat.append(
+                        dict(
+                            sample=sample,
+                            metabolite=name,
+                            derivative=derivative,
+                            fit_status=result["fit_status"],
+                            fit_error=result.get("error", ""),
+                            excluded_spectra="; ".join(result.get("set_aside", []) + result.get("internal_only", [])),
+                            **item,
+                        )
+                    )
+            results.setdefault(
+                name if not derivative else f"{name} [{derivative}]", {}
+            )[sample] = result
+        except (ValueError, TypeError, KeyError) as err:
+            raise ValueError(f"{name} {sample} — {err}") from err
+    failed = [
+        (name, sample, fit["error"])
+        for name, samples in results.items()
+        for sample, fit in samples.items()
+        if fit.get("fit") == "not corrected"
+    ]
+    if failed and len(failed) == sum(map(len, results.values())):
+        name, sample, error = failed[0]
+        raise ValueError(f"{name} {sample} — {error}")
+    return dict(result=results if has_measurements else templates, flat=flat,
+                details=details, qc_records=qc_records, failed=failed,
+                collected=collected, tracers=tracer_settings)
+
+
+def _normalize_records(rows, allowed):
+    """Convert table-like mappings to the same representation as tabulated input."""
+    result = []
+    for no, row in enumerate(rows, 2):
+        require(not (set(row) - allowed), f"Unrecognized columns on line {no}")
+        result.append({k: "" if v is None else str(v).strip() for k, v in row.items()})
+    return result
+
+
+def correct_records(measurements, method, *, isotopes=None, derivatives=None,
+                    tracers=None, product=None, precursor=None, selected=False,
+                    bounds=False, assess=False, ppm=5, conditional_fit=None):
+    """Correct in-memory measurements or generate their theoretical channels.
+
+    Args:
+        measurements: Iterable of mappings with the measurement column names,
+            or None to generate the theoretical list of peaks.
+        method: Iterable of mappings with Method.dat column names.
+        isotopes: Isotope database mapping (defaults to the standard isotope data).
+        derivatives: Mapping of derivative names to elemental formulas.
+        tracers: Mapping of isotope names to purity and natural flags, or an
+            iterable of isotope names.
+        product, precursor: Default analyser settings. Ion-specific settings
+            in the method take precedence.
+        selected: Generate selected-precursor transitions in a template.
+        bounds: Calculate feasible ranges for unresolved quantities.
+        assess: Describe the calibrated matrix rather than fit peak areas.
+        ppm: Positive tolerance for matching observed and calculated m/z.
+        conditional_fit: Fit policy for independent spectra (exact or
+            least_squares), overriding the method's setting when supplied.
+
+    Returns:
+        The same dictionary or list as correct_file() or measurements_template().
+        No files are read or written.
+    """
+    return _process_records(
+        None if measurements is None else _normalize_records(measurements, COLUMNS),
+        _normalize_records(method, METHOD), isotopes=isotopes,
+        derivatives=derivatives, tracers=tracers, product=product,
+        precursor=precursor, selected=selected, bounds=bounds, assess=assess,
+        ppm=ppm, conditional_fit=conditional_fit)["result"]
 
 
 class _Joint(GeneralizedMetaboliteCorrector):
@@ -25,7 +303,7 @@ class _Joint(GeneralizedMetaboliteCorrector):
         self.models = {}
         self.inchis = {None: blocks[0][5][None]}
         identities = {b[6] for b in blocks}
-        for name, sample, derivative, e, rows, inchis, identity, sources, key in blocks:
+        for name, sample, derivative, e, rows, inchis, identity, key in blocks:
             require(e.db == self.db, "Use the same isotope table for all acquisitions.")
             require(
                 e.tr == self.tr
@@ -96,7 +374,7 @@ class _Joint(GeneralizedMetaboliteCorrector):
 
 def _fit(blocks, bounds, fit):
     if len(blocks) == 1:
-        _, _, _, model, channels, inchis, _, _, key = blocks[0]
+        _, _, _, model, channels, inchis, _, key = blocks[0]
         model = copy(model)
         model.conditional_fit = fit
         channels = [dict(r, dataset=key) for r in channels]
@@ -160,57 +438,22 @@ def coverage(result):
     )
 
 
-def correct_datasets(
-    datasets,
-    *,
-    tracers=None,
-    combine=True,
-    bounds=True,
-    fit="least_squares",
-    output=None,
-):
-    """Fit a sequence of measurement paths or dictionaries of run_method options.
+def add_acquisition(jobs, qc_records, collected, key):
+    """Group channels by metabolite and sample, keeping empty acquisitions in the report."""
+    require(any(r["area"] for b in collected for r in b[4]),
+            f"{key} contains no measured areas.")
+    for b in collected:
+        name, sample, derivative = b[:3]
+        if not any(r["area"] for r in b[4]):
+            qc_records.append(dict(metabolite=name, sample=sample, derivative=derivative, dataset=key,
+                role="skipped", error="All listed channel areas are blank. This acquisition was not corrected.",
+                missing_channels=[dict(r, dataset=key) for r in b[4]]))
+            continue
+        jobs[name, sample].append((*b, key))
 
-    Each dictionary specifies measurements, optional method and analyser defaults.
-    Matching samples and metabolite names share one distribution when combine=True.
-    Each file has independent intensity groups. For distinct ion forms supply
-    a common molecule_id in Method.dat and consistent tracer atom numbering.
-    Output is an optional new folder containing tables, settings and input copies.
-    """
-    require(fit in ("exact", "least_squares"), "Choose exact or least_squares")
-    jobs, files, inputs, seen = defaultdict(list), [], {}, set()
-    qc_records = []
-    for i, item in enumerate(datasets, 1):
-        opts = dict(item) if isinstance(item, dict) else {"measurements": item}
-        path = Path(opts.pop("measurements")).resolve()
-        require(path not in seen, "Repeated measurements file: " + str(path))
-        seen.add(path)
-        method = opts.pop("method", None) or find_method(path, opts.get("database"))
-        require(method, f"Select a method for {path.name}.")
-        require(
-            set(opts) <= {"product", "precursor", "database", "database_files", "ppm"},
-            "Specify tracer and fit settings once for the whole run.",
-        )
-        key = f"D{i}"
-        collected = []
-        try:
-            run_method(path, method, tracers=tracers, _collect=collected, **opts)
-        except Exception as exc:
-            raise ValueError(f"{key} ({path.name}) — {exc}") from exc
-        require(
-            any(r["area"] for b in collected for r in b[4]),
-            f"{key} ({path.name}) contains no measured areas.",
-        )
-        files.append(dict(dataset=key, measurements=path, method=method, **opts))
-        inputs[key] = {"Measurements.tsv": path.read_bytes(), **collected[0][7]}
-        for b in collected:
-            name, sample, derivative = b[:3]
-            if not any(r["area"] for r in b[4]):
-                qc_records.append(dict(metabolite=name, sample=sample, derivative=derivative, dataset=key,
-                    role="skipped", error="All listed channel areas are blank. This acquisition was not corrected.",
-                    missing_channels=[dict(r, dataset=key) for r in b[4]]))
-                continue
-            jobs[name, sample].append((*b, key))
+
+def fit_acquisitions(jobs, qc_records, *, combine, bounds, fit):
+    """Correct each acquisition and, when requested, their common composition."""
     require(jobs, "No measured areas.")
     results, table, comparisons, channels = [], [], [], []
     for (name, sample), blocks in jobs.items():
@@ -261,43 +504,32 @@ def correct_datasets(
             raise ValueError(f"{name}, {sample} — {exc}") from exc
     require_some_corrected(results)
     report = dict(results=results, comparison=comparisons)
-    if output:
-        from . import __version__
-        from tempfile import TemporaryDirectory
+    return dict(report=report, table=table, comparisons=comparisons,
+                channels=channels, qc_records=qc_records)
 
-        out = Path(output)
-        require(not out.exists(), "Choose a new results folder.")
-        with TemporaryDirectory(dir=out.parent) as tmp:
-            root = Path(tmp) / "results"
-            root.mkdir()
-            for key, data in inputs.items():
-                (root / key).mkdir()
-                for filename, payload in data.items():
-                    (root / key / filename).write_bytes(payload)
-            save(root / "Results.tsv", table)
-            save(root / "Comparison.tsv", comparisons)
-            save(root / "Channels.tsv", channels)
-            settings = dict(
-                version=__version__,
-                datasets=files,
-                tracers=tracers or ["13C"],
-                combine=combine,
-                fit=fit,
-                bounds=bounds,
-            )
-            for filename, data in [
-                ("Settings.json", settings),
-                ("Results.json", report),
-            ]:
-                (root / filename).write_text(
-                    json.dumps(data, default=str, allow_nan=False, indent=2),
-                    encoding="utf-8",
-                )
-            from .qc import save_qc_report
 
-            save_qc_report(root / "Quality_control.html", qc_records, settings={
-                **settings, "datasets": [dict(f, measurements=Path(f["measurements"]).name,
-                    method=Path(f["method"]).name) for f in files],
-            })
-            root.rename(out)
-    return report
+def correct_record_datasets(datasets, *, tracers=None, combine=True,
+                            bounds=True, fit="least_squares"):
+    """Correct multiple in-memory acquisitions without using the filesystem.
+
+    Each acquisition is a mapping with "measurements" and "method" records,
+    optional isotope and derivative mappings, and its own analyser settings
+    (product, precursor and ppm). Matching metabolites and sample names are
+    combined using independent intensity scales.
+    """
+    require(fit in ("exact", "least_squares"), "Choose exact or least_squares")
+    jobs, qc_records = defaultdict(list), []
+    for i, item in enumerate(datasets, 1):
+        opts = dict(item)
+        rows = _normalize_records(opts.pop("measurements"), COLUMNS)
+        method = _normalize_records(opts.pop("method"), METHOD)
+        require(set(opts) <= {"product", "precursor", "ppm", "isotopes", "derivatives"},
+                "Specify tracer and fit settings once for the whole run.")
+        key = f"D{i}"
+        try:
+            batch = _process_records(rows, method, tracers=tracers, collect=True, **opts)
+            add_acquisition(jobs, qc_records, batch["collected"], key)
+        except Exception as exc:
+            raise ValueError(f"{key} — {exc}") from exc
+    return fit_acquisitions(jobs, qc_records, combine=combine, bounds=bounds,
+                            fit=fit)["report"]

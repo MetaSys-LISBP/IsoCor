@@ -558,7 +558,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
     @checked
     def export(self, whole):
         """Export blank measurements for the current draft or the saved database."""
-        from ..method import run_method
+        from ..file_io import run_method
         if self.busy:
             return
         if whole:

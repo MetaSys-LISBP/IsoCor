@@ -152,7 +152,7 @@ def test_rank_deficient_and_ill_conditioned():
 
 def test_public_generalized_corrector():
     import isocor
-    from isocor.generalized_corrector import GeneralizedMetaboliteCorrector
+    from isocor.correctors.generalized import GeneralizedMetaboliteCorrector
     assert isocor.GeneralizedMetaboliteCorrector is GeneralizedMetaboliteCorrector
 
 
