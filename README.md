@@ -30,7 +30,7 @@ IsoCor is one of the tools developed at the Toulouse Biotechnology Institute for
 
 ## Quick start
 
-Use a Python environment with Tk available for the GUI (Python 3.12+ recommended).
+IsoCor requires Python 3.7 or later (Python 3.12+ recommended for new installations). Tk is required for the graphical interface.
 
 To install from PyPI:
 
