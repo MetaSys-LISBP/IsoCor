@@ -1312,7 +1312,7 @@ def _nnls(A, b, maxiter):
     """
     try:
         x = nnls(A, b, maxiter=maxiter)[0]
-    except RuntimeError:
+    except (RuntimeError, ValueError, np.linalg.LinAlgError):
         result = lsq_linear(A, b, bounds=(0, np.inf), method="bvls")
         require_fit(result.success, "Numerical least-squares solver did not converge")
         x = result.x
@@ -1399,7 +1399,32 @@ def _best_composition(blocks, observed, n):
     # A_g x - p_g (1' A_g x) = 0 for every group, with sum(x) = 1. This
     # already solves consistent data.
     B = np.vstack([Z - np.outer(p, Z.sum(axis=0)) for Z, p in zip(blocks, observed)])
-    x = _nnls(np.vstack([B, np.ones(n)]), np.r_[np.zeros(len(B)), 1.0], 100 * n)
+    
+    matrix = np.vstack([B, np.ones(n)])
+    rhs = np.r_[np.zeros(len(B)), 1.0]
+
+    # BVLS avoids the normal equations used by some versions of NNLS,
+    # which square the condition number in this near-singular problem.
+    initial = lsq_linear(
+        matrix, rhs, bounds=(0, np.inf),
+        method="bvls", tol=1e-14
+    )
+
+    if initial.success:
+        x = initial.x
+
+        # Preserve exact active constraints when both solutions agree
+        # to round-off precision and NNLS is at least as accurate.
+        original = _nnls(matrix, rhs, 100 * n)
+        if (
+            np.max(np.abs(x - original)) <= 64 * np.finfo(float).eps
+            and np.linalg.norm(matrix @ original - rhs)
+            <= np.linalg.norm(matrix @ x - rhs)
+        ):
+            x = original
+    else:
+        x = _nnls(matrix, rhs, 100 * n)
+
     x = x / x.sum() if x.sum() > 0 else np.full(n, 1.0 / n)
     random = np.random.default_rng(0)  # The same data always give the same fit.
     starts = [x, 0.999 * x + 0.001 / n, np.full(n, 1.0 / n)]

@@ -53,6 +53,6 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(gui.messagebox, 'showerr
     assert not error.called, error.call_args
     np.testing.assert_allclose(values(folder/'adduct_res.tsv'), [1, 0], atol=1e-6)
     assert (folder/'adduct_Derivatives.dat').read_bytes() == deriv.read_bytes()
-    assert str(deriv) in app.method_controls.database_paths()
+    assert str(deriv.resolve()) in app.method_controls.database_paths()
 root.destroy()
 print("Method and derivative selection passed")
