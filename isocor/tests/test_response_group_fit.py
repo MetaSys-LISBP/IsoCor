@@ -430,3 +430,105 @@ def test_solver_iteration_limits_are_not_fatal(monkeypatch):
     for a, b in zip(expected["quantities"], result["quantities"]):
         if a["fraction"] is not None:
             assert b["fraction"] == pytest.approx(a["fraction"], abs=1e-6), a
+
+
+def test_independently_scaled_spectra_keep_all_possible_precursors(monkeypatch):
+    """An exact minimizer on a boundary must not exclude measured spectra."""
+    from isocor import generalized_corrector as gc
+
+    original = gc._best_composition
+
+    def boundary(blocks, observed, n):
+        x, accepted = original(blocks, observed, n)
+        x = x.copy()
+        absent = ~np.vstack(blocks).any(axis=0)
+        x[absent] = 0
+        return x / x.sum(), accepted
+
+    monkeypatch.setattr(gc, "_best_composition", boundary)
+
+    e = Experiment(
+        "C2N",
+        {"13C": {"natural": False}, "15N": {"natural": False}},
+        fragments={
+            "F": dict(formula="C2", atoms=["C1", "C2"], charge=1)
+        }
+    )
+
+    rows = [
+        dict(fragment="F", precursor=f"M+{q}", product=f"M+{k}",
+             area=a, group=str(q))
+        for q, k, a in [
+            (0, 0, 1),
+            (1, 0, 2),
+            (1, 1, 8),
+            (2, 1, 10),
+            (2, 2, 7),
+            (3, 2, 1)
+        ]
+    ]
+
+    result = e.correct(rows, bounds=True)
+
+    assert result["fit_status"] == "exact"
+    assert result["set_aside"] == result["internal_only"] == []
+
+    assert all(
+        c["predicted"] == pytest.approx(c["area"], abs=1e-9)
+        for c in result["channels"]
+    )
+
+    q = {r["quantity"]: r for r in result["quantities"]}
+
+    for name in (
+        "conditional/F/(0, 0) given (0, 0)",
+        "conditional/F/(2, 0) given (2, 1)"
+    ):
+        assert q[name]["status"] == "if precursor present"
+        assert q[name]["fraction"] == pytest.approx(1.0)
+
+    # Independent one-channel spectra still determine no abundance.
+    for name in ("precursor/M+0", "precursor/M+3"):
+        assert q[name]["fraction"] is None
+        assert q[name]["lower"] == pytest.approx(0.0, abs=1e-8)
+        assert q[name]["upper"] == pytest.approx(1.0, abs=1e-8)
+
+
+@pytest.mark.parametrize("possible", [True, False])
+def test_missing_signal_feasibility_with_overlapping_states(
+    monkeypatch, possible
+):
+    """Recover a possible signal, but never invent an absent state."""
+    from isocor import generalized_corrector as gc
+
+    x = np.array([.5, .5, 0.])
+
+    A = (
+        np.array([[1., 0., .5], [0., 1., .5], [0., 0., 1.]])
+        if possible else
+        np.array([[1., 1., 0.], [0., 0., 1.], [0., 0., 1.]])
+    )
+
+    groups = {"MS": [0, 1], "fragment": [2]}
+    y = A @ x
+    y[2] = 1.
+
+    monkeypatch.setattr(
+        gc, "_best_composition",
+        lambda *args: (x.copy(), True)
+    )
+
+    fitted, _, _ = gc.fit_groups(A, y, groups)
+
+    assert fitted.sum() == pytest.approx(1.)
+
+    np.testing.assert_allclose(
+        (A[:2] @ fitted) / (A[:2] @ fitted).sum(),
+        y[:2],
+        atol=1e-12
+    )
+
+    if possible:
+        assert A[2] @ fitted > 0.
+    else:
+        assert A[2] @ fitted == 0.

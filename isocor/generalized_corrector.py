@@ -1473,6 +1473,98 @@ def fit_within(Z, areas):
     return full
 
 
+def _preserve_observed_groups(A, x, groups, used, set_aside):
+    """Choose an equivalent composition that explains additional spectra.
+
+    An uninformative spectrum has fixed proportions, but its positive signal
+    still demonstrates that at least one of its contributing states is present.
+    A particular minimizer may assign zero abundance to all those states even
+    when another minimizer explains every measured spectrum. Check feasibility
+    before setting such a spectrum aside. No unique precursor abundance is
+    inferred from a signal with an independent response scale.
+    """
+    missing = [
+        g for name, g in groups.items()
+        if name not in used
+        and name not in set_aside
+        and (A[g] @ x).sum() <= 0
+    ]
+    if not missing:
+        return x
+
+    blocks = [
+        A[g] for name, g in groups.items()
+        if name not in set_aside and (A[g] @ x).sum() > 0
+    ]
+    proportions = [Z @ x / (Z @ x).sum() for Z in blocks]
+    free = ~np.vstack(blocks).any(axis=0)
+    basis = target = None
+    count = 1
+
+    for g in missing:
+        if (A[g] @ x).sum() > 0:
+            continue
+
+        signal = A[g].sum(axis=0)
+        support = free & (signal > 0)
+
+        if support.any():
+            # Adding a state that none of the already explained spectra
+            # observes cannot change their proportions.
+            witness = support.astype(float) / support.sum()
+        else:
+            # Find a positive-signal composition in the same affine
+            # space of fitted proportions, with normalisation.
+            if basis is None:
+                H = np.vstack([np.ones(len(x))] + [
+                    Z - np.outer(p, Z.sum(axis=0))
+                    for Z, p in zip(blocks, proportions)
+                ])
+                basis, _ = space(H)
+                target = basis @ x
+
+            objective = signal / signal.max()
+
+            lp = linprog(
+                -objective,
+                A_eq=basis,
+                b_eq=target,
+                method="highs",
+                options={
+                    "primal_feasibility_tolerance": 1e-10,
+                    "dual_feasibility_tolerance": 1e-10
+                }
+            )
+
+            if (
+                not lp.success
+                or not np.isfinite(lp.x).all()
+                or np.any(lp.x < 0)
+                or objective @ lp.x <= 1e-8
+                or np.max(np.abs(basis @ lp.x - target)) > 1e-10
+            ):
+                # Do not mistake LP feasibility error for evidence
+                # of precursor presence.
+                continue
+
+            witness = lp.x / lp.x.sum()
+
+        # Averaging compatible compositions preserves the linear
+        # constraints and all already positive group signals.
+        candidate = (count * x + witness) / (count + 1)
+
+        if all(
+            np.max(
+                np.abs((Z @ candidate) / (Z @ candidate).sum() - p)
+            ) <= 1e-12
+            for Z, p in zip(blocks, proportions)
+        ):
+            x = candidate
+            count += 1
+
+    return x
+
+
 def fit_groups(A, y, groups, group_information=None):
     """Fit one composition to independently normalised spectra.
 
@@ -1503,6 +1595,7 @@ def fit_groups(A, y, groups, group_information=None):
         observed = [y[groups[name]] / y[groups[name]].sum() for name in used]
         x, accepted = _best_composition(blocks, observed, n)
         if accepted:
+            x = _preserve_observed_groups(A, x, groups, used, set_aside)
             return x, used, set_aside
         worst = min(range(len(used)), key=lambda i: (blocks[i] @ x).sum())
         set_aside.append(used.pop(worst))
