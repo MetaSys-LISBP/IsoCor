@@ -1,0 +1,2 @@
+name	formula	charge	derivative_formula	molecule_id	fragment	fragment_formula	fragment_charge	atoms
+X	C2N	1	C	example_X	F	C2	1	C1,C2

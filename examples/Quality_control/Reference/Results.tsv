@@ -1,0 +1,277 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	intensity	isotopic_inchi	precursor_isotopic_inchi	lower	lower_status	upper	upper_status
+Sample 1	Alanine		exact			precursor/13C=0,15N=0	1.0	identified	99999.9999999996	/a(C3+0),(N1+0)					
+Sample 1	Alanine		exact			precursor/13C=0,15N=1	0.0	identified	0.0	/a(C3+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=1,15N=0	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+0)					
+Sample 1	Alanine		exact			precursor/13C=1,15N=1	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=2,15N=0	0.0	identified	0.0	/a(C2+1),(C1+0),(N1+0)					
+Sample 1	Alanine		exact			precursor/13C=2,15N=1	0.0	identified	0.0	/a(C2+1),(C1+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=3,15N=0	0.0	identified	0.0	/a(C3+1),(N1+0)					
+Sample 1	Alanine		exact			precursor/13C=3,15N=1	0.0	identified	0.0	/a(C3+1),(N1+1)					
+Sample 1	Alanine		exact			precursor/M+0	1.0	identified	99999.9999999996	/a(C3+0),(N1+0)					
+Sample 1	Alanine		exact			precursor/M+1	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+0) | /a(C3+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/M+2	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+0)					
+Sample 1	Alanine		exact			precursor/M+3	0.0	identified	0.0	/a(C2+1),(C1+0),(N1+1) | /a(C3+1),(N1+0)					
+Sample 1	Alanine		exact			precursor/M+4	0.0	identified	0.0	/a(C3+1),(N1+1)					
+Sample 1	Alanine		exact			precursor/enrichment/13C	0.0	identified	0.0						
+Sample 1	Alanine		exact			precursor/13C=0 marginal	1.0	identified	99999.9999999996	/a(C3+0),(N1+0) | /a(C3+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=1 marginal	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+0) | /a(C1+1),(C2+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=2 marginal	0.0	identified	0.0	/a(C2+1),(C1+0),(N1+0) | /a(C2+1),(C1+0),(N1+1)					
+Sample 1	Alanine		exact			precursor/13C=3 marginal	0.0	identified	0.0	/a(C3+1),(N1+0) | /a(C3+1),(N1+1)					
+Sample 1	Alanine		exact			precursor/enrichment/15N	0.0	identified	0.0						
+Sample 1	Alanine		exact			precursor/15N=0 marginal	1.0	identified	99999.9999999996	/a(C1+1),(C2+0),(N1+0) | /a(C2+1),(C1+0),(N1+0) | /a(C3+0),(N1+0) | /a(C3+1),(N1+0)					
+Sample 1	Alanine		exact			precursor/15N=1 marginal	0.0	identified	0.0	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+1) | /a(C3+0),(N1+1) | /a(C3+1),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=0,15N=0	0.11766610389604283	identified	11766.610389602864	/a(C3+0),(N1+0)					
+Labeling 1	Alanine		exact			precursor/13C=0,15N=1	0.15949006323519394	identified	15949.00632351747	/a(C3+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=1,15N=0	0.1033445905627509	identified	10334.459056273843	/a(C1+1),(C2+0),(N1+0)					
+Labeling 1	Alanine		exact			precursor/13C=1,15N=1	0.09253629845216409	identified	9253.629845215293	/a(C1+1),(C2+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=2,15N=0	0.17321014729173065	identified	17321.014729170976	/a(C2+1),(C1+0),(N1+0)					
+Labeling 1	Alanine		exact			precursor/13C=2,15N=1	0.09862842044695268	identified	9862.842044694078	/a(C2+1),(C1+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=3,15N=0	0.131964336108549	identified	13196.433610853308	/a(C3+1),(N1+0)					
+Labeling 1	Alanine		exact			precursor/13C=3,15N=1	0.12316004000661603	identified	12316.004000660118	/a(C3+1),(N1+1)					
+Labeling 1	Alanine		exact			precursor/M+0	0.11766610389604283	identified	11766.610389602864	/a(C3+0),(N1+0)					
+Labeling 1	Alanine		exact			precursor/M+1	0.26283465379794485	identified	26283.465379791316	/a(C1+1),(C2+0),(N1+0) | /a(C3+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/M+2	0.2657464457438947	identified	26574.644574386268	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+0)					
+Labeling 1	Alanine		exact			precursor/M+3	0.23059275655550165	identified	23059.275655547382	/a(C2+1),(C1+0),(N1+1) | /a(C3+1),(N1+0)					
+Labeling 1	Alanine		exact			precursor/M+4	0.12316004000661603	identified	12316.004000660118	/a(C3+1),(N1+1)					
+Labeling 1	Alanine		exact			precursor/enrichment/13C	0.5016437176125922	identified	50164.37176125317						
+Labeling 1	Alanine		exact			precursor/13C=0 marginal	0.27715616713123675	identified	27715.616713120333	/a(C3+0),(N1+0) | /a(C3+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=1 marginal	0.195880889014915	identified	19588.088901489136	/a(C1+1),(C2+0),(N1+0) | /a(C1+1),(C2+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=2 marginal	0.2718385677386833	identified	27183.856773865053	/a(C2+1),(C1+0),(N1+0) | /a(C2+1),(C1+0),(N1+1)					
+Labeling 1	Alanine		exact			precursor/13C=3 marginal	0.25512437611516503	identified	25512.437611513426	/a(C3+1),(N1+0) | /a(C3+1),(N1+1)					
+Labeling 1	Alanine		exact			precursor/enrichment/15N	0.47381482214092674	identified	47381.48221408696						
+Labeling 1	Alanine		exact			precursor/15N=0 marginal	0.5261851778590734	identified	52618.51778590099	/a(C1+1),(C2+0),(N1+0) | /a(C2+1),(C1+0),(N1+0) | /a(C3+0),(N1+0) | /a(C3+1),(N1+0)					
+Labeling 1	Alanine		exact			precursor/15N=1 marginal	0.47381482214092674	identified	47381.48221408696	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+1) | /a(C3+0),(N1+1) | /a(C3+1),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=0,15N=0	0.17211660279454383	identified	17211.660279441523	/a(C3+0),(N1+0)					
+Labeling 2	Alanine		exact			precursor/13C=0,15N=1	0.08049413462240122	identified	8049.413462234109	/a(C3+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=1,15N=0	0.21228313294557383	identified	21228.313294541524	/a(C1+1),(C2+0),(N1+0)					
+Labeling 2	Alanine		exact			precursor/13C=1,15N=1	0.06558222576786679	identified	6558.22257678178	/a(C1+1),(C2+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=2,15N=0	0.13717438366408094	identified	13717.438366397846	/a(C2+1),(C1+0),(N1+0)					
+Labeling 2	Alanine		exact			precursor/13C=2,15N=1	0.12630452543095425	identified	12630.452543085989	/a(C2+1),(C1+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=3,15N=0	0.06090511160513689	identified	6090.511160509139	/a(C3+1),(N1+0)					
+Labeling 2	Alanine		exact			precursor/13C=3,15N=1	0.14513988316944224	identified	14513.98831693338	/a(C3+1),(N1+1)					
+Labeling 2	Alanine		exact			precursor/M+0	0.17211660279454383	identified	17211.660279441523	/a(C3+0),(N1+0)					
+Labeling 2	Alanine		exact			precursor/M+1	0.29277726756797506	identified	29277.72675677563	/a(C1+1),(C2+0),(N1+0) | /a(C3+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/M+2	0.20275660943194773	identified	20275.660943179624	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+0)					
+Labeling 2	Alanine		exact			precursor/M+3	0.18720963703609114	identified	18720.963703595127	/a(C2+1),(C1+0),(N1+1) | /a(C3+1),(N1+0)					
+Labeling 2	Alanine		exact			precursor/M+4	0.14513988316944224	identified	14513.98831693338	/a(C3+1),(N1+1)					
+Labeling 2	Alanine		exact			precursor/enrichment/13C	0.4743193870757494	identified	47431.938707539506						
+Labeling 2	Alanine		exact			precursor/13C=0 marginal	0.25261073741694506	identified	25261.073741675635	/a(C3+0),(N1+0) | /a(C3+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=1 marginal	0.27786535871344065	identified	27786.535871323307	/a(C1+1),(C2+0),(N1+0) | /a(C1+1),(C2+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=2 marginal	0.2634789090950352	identified	26347.890909483835	/a(C2+1),(C1+0),(N1+0) | /a(C2+1),(C1+0),(N1+1)					
+Labeling 2	Alanine		exact			precursor/13C=3 marginal	0.20604499477457913	identified	20604.49947744252	/a(C3+1),(N1+0) | /a(C3+1),(N1+1)					
+Labeling 2	Alanine		exact			precursor/enrichment/15N	0.4175207689906645	identified	41752.07689903526						
+Labeling 2	Alanine		exact			precursor/15N=0 marginal	0.5824792310093355	identified	58247.92310089003	/a(C1+1),(C2+0),(N1+0) | /a(C2+1),(C1+0),(N1+0) | /a(C3+0),(N1+0) | /a(C3+1),(N1+0)					
+Labeling 2	Alanine		exact			precursor/15N=1 marginal	0.4175207689906645	identified	41752.07689903526	/a(C1+1),(C2+0),(N1+1) | /a(C2+1),(C1+0),(N1+1) | /a(C3+0),(N1+1) | /a(C3+1),(N1+1)					
+Sample 1	Glycine		exact			precursor/13C=0,15N=0	1.0	identified	100000.00000004067	/a(C2+0),(N1+0)					
+Sample 1	Glycine		exact			precursor/13C=0,15N=1	0.0	identified	0.0	/a(C2+0),(N1+1)					
+Sample 1	Glycine		exact			precursor/13C=1,15N=0	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+0)					
+Sample 1	Glycine		exact			precursor/13C=1,15N=1	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+1)					
+Sample 1	Glycine		exact			precursor/13C=2,15N=0	0.0	identified	0.0	/a(C2+1),(N1+0)					
+Sample 1	Glycine		exact			precursor/13C=2,15N=1	0.0	identified	0.0	/a(C2+1),(N1+1)					
+Sample 1	Glycine		exact			precursor/M+0	1.0	identified	100000.00000004067	/a(C2+0),(N1+0)					
+Sample 1	Glycine		exact			precursor/M+1	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+1)					
+Sample 1	Glycine		exact			precursor/M+2	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+1) | /a(C2+1),(N1+0)					
+Sample 1	Glycine		exact			precursor/M+3	0.0	identified	0.0	/a(C2+1),(N1+1)					
+Sample 1	Glycine		exact			precursor/enrichment/13C	0.0	identified	0.0						
+Sample 1	Glycine		exact			precursor/13C=0 marginal	1.0	identified	100000.00000004067	/a(C2+0),(N1+0) | /a(C2+0),(N1+1)					
+Sample 1	Glycine		exact			precursor/13C=1 marginal	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+0) | /a(C1+1),(C1+0),(N1+1)					
+Sample 1	Glycine		exact			precursor/13C=2 marginal	0.0	identified	0.0	/a(C2+1),(N1+0) | /a(C2+1),(N1+1)					
+Sample 1	Glycine		exact			precursor/enrichment/15N	0.0	identified	0.0						
+Sample 1	Glycine		exact			precursor/15N=0 marginal	1.0	identified	100000.00000004067	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+0) | /a(C2+1),(N1+0)					
+Sample 1	Glycine		exact			precursor/15N=1 marginal	0.0	identified	0.0	/a(C1+1),(C1+0),(N1+1) | /a(C2+0),(N1+1) | /a(C2+1),(N1+1)					
+Labeling 1	Glycine		exact			precursor/13C=0,15N=0	0.17942131450760979	identified	17942.131450760393	/a(C2+0),(N1+0)					
+Labeling 1	Glycine		exact			precursor/13C=0,15N=1	0.09569827876272707	identified	9569.827876272395	/a(C2+0),(N1+1)					
+Labeling 1	Glycine		exact			precursor/13C=1,15N=0	0.3322837146551422	identified	33228.37146551314	/a(C1+1),(C1+0),(N1+0)					
+Labeling 1	Glycine		exact			precursor/13C=1,15N=1	0.0666190611635054	identified	6661.906116350323	/a(C1+1),(C1+0),(N1+1)					
+Labeling 1	Glycine		exact			precursor/13C=2,15N=0	0.11146381549376344	identified	11146.381549375981	/a(C2+1),(N1+0)					
+Labeling 1	Glycine		exact			precursor/13C=2,15N=1	0.21451381541725223	identified	21451.381541724524	/a(C2+1),(N1+1)					
+Labeling 1	Glycine		exact			precursor/M+0	0.17942131450760979	identified	17942.131450760393	/a(C2+0),(N1+0)					
+Labeling 1	Glycine		exact			precursor/M+1	0.4279819934178693	identified	42798.199341785534	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+1)					
+Labeling 1	Glycine		exact			precursor/M+2	0.17808287665726885	identified	17808.287665726304	/a(C1+1),(C1+0),(N1+1) | /a(C2+1),(N1+0)					
+Labeling 1	Glycine		exact			precursor/M+3	0.21451381541725223	identified	21451.381541724524	/a(C2+1),(N1+1)					
+Labeling 1	Glycine		exact			precursor/enrichment/13C	0.5254290188203394	identified	52542.90188203223						
+Labeling 1	Glycine		exact			precursor/13C=0 marginal	0.27511959327033686	identified	27511.95932703279	/a(C2+0),(N1+0) | /a(C2+0),(N1+1)					
+Labeling 1	Glycine		exact			precursor/13C=1 marginal	0.39890277581864764	identified	39890.27758186346	/a(C1+1),(C1+0),(N1+0) | /a(C1+1),(C1+0),(N1+1)					
+Labeling 1	Glycine		exact			precursor/13C=2 marginal	0.32597763091101567	identified	32597.763091100504	/a(C2+1),(N1+0) | /a(C2+1),(N1+1)					
+Labeling 1	Glycine		exact			precursor/enrichment/15N	0.3768311553434847	identified	37683.11553434724						
+Labeling 1	Glycine		exact			precursor/15N=0 marginal	0.6231688446565156	identified	62316.88446564953	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+0) | /a(C2+1),(N1+0)					
+Labeling 1	Glycine		exact			precursor/15N=1 marginal	0.3768311553434847	identified	37683.11553434724	/a(C1+1),(C1+0),(N1+1) | /a(C2+0),(N1+1) | /a(C2+1),(N1+1)					
+Labeling 2	Glycine		exact			precursor/13C=0,15N=0		ambiguous		/a(C2+0),(N1+0)		0.09510806811812922	computed	0.3607211657240505	computed
+Labeling 2	Glycine		exact			precursor/13C=0,15N=1		ambiguous		/a(C2+0),(N1+1)		0.08289683984580799	computed	0.31846589658427366	computed
+Labeling 2	Glycine		exact			precursor/13C=1,15N=0		ambiguous		/a(C1+1),(C1+0),(N1+0)		0.0	computed	0.25722850591870583	computed
+Labeling 2	Glycine		exact			precursor/13C=1,15N=1		ambiguous		/a(C1+1),(C1+0),(N1+1)		0.0	computed	0.06358443177297018	computed
+Labeling 2	Glycine		exact			precursor/13C=2,15N=0		ambiguous		/a(C2+1),(N1+0)		0.0	computed	0.7725366820181796	computed
+Labeling 2	Glycine		exact			precursor/13C=2,15N=1		ambiguous		/a(C2+1),(N1+1)		0.0	computed	0.40141380478668903	computed
+Labeling 2	Glycine		exact			precursor/M+0		ambiguous		/a(C2+0),(N1+0)		0.09510806811812922	computed	0.3607211657240505	computed
+Labeling 2	Glycine		exact			precursor/M+1		ambiguous		/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+1)		0.08289683984580799	computed	0.5756944025029793	computed
+Labeling 2	Glycine		exact			precursor/M+2		ambiguous		/a(C1+1),(C1+0),(N1+1) | /a(C2+1),(N1+0)		0.0	computed	0.7918395926622014	computed
+Labeling 2	Glycine		exact			precursor/M+3		ambiguous		/a(C2+1),(N1+1)		0.0	computed	0.40141380478668903	computed
+Labeling 2	Glycine		exact			precursor/enrichment/13C		ambiguous				0.16040646884583798	computed	0.8219950920360629	computed
+Labeling 2	Glycine		exact			precursor/13C=0 marginal		ambiguous		/a(C2+0),(N1+0) | /a(C2+0),(N1+1)		0.1780049079639372	computed	0.6791870623083239	computed
+Labeling 2	Glycine		exact			precursor/13C=1 marginal		ambiguous		/a(C1+1),(C1+0),(N1+0) | /a(C1+1),(C1+0),(N1+1)		0.0	computed	0.32081293769167607	computed
+Labeling 2	Glycine		exact			precursor/13C=2 marginal		ambiguous		/a(C2+1),(N1+0) | /a(C2+1),(N1+1)		0.0	computed	0.8219950920360629	computed
+Labeling 2	Glycine		exact			precursor/enrichment/15N		ambiguous				0.11598253132355628	computed	0.6056638371381902	computed
+Labeling 2	Glycine		exact			precursor/15N=0 marginal		ambiguous		/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+0) | /a(C2+1),(N1+0)		0.3943361628618097	computed	0.8840174686764437	computed
+Labeling 2	Glycine		exact			precursor/15N=1 marginal		ambiguous		/a(C1+1),(C1+0),(N1+1) | /a(C2+0),(N1+1) | /a(C2+1),(N1+1)		0.11598253132355628	computed	0.6056638371381902	computed
+Sample 1	Aspartate		exact			precursor/13C=0,15N=0	0.9999999999999989	identified	99999.99999996337	/a(C4+0),(N1+0)					
+Sample 1	Aspartate		exact			precursor/13C=0,15N=1		constraint-limited		/a(C4+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=1,15N=0		constraint-limited		/a(C1+1),(C3+0),(N1+0)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=1,15N=1		constraint-limited		/a(C1+1),(C3+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=2,15N=0		constraint-limited		/a(C2+1),(C2+0),(N1+0)		0.0	computed	9.933591360606191e-16	computed
+Sample 1	Aspartate		exact			precursor/13C=2,15N=1		constraint-limited		/a(C2+1),(C2+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=3,15N=0		constraint-limited		/a(C3+1),(C1+0),(N1+0)		0.0	computed	1.4093313101685508e-16	computed
+Sample 1	Aspartate		exact			precursor/13C=3,15N=1		constraint-limited		/a(C3+1),(C1+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=4,15N=0		constraint-limited		/a(C4+1),(N1+0)		0.0	computed	1.889030827809332e-17	computed
+Sample 1	Aspartate		exact			precursor/13C=4,15N=1		constraint-limited		/a(C4+1),(N1+1)		0.0	computed	1.8837321947070577e-18	computed
+Sample 1	Aspartate		exact			precursor/M+0	0.9999999999999989	identified	99999.99999996337	/a(C4+0),(N1+0)					
+Sample 1	Aspartate		exact			precursor/M+1		constraint-limited		/a(C1+1),(C3+0),(N1+0) | /a(C4+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/M+2		constraint-limited		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		0.0	computed	9.933591360606191e-16	computed
+Sample 1	Aspartate		exact			precursor/M+3		constraint-limited		/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		0.0	computed	1.4093313101685508e-16	computed
+Sample 1	Aspartate		exact			precursor/M+4		constraint-limited		/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		0.0	computed	1.889030827809332e-17	computed
+Sample 1	Aspartate		exact			precursor/M+5		constraint-limited		/a(C4+1),(N1+1)		0.0	computed	1.8837321947070577e-18	computed
+Sample 1	Aspartate		exact			precursor/enrichment/13C		constraint-limited				0.0	computed	6.231534567657512e-16	computed
+Sample 1	Aspartate		exact			precursor/13C=0 marginal		constraint-limited		/a(C4+0),(N1+0) | /a(C4+0),(N1+1)		0.9999999999999989	computed	0.9999999999999989	computed
+Sample 1	Aspartate		exact			precursor/13C=1 marginal		constraint-limited		/a(C1+1),(C3+0),(N1+0) | /a(C1+1),(C3+0),(N1+1)		0.0	computed	0.0	computed
+Sample 1	Aspartate		exact			precursor/13C=2 marginal		constraint-limited		/a(C2+1),(C2+0),(N1+0) | /a(C2+1),(C2+0),(N1+1)		0.0	computed	9.933591360606191e-16	computed
+Sample 1	Aspartate		exact			precursor/13C=3 marginal		constraint-limited		/a(C3+1),(C1+0),(N1+0) | /a(C3+1),(C1+0),(N1+1)		0.0	computed	1.4093313101685508e-16	computed
+Sample 1	Aspartate		exact			precursor/13C=4 marginal		constraint-limited		/a(C4+1),(N1+0) | /a(C4+1),(N1+1)		0.0	computed	2.0774040472800378e-17	computed
+Sample 1	Aspartate		exact			precursor/enrichment/15N		constraint-limited				0.0	computed	1.8837321947070577e-18	computed
+Sample 1	Aspartate		exact			precursor/15N=0 marginal		constraint-limited		/a(C1+1),(C3+0),(N1+0) | /a(C2+1),(C2+0),(N1+0) | /a(C3+1),(C1+0),(N1+0) | /a(C4+0),(N1+0) | /a(C4+1),(N1+0)		0.9999999999999989	computed	1.0	computed
+Sample 1	Aspartate		exact			precursor/15N=1 marginal		constraint-limited		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+1) | /a(C4+0),(N1+1) | /a(C4+1),(N1+1)		0.0	computed	1.8837321947070577e-18	computed
+Labeling 1	Aspartate		exact			precursor/13C=0,15N=0	0.0545653379490194	identified	5456.533794899664	/a(C4+0),(N1+0)					
+Labeling 1	Aspartate		exact			precursor/13C=0,15N=1		ambiguous		/a(C4+0),(N1+1)		0.0	computed	0.15396251947597228	computed
+Labeling 1	Aspartate		exact			precursor/13C=1,15N=0		ambiguous		/a(C1+1),(C3+0),(N1+0)		0.0	computed	0.15281393396147427	computed
+Labeling 1	Aspartate		exact			precursor/13C=1,15N=1		ambiguous		/a(C1+1),(C3+0),(N1+1)		0.0	computed	0.2819550770551445	computed
+Labeling 1	Aspartate		exact			precursor/13C=2,15N=0		ambiguous		/a(C2+1),(C2+0),(N1+0)		0.0	computed	0.27985164617893526	computed
+Labeling 1	Aspartate		exact			precursor/13C=2,15N=1		ambiguous		/a(C2+1),(C2+0),(N1+1)		0.0	computed	0.2493351056914766	computed
+Labeling 1	Aspartate		exact			precursor/13C=3,15N=0		ambiguous		/a(C3+1),(C1+0),(N1+0)		0.0	computed	0.24747502512363578	computed
+Labeling 1	Aspartate		exact			precursor/13C=3,15N=1		ambiguous		/a(C3+1),(C1+0),(N1+1)		0.0	computed	0.18417966310156134	computed
+Labeling 1	Aspartate		exact			precursor/13C=4,15N=0		ambiguous		/a(C4+1),(N1+0)		0.0	computed	0.18280565276564564	computed
+Labeling 1	Aspartate		exact			precursor/13C=4,15N=1		ambiguous		/a(C4+1),(N1+1)		0.08111439368537415	computed	0.0824884040212897	computed
+Labeling 1	Aspartate		exact			precursor/M+0	0.0545653379490194	identified	5456.533794899664	/a(C4+0),(N1+0)					
+Labeling 1	Aspartate		exact			precursor/M+1		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C4+0),(N1+1)		0.15281393396147427	computed	0.1539625194759723	computed
+Labeling 1	Aspartate		exact			precursor/M+2		ambiguous		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		0.2787116292997686	computed	0.2819550770551449	computed
+Labeling 1	Aspartate		exact			precursor/M+3		ambiguous		/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		0.24538728618494074	computed	0.2493351056914766	computed
+Labeling 1	Aspartate		exact			precursor/M+4		ambiguous		/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		0.1809594487023157	computed	0.18417966310156123	computed
+Labeling 1	Aspartate		exact			precursor/M+5		ambiguous		/a(C4+1),(N1+1)		0.08111439368537415	computed	0.0824884040212897	computed
+Labeling 1	Aspartate		exact			precursor/enrichment/13C		ambiguous				0.41167154087846	computed	0.6290296322094984	computed
+Labeling 1	Aspartate		exact			precursor/13C=0 marginal		ambiguous		/a(C4+0),(N1+0) | /a(C4+0),(N1+1)		0.0545653379490194	computed	0.20852785742499164	computed
+Labeling 1	Aspartate		exact			precursor/13C=1 marginal		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C1+1),(C3+0),(N1+1)		0.0	computed	0.4347690110166188	computed
+Labeling 1	Aspartate		exact			precursor/13C=2 marginal		ambiguous		/a(C2+1),(C2+0),(N1+0) | /a(C2+1),(C2+0),(N1+1)		0.0	computed	0.5291867518704118	computed
+Labeling 1	Aspartate		exact			precursor/13C=3 marginal		ambiguous		/a(C3+1),(C1+0),(N1+0) | /a(C3+1),(C1+0),(N1+1)		0.0	computed	0.43165468822519687	computed
+Labeling 1	Aspartate		exact			precursor/13C=4 marginal		ambiguous		/a(C4+1),(N1+0) | /a(C4+1),(N1+1)		0.08111439368537415	computed	0.26529405678693535	computed
+Labeling 1	Aspartate		exact			precursor/enrichment/15N		ambiguous				0.0824884040212897	computed	0.9454346620509808	computed
+Labeling 1	Aspartate		exact			precursor/15N=0 marginal		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C2+1),(C2+0),(N1+0) | /a(C3+1),(C1+0),(N1+0) | /a(C4+0),(N1+0) | /a(C4+1),(N1+0)		0.05456533794901941	computed	0.9175115959787105	computed
+Labeling 1	Aspartate		exact			precursor/15N=1 marginal		ambiguous		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+1) | /a(C4+0),(N1+1) | /a(C4+1),(N1+1)		0.0824884040212897	computed	0.9454346620509808	computed
+Labeling 2	Aspartate		exact			precursor/13C=0,15N=0	0.1757005760297954	identified	17570.057602973902	/a(C4+0),(N1+0)					
+Labeling 2	Aspartate		exact			precursor/13C=0,15N=1		ambiguous		/a(C4+0),(N1+1)		0.0	computed	0.24073397114958614	computed
+Labeling 2	Aspartate		exact			precursor/13C=1,15N=0		ambiguous		/a(C1+1),(C3+0),(N1+0)		0.0	computed	0.2389380564487222	computed
+Labeling 2	Aspartate		exact			precursor/13C=1,15N=1		ambiguous		/a(C1+1),(C3+0),(N1+1)		0.0	computed	0.11486660191044573	computed
+Labeling 2	Aspartate		exact			precursor/13C=2,15N=0		ambiguous		/a(C2+1),(C2+0),(N1+0)		0.0	computed	0.11400967831954192	computed
+Labeling 2	Aspartate		exact			precursor/13C=2,15N=1		ambiguous		/a(C2+1),(C2+0),(N1+1)		0.0	computed	0.34131535397245294	computed
+Labeling 2	Aspartate		exact			precursor/13C=3,15N=0		ambiguous		/a(C3+1),(C1+0),(N1+0)		0.0	computed	0.3387690857457264	computed
+Labeling 2	Aspartate		exact			precursor/13C=3,15N=1		ambiguous		/a(C3+1),(C1+0),(N1+1)		0.0	computed	0.10072196137045471	computed
+Labeling 2	Aspartate		exact			precursor/13C=4,15N=0		ambiguous		/a(C4+1),(N1+0)		0.0	computed	0.09997055910569769	computed
+Labeling 2	Aspartate		exact			precursor/13C=4,15N=1		ambiguous		/a(C4+1),(N1+1)		0.03186064208576257	computed	0.032612044350519544	computed
+Labeling 2	Aspartate		exact			precursor/M+0	0.1757005760297954	identified	17570.057602973902	/a(C4+0),(N1+0)					
+Labeling 2	Aspartate		exact			precursor/M+1		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C4+0),(N1+1)		0.23893805644731073	computed	0.24073397114959047	computed
+Labeling 2	Aspartate		exact			precursor/M+2		ambiguous		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		0.11222716143534557	computed	0.11486660191044584	computed
+Labeling 2	Aspartate		exact			precursor/M+3		ambiguous		/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		0.337918554944619	computed	0.3413153539724533	computed
+Labeling 2	Aspartate		exact			precursor/M+4		ambiguous		/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		0.0974432864553692	computed	0.10072196137048019	computed
+Labeling 2	Aspartate		exact			precursor/M+5		ambiguous		/a(C4+1),(N1+1)		0.03186064208576257	computed	0.032612044350519544	computed
+Labeling 2	Aspartate		exact			precursor/enrichment/13C		ambiguous				0.3039892989367268	computed	0.5033987710374628	computed
+Labeling 2	Aspartate		exact			precursor/13C=0 marginal		ambiguous		/a(C4+0),(N1+0) | /a(C4+0),(N1+1)		0.1757005760297954	computed	0.4164345471793852	computed
+Labeling 2	Aspartate		exact			precursor/13C=1 marginal		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C1+1),(C3+0),(N1+1)		0.0	computed	0.35380465835916425	computed
+Labeling 2	Aspartate		exact			precursor/13C=2 marginal		ambiguous		/a(C2+1),(C2+0),(N1+0) | /a(C2+1),(C2+0),(N1+1)		0.0	computed	0.4553250322919956	computed
+Labeling 2	Aspartate		exact			precursor/13C=3 marginal		ambiguous		/a(C3+1),(C1+0),(N1+0) | /a(C3+1),(C1+0),(N1+1)		0.0	computed	0.4394910471161807	computed
+Labeling 2	Aspartate		exact			precursor/13C=4 marginal		ambiguous		/a(C4+1),(N1+0) | /a(C4+1),(N1+1)		0.03186064208576257	computed	0.1325826034562629	computed
+Labeling 2	Aspartate		exact			precursor/enrichment/15N		ambiguous				0.032612044350519544	computed	0.8242994239702043	computed
+Labeling 2	Aspartate		exact			precursor/15N=0 marginal		ambiguous		/a(C1+1),(C3+0),(N1+0) | /a(C2+1),(C2+0),(N1+0) | /a(C3+1),(C1+0),(N1+0) | /a(C4+0),(N1+0) | /a(C4+1),(N1+0)		0.17570057602979547	computed	0.9673879556494803	computed
+Labeling 2	Aspartate		exact			precursor/15N=1 marginal		ambiguous		/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+1) | /a(C4+0),(N1+1) | /a(C4+1),(N1+1)		0.032612044350519544	computed	0.8242994239702043	computed
+Sample 1	Glutamate		exact			precursor/13C=0,15N=0	0.9999999999999427	identified	99999.99999997711	/a(C5+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=0,15N=1	0.0	identified	0.0	/a(C5+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=1,15N=0	5.7293023729795e-14	identified	5.7293023729785166e-09	/a(C1+1),(C4+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=1,15N=1	8.540217340425526e-17	identified	8.540217340424061e-12	/a(C1+1),(C4+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=2,15N=0	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=2,15N=1	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=3,15N=0	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=3,15N=1	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=4,15N=0	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=4,15N=1	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=5,15N=0	0.0	identified	0.0	/a(C5+1),(N1+0)					
+Sample 1	Glutamate		exact			precursor/13C=5,15N=1	0.0	identified	0.0	/a(C5+1),(N1+1)					
+Sample 1	Glutamate		exact			precursor/M+0	0.9999999999999427	identified	99999.99999997711	/a(C5+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/M+1	5.7293023729795e-14	identified	5.7293023729785166e-09	/a(C1+1),(C4+0),(N1+0) | /a(C5+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/M+2	8.540217340425526e-17	identified	8.540217340424061e-12	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/M+3	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/M+4	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+0)					
+Sample 1	Glutamate		exact			precursor/M+5	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+1) | /a(C5+1),(N1+0)					
+Sample 1	Glutamate		exact			precursor/M+6	0.0	identified	0.0	/a(C5+1),(N1+1)					
+Sample 1	Glutamate		exact			precursor/enrichment/13C	1.1475685180639851e-14	identified	1.1475685180637882e-09						
+Sample 1	Glutamate		exact			precursor/13C=0 marginal	0.9999999999999427	identified	99999.99999997711	/a(C5+0),(N1+0) | /a(C5+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=1 marginal	5.737842590319925e-14	identified	5.737842590318941e-09	/a(C1+1),(C4+0),(N1+0) | /a(C1+1),(C4+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=2 marginal	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+0) | /a(C2+1),(C3+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=3 marginal	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+0) | /a(C3+1),(C2+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=4 marginal	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+0) | /a(C4+1),(C1+0),(N1+1)					
+Sample 1	Glutamate		exact			precursor/13C=5 marginal	0.0	identified	0.0	/a(C5+1),(N1+0) | /a(C5+1),(N1+1)					
+Sample 1	Glutamate		exact			precursor/enrichment/15N	8.540217340425526e-17	identified	8.540217340424061e-12						
+Sample 1	Glutamate		exact			precursor/15N=0 marginal	1.0	identified	99999.99999998284	/a(C1+1),(C4+0),(N1+0) | /a(C2+1),(C3+0),(N1+0) | /a(C3+1),(C2+0),(N1+0) | /a(C4+1),(C1+0),(N1+0) | /a(C5+0),(N1+0) | /a(C5+1),(N1+0)					
+Sample 1	Glutamate		exact			precursor/15N=1 marginal	8.540217340425526e-17	identified	8.540217340424061e-12	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+1) | /a(C5+0),(N1+1) | /a(C5+1),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=0,15N=0	0.10369390408073874	identified	10369.390408075507	/a(C5+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=0,15N=1	0.05674181203924857	identified	5674.181203925751	/a(C5+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=1,15N=0	0.057815143871584256	identified	5781.514387159336	/a(C1+1),(C4+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=1,15N=1	0.03375898023226643	identified	3375.898023227175	/a(C1+1),(C4+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=2,15N=0	0.03319690994958812	identified	3319.690994959335	/a(C2+1),(C3+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=2,15N=1	0.13918786207304476	identified	13918.78620730667	/a(C2+1),(C3+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=3,15N=0	0.10623709671359147	identified	10623.70967136082	/a(C3+1),(C2+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=3,15N=1	0.04685829861409595	identified	4685.829861410333	/a(C3+1),(C2+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=4,15N=0	0.0816219115812151	identified	8162.191158122796	/a(C4+1),(C1+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=4,15N=1	0.0919977640842125	identified	9199.7764084227	/a(C4+1),(C1+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=5,15N=0	0.21813444906770782	identified	21813.44490677422	/a(C5+1),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/13C=5,15N=1	0.030755867692706197	identified	3075.5867692711045	/a(C5+1),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/M+0	0.10369390408073874	identified	10369.390408075507	/a(C5+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/M+1	0.11455695591083283	identified	11455.695591085088	/a(C1+1),(C4+0),(N1+0) | /a(C5+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/M+2	0.06695589018185455	identified	6695.58901818651	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/M+3	0.24542495878663623	identified	24542.49587866749	/a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/M+4	0.12848021019531103	identified	12848.021019533127	/a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/M+5	0.3101322131519203	identified	31013.22131519692	/a(C4+1),(C1+0),(N1+1) | /a(C5+1),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/M+6	0.030755867692706197	identified	3075.5867692711045	/a(C5+1),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/enrichment/13C	0.5669120281191918	identified	56691.20281192812						
+Labeling 1	Glutamate		exact			precursor/13C=0 marginal	0.1604357161199873	identified	16043.571612001258	/a(C5+0),(N1+0) | /a(C5+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=1 marginal	0.09157412410385068	identified	9157.412410386512	/a(C1+1),(C4+0),(N1+0) | /a(C1+1),(C4+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=2 marginal	0.1723847720226329	identified	17238.477202266007	/a(C2+1),(C3+0),(N1+0) | /a(C2+1),(C3+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=3 marginal	0.1530953953276874	identified	15309.539532771152	/a(C3+1),(C2+0),(N1+0) | /a(C3+1),(C2+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=4 marginal	0.17361967566542758	identified	17361.967566545492	/a(C4+1),(C1+0),(N1+0) | /a(C4+1),(C1+0),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/13C=5 marginal	0.248890316760414	identified	24889.031676045324	/a(C5+1),(N1+0) | /a(C5+1),(N1+1)					
+Labeling 1	Glutamate		exact			precursor/enrichment/15N	0.39930058473557445	identified	39930.05847356374						
+Labeling 1	Glutamate		exact			precursor/15N=0 marginal	0.6006994152644255	identified	60069.941526452014	/a(C1+1),(C4+0),(N1+0) | /a(C2+1),(C3+0),(N1+0) | /a(C3+1),(C2+0),(N1+0) | /a(C4+1),(C1+0),(N1+0) | /a(C5+0),(N1+0) | /a(C5+1),(N1+0)					
+Labeling 1	Glutamate		exact			precursor/15N=1 marginal	0.39930058473557445	identified	39930.05847356374	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+1) | /a(C5+0),(N1+1) | /a(C5+1),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=0,15N=0	0.0	identified	0.0	/a(C5+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=0,15N=1	0.0	identified	0.0	/a(C5+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=1,15N=0	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=1,15N=1	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=2,15N=0	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=2,15N=1	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=3,15N=0	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=3,15N=1	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=4,15N=0	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=4,15N=1	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=5,15N=0	0.0	identified	0.0	/a(C5+1),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/13C=5,15N=1	1.0	identified	128068.30145803813	/a(C5+1),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/M+0	0.0	identified	0.0	/a(C5+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/M+1	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+0) | /a(C5+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/M+2	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/M+3	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/M+4	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/M+5	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+1) | /a(C5+1),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/M+6	1.0	identified	128068.30145803813	/a(C5+1),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/enrichment/13C	1.0	identified	128068.30145803813						
+Labeling 2	Glutamate		approximate			precursor/13C=0 marginal	0.0	identified	0.0	/a(C5+0),(N1+0) | /a(C5+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=1 marginal	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+0) | /a(C1+1),(C4+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=2 marginal	0.0	identified	0.0	/a(C2+1),(C3+0),(N1+0) | /a(C2+1),(C3+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=3 marginal	0.0	identified	0.0	/a(C3+1),(C2+0),(N1+0) | /a(C3+1),(C2+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=4 marginal	0.0	identified	0.0	/a(C4+1),(C1+0),(N1+0) | /a(C4+1),(C1+0),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/13C=5 marginal	1.0	identified	128068.30145803813	/a(C5+1),(N1+0) | /a(C5+1),(N1+1)					
+Labeling 2	Glutamate		approximate			precursor/enrichment/15N	1.0	identified	128068.30145803813						
+Labeling 2	Glutamate		approximate			precursor/15N=0 marginal	0.0	identified	0.0	/a(C1+1),(C4+0),(N1+0) | /a(C2+1),(C3+0),(N1+0) | /a(C3+1),(C2+0),(N1+0) | /a(C4+1),(C1+0),(N1+0) | /a(C5+0),(N1+0) | /a(C5+1),(N1+0)					
+Labeling 2	Glutamate		approximate			precursor/15N=1 marginal	1.0	identified	128068.30145803813	/a(C1+1),(C4+0),(N1+1) | /a(C2+1),(C3+0),(N1+1) | /a(C3+1),(C2+0),(N1+1) | /a(C4+1),(C1+0),(N1+1) | /a(C5+0),(N1+1) | /a(C5+1),(N1+1)					

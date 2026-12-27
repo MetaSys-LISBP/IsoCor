@@ -1,0 +1,5 @@
+{
+  "formula":"C3H8NO2",
+  "precursor":{"mz":90.054955,"charge":1,"resolution":120000,"model":"orbitrap","reference":200},
+  "tracers":{"13C":{"purity":[0.01,0.99]},"15N":{"purity":[0.005,0.995]}}
+}

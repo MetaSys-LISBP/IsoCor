@@ -1,0 +1,11 @@
+quantity	fraction
+precursor/34S=0	0.1
+precursor/34S=0 marginal	0.1
+precursor/34S=1	0.5
+precursor/34S=1 marginal	0.5
+precursor/34S=2	0.4
+precursor/34S=2 marginal	0.4
+precursor/M+0	0.1
+precursor/M+2	0.5
+precursor/M+4	0.4
+precursor/enrichment/34S	0.65

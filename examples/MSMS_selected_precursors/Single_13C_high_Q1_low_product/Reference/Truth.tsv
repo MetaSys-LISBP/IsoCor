@@ -1,0 +1,22 @@
+quantity	fraction
+fragment/F/13C=0	0.30000000000000004
+fragment/F/13C=0 marginal	0.30000000000000004
+fragment/F/13C=1	0.7
+fragment/F/13C=1 marginal	0.7
+fragment/F/M+0	0.30000000000000004
+fragment/F/M+1	0.7
+fragment/F/enrichment/13C	0.7
+precursor/13C=0	0.1
+precursor/13C=0 marginal	0.1
+precursor/13C=1	0.5
+precursor/13C=1 marginal	0.5
+precursor/13C=2	0.4
+precursor/13C=2 marginal	0.4
+precursor/M+0	0.1
+precursor/M+1	0.5
+precursor/M+2	0.4
+precursor/enrichment/13C	0.65
+transition/F/13C=0 -> 13C=0	0.1
+transition/F/13C=1 -> 13C=0	0.2
+transition/F/13C=1 -> 13C=1	0.3
+transition/F/13C=2 -> 13C=1	0.4

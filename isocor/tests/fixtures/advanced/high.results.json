@@ -1,0 +1,260 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C",
+      "15N"
+    ],
+    "fit": "nnls",
+    "matrix": {
+      "rank": 8,
+      "states": 8,
+      "singular_values": [
+        0.9972668202492214,
+        0.9885688020606811,
+        0.976250775179428,
+        0.967738222284027,
+        0.951084760104185,
+        0.9427432437291375,
+        0.9309902316899177,
+        0.9228195339223252
+      ],
+      "condition": 1.0806737217736035,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 8,
+      "states": 8,
+      "singular_values": [
+        2.8816894798124153,
+        1.0281619285025516,
+        1.0068667252778616,
+        0.99843820948242,
+        0.9919258150372788,
+        0.9807306415600511,
+        0.9673414319549517,
+        0.9600491609572765
+      ],
+      "condition": 3.001606164562498,
+      "warning": ""
+    },
+    "groups": 1,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0,15N=0",
+        "fraction": 0.22222222222222232,
+        "status": "identified",
+        "intensity": 8.000000000000004
+      },
+      {
+        "quantity": "precursor/13C=0,15N=1",
+        "fraction": 0.1944444444444444,
+        "status": "identified",
+        "intensity": 6.999999999999998
+      },
+      {
+        "quantity": "precursor/13C=1,15N=0",
+        "fraction": 0.1666666666666665,
+        "status": "identified",
+        "intensity": 5.999999999999994
+      },
+      {
+        "quantity": "precursor/13C=1,15N=1",
+        "fraction": 0.13888888888888892,
+        "status": "identified",
+        "intensity": 5.000000000000001
+      },
+      {
+        "quantity": "precursor/13C=2,15N=0",
+        "fraction": 0.11111111111111113,
+        "status": "identified",
+        "intensity": 4.000000000000001
+      },
+      {
+        "quantity": "precursor/13C=2,15N=1",
+        "fraction": 0.08333333333333333,
+        "status": "identified",
+        "intensity": 3.0
+      },
+      {
+        "quantity": "precursor/13C=3,15N=0",
+        "fraction": 0.05555555555555556,
+        "status": "identified",
+        "intensity": 2.0
+      },
+      {
+        "quantity": "precursor/13C=3,15N=1",
+        "fraction": 0.027777777777777783,
+        "status": "identified",
+        "intensity": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": 0.22222222222222232,
+        "status": "identified",
+        "intensity": 8.000000000000004
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": 0.3611111111111109,
+        "status": "identified",
+        "intensity": 12.999999999999991
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": 0.25000000000000006,
+        "status": "identified",
+        "intensity": 9.000000000000002
+      },
+      {
+        "quantity": "precursor/M+3",
+        "fraction": 0.1388888888888889,
+        "status": "identified",
+        "intensity": 5.0
+      },
+      {
+        "quantity": "precursor/M+4",
+        "fraction": 0.027777777777777783,
+        "status": "identified",
+        "intensity": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": 0.3148148148148148,
+        "status": "identified",
+        "intensity": 11.333333333333334
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": 0.41666666666666674,
+        "status": "identified",
+        "intensity": 15.000000000000004
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": 0.3055555555555554,
+        "status": "identified",
+        "intensity": 10.999999999999995
+      },
+      {
+        "quantity": "precursor/13C=2 marginal",
+        "fraction": 0.19444444444444448,
+        "status": "identified",
+        "intensity": 7.000000000000001
+      },
+      {
+        "quantity": "precursor/13C=3 marginal",
+        "fraction": 0.08333333333333334,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "precursor/enrichment/15N",
+        "fraction": 0.4444444444444444,
+        "status": "identified",
+        "intensity": 16.0
+      },
+      {
+        "quantity": "precursor/15N=0 marginal",
+        "fraction": 0.5555555555555556,
+        "status": "identified",
+        "intensity": 20.0
+      },
+      {
+        "quantity": "precursor/15N=1 marginal",
+        "fraction": 0.4444444444444444,
+        "status": "identified",
+        "intensity": 16.0
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@90.0549550000",
+        "area": "7.765720338265368",
+        "group": "MS",
+        "response": "1",
+        "predicted": 7.7657203382653694,
+        "residual": -1.7763568394002505e-15
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@91.0519898950",
+        "area": "6.781851684795844",
+        "group": "MS",
+        "response": "1",
+        "predicted": 6.781851684795842,
+        "residual": 1.7763568394002505e-15
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@91.0583098350",
+        "area": "6.1129026297532",
+        "group": "MS",
+        "response": "1",
+        "predicted": 6.112902629753194,
+        "residual": 6.217248937900877e-15
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@92.0553447300",
+        "area": "5.097041843808324",
+        "group": "MS",
+        "response": "1",
+        "predicted": 5.0970418438083245,
+        "residual": -8.881784197001252e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@92.0616646700",
+        "area": "4.048207621215801",
+        "group": "MS",
+        "response": "1",
+        "predicted": 4.048207621215803,
+        "residual": -1.7763568394002505e-15
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@93.0586995650",
+        "area": "3.031938506346314",
+        "group": "MS",
+        "response": "1",
+        "predicted": 3.031938506346314,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@93.0650195050",
+        "area": "1.972712239723392",
+        "group": "MS",
+        "response": "1",
+        "predicted": 1.9727122397233923,
+        "residual": -2.220446049250313e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@94.0620544000",
+        "area": "1.0010799205322654",
+        "group": "MS",
+        "response": "1",
+        "predicted": 1.0010799205322654,
+        "residual": 0.0
+      }
+    ]
+  }
+}

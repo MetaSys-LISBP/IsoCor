@@ -1,0 +1,248 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C"
+    ],
+    "fit": "conditional exact",
+    "matrix": {
+      "rank": 4,
+      "states": 4,
+      "singular_values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "condition": 1.0,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 2,
+      "states": 4,
+      "singular_values": [
+        2.0066849917580454,
+        1.006585984331697,
+        1.3962689282289716e-17,
+        5.24467592272238e-34
+      ],
+      "condition": null,
+      "warning": "rank deficient"
+    },
+    "groups": 3,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/13C=1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      {
+        "quantity": "precursor/13C=2",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      {
+        "quantity": "precursor/13C=2 marginal",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/13C=0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/13C=1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/M+0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/M+1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/enrichment/13C",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/13C=0 marginal",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "fragment/F/13C=1 marginal",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "transition/F/13C=0 -> 13C=0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "transition/F/13C=1 -> 13C=0",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 0.39999999999999997
+      },
+      {
+        "quantity": "transition/F/13C=1 -> 13C=1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 0.6000000000000001
+      },
+      {
+        "quantity": "transition/F/13C=2 -> 13C=1",
+        "fraction": null,
+        "status": "ambiguous",
+        "lower": 0.0,
+        "upper": 1.0000000000000002
+      },
+      {
+        "quantity": "conditional/F/(0,) given (0,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(0,) given (1,)",
+        "fraction": 0.4,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(1,) given (1,)",
+        "fraction": 0.6,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(1,) given (2,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "1.0",
+        "group": "M+0",
+        "response": "1",
+        "predicted": 1.0,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "0.4",
+        "group": "M+1",
+        "response": "1",
+        "predicted": 0.4,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "M+1",
+        "product": "M+1",
+        "area": "0.6",
+        "group": "M+1",
+        "response": "1",
+        "predicted": 0.6,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "M+2",
+        "product": "M+1",
+        "area": "1.0",
+        "group": "M+2",
+        "response": "1",
+        "predicted": 1.0,
+        "residual": 0.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+name	formula	charge	fragment	fragment_formula	fragment_charge	atoms
+X	C3	1	F12	C2	1	C1,C2
+X	C3	1	F23	C2	1	C2,C3

@@ -1,0 +1,13 @@
+sample	metabolite	fragment	precursor_isotopologue	isotopologue	group	area
+Consistent	X			0	MS	90
+Consistent	X			1	MS	0
+Consistent	X			2	MS	10
+Consistent	X	F	2	1	F_M2	100
+Partial	X			0	MS	100
+Partial	X			1	MS	0
+Partial	X			2	MS	0
+Partial	X	F	2	1	F_M2	100
+Not corrected	X			0	MS	0
+Not corrected	X			1	MS	0
+Not corrected	X			2	MS	0
+Not corrected	X	F	2	1	F_M2	0

@@ -14,6 +14,8 @@ from decimal import Decimal as D
 import numpy as np
 from scipy.optimize import fmin_l_bfgs_b
 from isocor.base import LabelledChemical, InterfaceMSCorrector
+from isocor.high_resolution import SingleTracerMassKernel
+from isocor.least_squares import direct_solution
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +94,8 @@ class MetaboliteCorrectorFactory(object):
                                                        correct_NA_tracer=correct_NA_tracer,
                                                        resolution_formula_code=resolution_formula_code,
                                                        charge=charge,
-                                                      inchi=inchi)
+                                                      inchi=inchi,
+                                                      max_peaks=kwargs.pop("max_peaks", 200000))
             except InterfaceMSCorrector.ImproperUsageError as reason:
                 logger.warning("Improper usage of HighResMetaboliteCorrector "
                                "by MetaboliteCorrectorFactory."
@@ -189,9 +192,14 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
                              " (i.e. N + 1, where N is the number of atoms that could"
                              " be traced)".format(len(measurement),
                                                   self.formula[self._tracer_el] + 1))
-        # Perform the actual correction
-        corrected_area, iso_fraction, residuum, enrichment = self._correct_with_bfgs(
-            measurement)
+        # The unconstrained least-squares solution is also the constrained
+        # solution if it is safely interior and passes the numerical checks.
+        corrected = direct_solution(self, self.correction_matrix, measurement)
+        if corrected is None:
+            corrected_area, iso_fraction, residuum, enrichment = self._correct_with_bfgs(measurement)
+        else:
+            corrected_area, iso_fraction, residuum, enrichment = self._summarize_correction(
+                measurement, corrected)
         logger.debug(
             "Finished correction. Residuum (normalized to 1): %s", residuum)
         return corrected_area, iso_fraction, residuum, enrichment
@@ -232,7 +240,11 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
                                              factr=1000,
                                              pgtol=1e-10,
                                              bounds=[(0., float('inf'))] * length_result)
-        resi = v_mes - np.dot(self.correction_matrix, corrected_area)
+        return self._summarize_correction(measurement, corrected_area)
+
+    def _summarize_correction(self, measurement, corrected_area):
+        """Normalize the same corrected areas for either numerical solver."""
+        resi = np.asarray(measurement) - np.dot(self.correction_matrix, corrected_area)
         # normalize mid and residuum
         sum_p = math.fsum(corrected_area)
         if sum_p != 0:
@@ -297,7 +309,7 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
                     column = np.convolve(
                         column, self.data_isotopes[self._tracer_el]["abundance"])
             if len(column) < max(mask)+1:
-                column += [0.]*(max(mask)-len(column)+1)
+                column = list(column) + [0.]*(max(mask)-len(column)+1)
             column = [column[j] for j in mask]
             correction_matrix[:, i] = column
         logger.debug("Done computing correction matrix (convolution) for %s: %s",
@@ -358,6 +370,9 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
             Use the same format as in :attr:`~RES_FORMULAS`.
             :attr:`~resolution_formula` has precedence over :attr:`~resolution_formula_code`.
         charge (int): charge state of the metabolite (e.g. "-2").
+        max_peaks (int): maximum number of peaks in an intermediate isotope
+            block (default 200000). Exceeding the limit raises an error
+            rather than dropping low-probability isotope species.
     """
     # Registered resolution formulas to compute local resolution
     # parameters: molecular weight (mw), resolution (res) at mass-to-charge ratio (at_mz)
@@ -369,6 +384,8 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
     }
 
     def __init__(self, formula, tracer, resolution, mz_of_resolution, resolution_formula_code, charge, **kwargs):
+        max_peaks = kwargs.pop("max_peaks", 200000)
+        resolution_formula = kwargs.pop("resolution_formula", None)
         LowResMetaboliteCorrector.__init__(self, formula, tracer, charge=charge, **kwargs)
         # Some checks on the inputs
         try:
@@ -384,15 +401,20 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
             raise ValueError(
                 "'mz_of_resolution' parameter should be >0 ({})".format(mz_of_resolution))
         try:
-            resolution_formula = kwargs.get("resolution_formula",
-                                            self.RES_FORMULAS[resolution_formula_code])
+            if resolution_formula is None:
+                resolution_formula = self.RES_FORMULAS[resolution_formula_code]
         except KeyError:
             raise NotImplementedError("No resolution formula registered for code '{}'. "
                                       "Please provide the formula as resolution_formula"
                                       "parameter.".format(resolution_formula_code))
         # Check correction limit
         self._correction_limit = resolution_formula(float(self.molecular_weight)/self.charge, resolution, mz_of_resolution) * self.charge
-        self.threshold_p = None if self.molecular_weight < 500 else 1e-10
+        # No mass-dependent probability cutoff. Retain the explicit legacy
+        # attribute for callers who intentionally request a truncated cluster.
+        self.threshold_p = None
+        self.max_peaks = max_peaks
+        if not isinstance(self.max_peaks, int) or self.max_peaks <= 0:
+            raise ValueError("max_peaks must be a positive integer")
         precision_machine = 10**3 * np.finfo(float).eps
         if self.correction_limit >= 0.5:
             raise self.ImproperUsageError("The correction limit is expected to be sufficent"
@@ -463,7 +485,6 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         for element in self.correction_formula:
             n_isotopes = len(self.data_isotopes[element]["mass"])
             n_atoms = self.correction_formula[element]
-            # TODO: check that the performances are improved with the different cases
             if n_isotopes == 1:
                 # if element has only 1 isotope, probability is 1.0 by definition
                 data[element] = self._get_block_1(
@@ -478,16 +499,7 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
                 data[element] = self._get_block_n(self.data_isotopes[element]["mass"],
                                                   self.data_isotopes[element]["abundance"],
                                                   n_atoms, n_isotopes)
-            # Keep only the blocks above probability threshold
-            # NB: when the different elements are combined, peaks are always
-            # multiplied by a number <1, so if any block is < threshold,
-            # then the peak will be too
-            assert all([x[1] >= 0 for x in data[element]]
-                       ), "Unexpected negative probability."
-            if self.threshold_p is not None:
-                for peak in data[element]:
-                    if peak[1] <= self.threshold_p:  # abundance
-                        del peak
+            assert all(x[1] >= 0 for x in data[element]), "Unexpected negative probability."
         return data
 
     def _combine_blocks(self, groups):
@@ -516,9 +528,9 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
     def get_isotopic_cluster(self):
         """Return the full isotopic cluster of the compound (for non-tracer elements).
 
-        Args:
-            threshold_p (float): Probability threshold under which a peak will be
-                ignored (default: keep all peaks).
+        This explicit request materializes the cluster and may be expensive.
+        By default, all probabilities are kept. Setting the legacy attribute
+        ``threshold_p`` explicitly requests truncation.
 
         Returns:
             dict: isotopologues masses mapped to their respective expected abundance
@@ -578,21 +590,27 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
 
         Based on the elemental compositions of both metabolite's and derivative's moieties.
 
-        Important:
-            This methods needs to compute the full isotopic cluster,
-            which is an expensive operation.
+        The default algorithm integrates exact isotope distributions without
+        materializing the full cluster or applying a probability threshold.
+        An explicit legacy threshold uses the original cluster calculation.
 
         Returns:
             list: mass distribution vector
         """
+        if self.threshold_p is None:
+            return SingleTracerMassKernel(self).background_distribution()
         iso_clust = self.get_isotopic_cluster()
         if iso_clust is None:  # all atoms are either tracer or ignored
             return [1.]     # same behavior as LowRes.
         minimum_mass = D(0)
         for element, n_elements in self.correction_formula.items():
             minimum_mass += n_elements * self.data_isotopes[element]["mass"][0]
-        id_map = self.get_tracershifted_peaks_between(
-            minimum_mass, max(iso_clust.keys()))
+        if not iso_clust:
+            return [0.]
+        # An explicitly truncated cluster may contain only one mass.
+        maximum_mass = max(iso_clust)
+        id_map = ([minimum_mass] if maximum_mass == minimum_mass else
+                  self.get_tracershifted_peaks_between(minimum_mass, maximum_mass))
         mid = self.get_peaks_around(iso_clust, id_map)
         logger.debug("Done computing mass distribution vector for non-tracers "
                      "elements of %s (high-resolution method): %s", self.label, mid)
@@ -609,6 +627,8 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         Returns:
             array: correction_matrix
         """
+        if self.threshold_p is None:
+            return SingleTracerMassKernel(self).matrix()
         n_tracers = self.formula[self._tracer_el]
         data_tracer = self.data_isotopes[self._tracer_el]
         n_tracer_isotopes = len(data_tracer["mass"])

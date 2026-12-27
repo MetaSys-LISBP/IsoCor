@@ -1,0 +1,37 @@
+sample	quantity	fraction	status	lower	upper	intensity
+S1	precursor/13C=0,15N=0		ambiguous	0.0	0.523809523809524	
+S1	precursor/13C=0,15N=1		ambiguous	0.0	0.5238095238095242	
+S1	precursor/13C=1,15N=0		ambiguous	0.0	0.3333333333333333	
+S1	precursor/13C=1,15N=1		ambiguous	0.0	0.33333333333333326	
+S1	precursor/13C=2,15N=0		ambiguous	0.0	0.142857142857143	
+S1	precursor/13C=2,15N=1		ambiguous	0.0	0.142857142857143	
+S1	precursor/M+0		ambiguous	0.0	0.523809523809524	
+S1	precursor/M+1		ambiguous	0.0	0.8571428571428574	
+S1	precursor/M+2		ambiguous	0.0	0.4761904761904763	
+S1	precursor/M+3		ambiguous	0.0	0.142857142857143	
+S1	precursor/enrichment/13C	0.30952380952380953	identified			6.5
+S1	precursor/13C=0 marginal	0.523809523809524	identified			11.000000000000004
+S1	precursor/13C=1 marginal	0.33333333333333326	identified			6.999999999999998
+S1	precursor/13C=2 marginal	0.1428571428571429	identified			3.000000000000001
+S1	precursor/enrichment/15N		ambiguous	0.0	1.0000000000000004	
+S1	precursor/15N=0 marginal		ambiguous	0.0	1.0000000000000002	
+S1	precursor/15N=1 marginal		ambiguous	0.0	1.0000000000000004	
+S1	fragment/F1/13C=0,15N=0	0.523809523809524	identified			11.000000000000004
+S1	fragment/F1/13C=1,15N=0	0.33333333333333326	identified			6.999999999999998
+S1	fragment/F1/13C=2,15N=0	0.1428571428571429	identified			3.000000000000001
+S1	fragment/F1/M+0	0.523809523809524	identified			11.000000000000004
+S1	fragment/F1/M+1	0.33333333333333326	identified			6.999999999999998
+S1	fragment/F1/M+2	0.1428571428571429	identified			3.000000000000001
+S1	fragment/F1/enrichment/13C	0.30952380952380953	identified			6.5
+S1	fragment/F1/13C=0 marginal	0.523809523809524	identified			11.000000000000004
+S1	fragment/F1/13C=1 marginal	0.33333333333333326	identified			6.999999999999998
+S1	fragment/F1/13C=2 marginal	0.1428571428571429	identified			3.000000000000001
+S1	transition/F1/13C=0,15N=0 -> 13C=0,15N=0		ambiguous	0.0	0.523809523809524	
+S1	transition/F1/13C=0,15N=1 -> 13C=0,15N=0		ambiguous	0.0	0.5238095238095242	
+S1	transition/F1/13C=1,15N=0 -> 13C=1,15N=0		ambiguous	0.0	0.3333333333333333	
+S1	transition/F1/13C=1,15N=1 -> 13C=1,15N=0		ambiguous	0.0	0.33333333333333326	
+S1	transition/F1/13C=2,15N=0 -> 13C=2,15N=0		ambiguous	0.0	0.142857142857143	
+S1	transition/F1/13C=2,15N=1 -> 13C=2,15N=0		ambiguous	0.0	0.142857142857143	
+S1	conditional/F1/(0, 0) given (0, 0)	1.0	if precursor present			
+S1	conditional/F1/(1, 0) given (1, 0)	1.0	if precursor present			
+S1	conditional/F1/(2, 0) given (2, 0)	1.0	if precursor present			

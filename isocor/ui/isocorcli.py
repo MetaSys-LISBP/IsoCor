@@ -1,7 +1,7 @@
 import argparse
 import isocor as hr
 import isocor.ui.isocordb
-import pandas as pd
+from isocor.ui.isocordb import legacy_results_frame
 import numpy as np
 import io
 import logging
@@ -153,22 +153,33 @@ def process(args):
     logger.info('------------------------------------------------')
     logger.info('Correcting raw MS data...')
     logger.info('------------------------------------------------')
-    df = pd.DataFrame()
+    from ..qc import legacy_record, write_qc_report
+    qc_records = []
+    report = getattr(args, "report", None)
+    if report and Path(report).resolve() == Path(args.inputdata).resolve():
+        raise ValueError("Choose a new report filename.")
+    result_indices, result_values = [], []
     for label in labels:
         metabo = dictMetabolites[label]
         series, series_err = baseenv.getDataSerie(label, useformula)
-        for s_err in series_err:
-            errors['measurements'] = errors['measurements'] + \
-                ["{} - {}".format(s_err, label)]
-            logger.error(
-                "{} - {}: Measurement vector is incomplete, some isotopologues are not provided.".format(s_err, label))
+        for sample, error, raw in series_err:
+            if report:
+                qc_records.append(legacy_record(sample, label, tracer, error=error))
+            errors['measurements'].append(f"{sample} - {label}")
+            logger.error(f"{sample} - {label}: {error}")
+            for index, value in raw:
+                # Keep the original measured row, but no invented correction.
+                result_indices.append((sample, label[0], label[1], index, ''))
+                result_values.append((value, np.nan, np.nan, np.nan, np.nan))
         for serie in series:
+            error = None
             if metabo:
                 try:
                     isotopic_inchi = metabo.isotopic_inchi
                     valuesCorrected = metabo.correct(serie[1])
                     logger.info("{} - {}: processed".format(serie[0], label))
                 except Exception as err:
+                    error = str(err) or type(err).__name__
                     isotopic_inchi = ['']*len(serie[1])
                     valuesCorrected = ([np.nan]*len(serie[1]), [np.nan]
                                        * len(serie[1]), [np.nan]*len(serie[1]), np.nan)
@@ -176,6 +187,7 @@ def process(args):
                     errors['measurements'] = errors['measurements'] + \
                         ["{} - {}".format(serie[0], label)]
             else:
+                error = "Corrector could not be constructed."
                 isotopic_inchi = ['']*len(serie[1])
                 valuesCorrected = ([np.nan]*len(serie[1]), [np.nan]
                                    * len(serie[1]), [np.nan]*len(serie[1]), np.nan)
@@ -183,9 +195,13 @@ def process(args):
                     ["{} - {}".format(serie[0], label)]
                 logger.error(
                     "{} - {}: (metabolite, derivative) corrector could not be constructed.".format(serie[0], label))
+            if report:
+                qc_records.append(legacy_record(serie[0], label, tracer, serie[1], valuesCorrected,
+                    metabo.correction_matrix if not error else None, error))
             for i, line in enumerate(zip(*(serie[1], valuesCorrected[0], valuesCorrected[1], valuesCorrected[2], [valuesCorrected[3]]*len(valuesCorrected[0])))):
-                df = pd.concat((df, pd.DataFrame([line], index=pd.MultiIndex.from_tuples([[serie[0], label[0], label[1], i, isotopic_inchi[i]]], names=[
-                    'sample', 'metabolite', 'derivative', 'isotopologue', 'isotopic_inchi']), columns=['area', 'corrected_area', 'isotopologue_fraction', 'residuum', 'mean_enrichment'])))
+                result_indices.append((serie[0], label[0], label[1], i, isotopic_inchi[i]))
+                result_values.append(line)
+    df = legacy_results_frame(result_indices, result_values)
 
     # summary results for logs
     logger.info('------------------------------------------------')
@@ -208,6 +224,11 @@ def process(args):
             len(errors['measurements'])))
         logger.info("      detailed information on errors are provided above.")
 
+    if report:
+        write_qc_report(report, qc_records, settings=dict(measurements=Path(args.inputdata).name,
+            tracer=tracer, tracer_purity=tracer_purity, correct_natural_abundance=correct_NA_tracer,
+            resolution=resolution, reference_mz=mz_of_resolution, resolution_model=resolution_formula_code))
+        logger.info("Quality control report: %s", report)
     output = io.StringIO()
     df.to_csv(output, sep='\t')
     output.seek(0)
@@ -237,10 +258,14 @@ def parseArgs():
                         help="flag to correct tracer natural abundance", action='store_true')
     parser.add_argument("-v", "--verbose",
                         help="flag to enable verbose logs", action='store_true')
+    parser.add_argument("--report", metavar="HTML", help="Save a standalone quality-control report (stdout is unchanged).")
     return parser
 
 
 def start_cli():
+    if any(arg == "--add" or arg.startswith("--add=") for arg in sys.argv[1:]):
+        from .experiment_cli import main
+        return main()
     parser = parseArgs()
     args = parser.parse_args()
     process(args)

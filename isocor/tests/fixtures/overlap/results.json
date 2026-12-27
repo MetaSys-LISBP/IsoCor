@@ -1,0 +1,476 @@
+{
+  "X": {
+    "S1": {
+      "tracer_order": [
+        "13C"
+      ],
+      "fit": "conditional exact",
+      "matrix": {
+        "rank": 8,
+        "states": 8,
+        "singular_values": [
+          1.8399587215401605,
+          1.7978492695546833,
+          1.413871424309867,
+          1.402202031508695,
+          1.381031011508697,
+          1.3687689907390086,
+          0.7586155947519693,
+          0.7476337083713548
+        ],
+        "condition": 2.4610430227234223,
+        "warning": ""
+      },
+      "composition": {
+        "rank": 8,
+        "states": 8,
+        "singular_values": [
+          2.9667836750221612,
+          1.7718379556944424,
+          1.5079359267652728,
+          1.3993035486249505,
+          1.381424421327457,
+          1.3476449458551865,
+          0.7800310919822743,
+          0.7560795431595434
+        ],
+        "condition": 3.923904173659316,
+        "warning": ""
+      },
+      "groups": 2,
+      "quantities": [
+        {
+          "quantity": "precursor/13C=0",
+          "fraction": 0.2222222222222222,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=1",
+          "fraction": 0.47222222222222227,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=2",
+          "fraction": 0.2777777777777775,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=3",
+          "fraction": 0.02777777777777778,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/M+0",
+          "fraction": 0.2222222222222222,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/M+1",
+          "fraction": 0.47222222222222227,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/M+2",
+          "fraction": 0.2777777777777775,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/M+3",
+          "fraction": 0.02777777777777778,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/enrichment/13C",
+          "fraction": 0.37037037037037024,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=0 marginal",
+          "fraction": 0.2222222222222222,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=1 marginal",
+          "fraction": 0.47222222222222227,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=2 marginal",
+          "fraction": 0.2777777777777775,
+          "status": "identified"
+        },
+        {
+          "quantity": "precursor/13C=3 marginal",
+          "fraction": 0.02777777777777778,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=0",
+          "fraction": 0.41666666666666663,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=1",
+          "fraction": 0.49999999999999967,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=2",
+          "fraction": 0.08333333333333343,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/M+0",
+          "fraction": 0.41666666666666663,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/M+1",
+          "fraction": 0.49999999999999967,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/M+2",
+          "fraction": 0.08333333333333343,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/enrichment/13C",
+          "fraction": 0.33333333333333326,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=0 marginal",
+          "fraction": 0.41666666666666663,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=1 marginal",
+          "fraction": 0.49999999999999967,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F12/13C=2 marginal",
+          "fraction": 0.08333333333333343,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=0 -> 13C=0",
+          "fraction": 0.2222222222222222,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=1 -> 13C=0",
+          "fraction": 0.19444444444444445,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=1 -> 13C=1",
+          "fraction": 0.27777777777777785,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=2 -> 13C=1",
+          "fraction": 0.22222222222222188,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=2 -> 13C=2",
+          "fraction": 0.05555555555555564,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F12/13C=3 -> 13C=2",
+          "fraction": 0.02777777777777778,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=0",
+          "fraction": 0.3333333333333333,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=1",
+          "fraction": 0.49999999999999983,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=2",
+          "fraction": 0.16666666666666666,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/M+0",
+          "fraction": 0.3333333333333333,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/M+1",
+          "fraction": 0.49999999999999983,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/M+2",
+          "fraction": 0.16666666666666666,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/enrichment/13C",
+          "fraction": 0.4166666666666666,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=0 marginal",
+          "fraction": 0.3333333333333333,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=1 marginal",
+          "fraction": 0.49999999999999983,
+          "status": "identified"
+        },
+        {
+          "quantity": "fragment/F23/13C=2 marginal",
+          "fraction": 0.16666666666666666,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=0 -> 13C=0",
+          "fraction": 0.2222222222222222,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=1 -> 13C=0",
+          "fraction": 0.11111111111111109,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=1 -> 13C=1",
+          "fraction": 0.36111111111111116,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=2 -> 13C=1",
+          "fraction": 0.13888888888888865,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=2 -> 13C=2",
+          "fraction": 0.13888888888888887,
+          "status": "identified"
+        },
+        {
+          "quantity": "transition/F23/13C=3 -> 13C=2",
+          "fraction": 0.02777777777777778,
+          "status": "identified"
+        },
+        {
+          "quantity": "conditional/F12/(0,) given (0,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F12/(0,) given (1,)",
+          "fraction": 0.4117647058823529,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F12/(1,) given (1,)",
+          "fraction": 0.5882352941176472,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F12/(1,) given (2,)",
+          "fraction": 0.7999999999999995,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F12/(2,) given (2,)",
+          "fraction": 0.2000000000000005,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F12/(2,) given (3,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(0,) given (0,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(0,) given (1,)",
+          "fraction": 0.23529411764705876,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(1,) given (1,)",
+          "fraction": 0.7647058823529412,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(1,) given (2,)",
+          "fraction": 0.4999999999999996,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(2,) given (2,)",
+          "fraction": 0.5000000000000004,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/F23/(2,) given (3,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        }
+      ],
+      "channels": [
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+0",
+          "product": "M+0",
+          "area": "7.745937959655999",
+          "group": "F12",
+          "response": "1",
+          "predicted": 7.745937959655998,
+          "residual": 8.881784197001252e-16
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+1",
+          "product": "M+0",
+          "area": "6.934779390344",
+          "group": "F12",
+          "response": "1",
+          "predicted": 6.934779390344,
+          "residual": 0.0
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+1",
+          "product": "M+1",
+          "area": "9.954700820688",
+          "group": "F12",
+          "response": "1",
+          "predicted": 9.954700820688,
+          "residual": 0.0
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+2",
+          "product": "M+1",
+          "area": "8.170264479312",
+          "group": "F12",
+          "response": "1",
+          "predicted": 8.170264479311987,
+          "residual": 1.2434497875801753e-14
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+2",
+          "product": "M+2",
+          "area": "2.085361219656",
+          "group": "F12",
+          "response": "1",
+          "predicted": 2.085361219656003,
+          "residual": -3.1086244689504383e-15
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F12",
+          "precursor": "M+3",
+          "product": "M+2",
+          "area": "1.108956130344",
+          "group": "F12",
+          "response": "1",
+          "predicted": 1.1089561303439999,
+          "residual": 2.220446049250313e-16
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+0",
+          "product": "M+0",
+          "area": "7.745937959655999",
+          "group": "F23",
+          "response": "1",
+          "predicted": 7.745937959655998,
+          "residual": 8.881784197001252e-16
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+1",
+          "product": "M+0",
+          "area": "3.9986359203439994",
+          "group": "F23",
+          "response": "1",
+          "predicted": 3.998635920343999,
+          "residual": 4.440892098500626e-16
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+1",
+          "product": "M+1",
+          "area": "12.890844290687998",
+          "group": "F23",
+          "response": "1",
+          "predicted": 12.890844290688003,
+          "residual": -5.329070518200751e-15
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+2",
+          "product": "M+1",
+          "area": "5.170607949312",
+          "group": "F23",
+          "response": "1",
+          "predicted": 5.170607949311991,
+          "residual": 8.881784197001252e-15
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+2",
+          "product": "M+2",
+          "area": "5.085017749656",
+          "group": "F23",
+          "response": "1",
+          "predicted": 5.085017749655999,
+          "residual": 8.881784197001252e-16
+        },
+        {
+          "metabolite": "X",
+          "sample": "S1",
+          "fragment": "F23",
+          "precursor": "M+3",
+          "product": "M+2",
+          "area": "1.108956130344",
+          "group": "F23",
+          "response": "1",
+          "predicted": 1.1089561303439999,
+          "residual": 2.220446049250313e-16
+        }
+      ]
+    }
+  }
+}

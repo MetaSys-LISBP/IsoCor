@@ -1,0 +1,6 @@
+sample	metabolite	quantity	fraction
+S1	X [ReagentC]	precursor/13C=0	0.1
+S1	X [ReagentC]	precursor/13C=1	0.5
+S1	X [ReagentC]	precursor/13C=2	0.4
+S1	X [ReagentC]	fragment/F/13C=0	0.3
+S1	X [ReagentC]	fragment/F/13C=1	0.7

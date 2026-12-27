@@ -1,0 +1,26 @@
+sample	quantity	fraction	status	lower	upper
+S1	precursor/13C=0		ambiguous	0.0	1.0000000000000002
+S1	precursor/13C=1		ambiguous	0.0	1.0
+S1	precursor/13C=2		ambiguous	0.0	1.0000000000000002
+S1	precursor/M+0		ambiguous	0.0	1.0000000000000002
+S1	precursor/M+1		ambiguous	0.0	1.0
+S1	precursor/M+2		ambiguous	0.0	1.0000000000000002
+S1	precursor/enrichment/13C		ambiguous	0.0	1.0000000000000002
+S1	precursor/13C=0 marginal		ambiguous	0.0	1.0000000000000002
+S1	precursor/13C=1 marginal		ambiguous	0.0	1.0
+S1	precursor/13C=2 marginal		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/13C=0		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/13C=1		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/M+0		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/M+1		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/enrichment/13C		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/13C=0 marginal		ambiguous	0.0	1.0000000000000002
+S1	fragment/F/13C=1 marginal		ambiguous	0.0	1.0000000000000002
+S1	transition/F/13C=0 -> 13C=0		ambiguous	0.0	1.0000000000000002
+S1	transition/F/13C=1 -> 13C=0		ambiguous	0.0	0.39999999999999997
+S1	transition/F/13C=1 -> 13C=1		ambiguous	0.0	0.6000000000000001
+S1	transition/F/13C=2 -> 13C=1		ambiguous	0.0	1.0000000000000002
+S1	conditional/F/(0,) given (0,)	1.0	if precursor present		
+S1	conditional/F/(0,) given (1,)	0.4	if precursor present		
+S1	conditional/F/(1,) given (1,)	0.6	if precursor present		
+S1	conditional/F/(1,) given (2,)	1.0	if precursor present		

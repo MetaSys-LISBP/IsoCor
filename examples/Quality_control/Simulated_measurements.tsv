@@ -1,0 +1,97 @@
+sample	metabolite	derivative	fragment	isotopic_inchi	mz	area	isotopologue	theoretical_mz
+Sample 1	Alanine			/a(C3+0),(N1+0)	88.0404020171	95937.277729		
+Sample 1	Alanine			/a(C3+0),(N1+1)	89.0374369121	350.487465307		
+Sample 1	Alanine			/a(C1+1),(C2+0),(N1+0)	89.0437568521	3185.98452681		
+Sample 1	Alanine			/a(C1+1),(C2+0),(N1+1)	90.0407917471	11.6393509149		
+Sample 1	Alanine			/a(C2+1),(C1+0),(N1+0)	90.0471116871	36.0397848427		
+Sample 1	Alanine			/a(C2+1),(C1+0),(N1+1)	91.0441465821	0.131664074057		
+Sample 1	Alanine			/a(C3+1),(N1+0)	91.0504665221	0.419200811154		
+Sample 1	Alanine			/a(C3+1),(N1+1)	92.0475014171	0.406674223789		
+Labeling 1	Alanine			/a(C3+0),(N1+0)	88.0404020171	12625.3912728		
+Labeling 1	Alanine			/a(C3+0),(N1+1)	89.0374369121	15084.6344134		
+Labeling 1	Alanine			/a(C1+1),(C2+0),(N1+0)	89.0437568521	12117.7570303		
+Labeling 1	Alanine			/a(C1+1),(C2+0),(N1+1)	90.0407917471	9623.73616644		
+Labeling 1	Alanine			/a(C2+1),(C1+0),(N1+0)	90.0471116871	17860.8124496		
+Labeling 1	Alanine			/a(C2+1),(C1+0),(N1+1)	91.0441465821	10155.532949		
+Labeling 1	Alanine			/a(C3+1),(N1+0)	91.0504665221	11920.9818428		
+Labeling 1	Alanine			/a(C3+1),(N1+1)	92.0475014171	10116.2242409		
+Labeling 2	Alanine			/a(C3+0),(N1+0)	88.0404020171	17981.206563		
+Labeling 2	Alanine			/a(C3+0),(N1+1)	89.0374369121	7761.70245105		
+Labeling 2	Alanine			/a(C1+1),(C2+0),(N1+0)	89.0437568521	21829.6377182		
+Labeling 2	Alanine			/a(C1+1),(C2+0),(N1+1)	90.0407917471	7309.87923386		
+Labeling 2	Alanine			/a(C2+1),(C1+0),(N1+0)	90.0471116871	14077.433755		
+Labeling 2	Alanine			/a(C2+1),(C1+0),(N1+1)	91.0441465821	12703.9165978		
+Labeling 2	Alanine			/a(C3+1),(N1+0)	91.0504665221	5943.19357765		
+Labeling 2	Alanine			/a(C3+1),(N1+1)	92.0475014171	11901.309562		
+Sample 1	Glycine			/a(C2+0),(N1+0)	74.0247519527	96997.2173353		
+Sample 1	Glycine			/a(C2+0),(N1+1)	75.0217868477	354.359740556		
+Sample 1	Glycine			/a(C1+1),(C1+0),(N1+0)	75.0281067877	2172.08855169		
+Sample 1	Glycine			/a(C1+1),(C1+0),(N1+1)	76.0251416827	7.93528677201		
+Sample 1	Glycine			/a(C2+1),(N1+0)	76.0314616227	12.9452420097		
+Sample 1	Glycine			/a(C2+1),(N1+1)	77.0284965177	0.047292826805		
+Labeling 1	Glycine			/a(C2+0),(N1+0)	74.0247519527	19544.8200702		
+Labeling 1	Glycine			/a(C2+0),(N1+1)	75.0217868477	9282.25926173		
+Labeling 1	Glycine			/a(C1+1),(C1+0),(N1+0)	75.0281067877	32831.6480309		
+Labeling 1	Glycine			/a(C1+1),(C1+0),(N1+1)	76.0251416827	8162.38103929		
+Labeling 1	Glycine			/a(C2+1),(N1+0)	76.0314616227	11297.8132974		
+Labeling 1	Glycine			/a(C2+1),(N1+1)	77.0284965177	18403.0765451		
+Labeling 2	Glycine			/a(C2+0),(N1+0)	74.0247519527	29964.7262748		
+Labeling 2	Glycine			/a(C2+0),(N1+1)	75.0217868477	23678.6188418		
+Labeling 2	Glycine			/a(C1+1),(C1+0),(N1+0)	75.0281067877	19880.6057963		
+Labeling 2	Glycine			/a(C1+1),(C1+0),(N1+1)	76.0251416827	5071.57475274		
+Labeling 2	Glycine			/a(C2+1),(N1+0)	76.0314616227			
+Labeling 2	Glycine			/a(C2+1),(N1+1)	77.0284965177			
+Sample 1	Aspartate			/a(C4+0),(N1+0)		94450.0430563	0	132.0302312571
+Sample 1	Aspartate			/a(C4+0),(N1+1) | /a(C1+1),(C3+0),(N1+0)		4640.32996668	1	133.0272661521 | 133.0335860921
+Sample 1	Aspartate			/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		867.607659515	2	134.0306209871 | 134.0369409271
+Sample 1	Aspartate			/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		38.7571509311	3	135.0339758221 | 135.0402957621
+Sample 1	Aspartate			/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		3.13348199886	4	136.0373306571 | 136.0436505971
+Sample 1	Aspartate			/a(C4+1),(N1+1)		0.122962363014	5	137.0406854921
+Labeling 1	Aspartate			/a(C4+0),(N1+0)		5953.81790424	0	132.0302312571
+Labeling 1	Aspartate			/a(C4+0),(N1+1) | /a(C1+1),(C3+0),(N1+0)		16889.4353981	1	133.0272661521 | 133.0335860921
+Labeling 1	Aspartate			/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		28553.798702	2	134.0306209871 | 134.0369409271
+Labeling 1	Aspartate			/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		24836.8464155	3	135.0339758221 | 135.0402957621
+Labeling 1	Aspartate			/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		16948.6081566	4	136.0373306571 | 136.0436505971
+Labeling 1	Aspartate			/a(C4+1),(N1+1)		6611.3737123	5	137.0406854921
+Labeling 2	Aspartate			/a(C4+0),(N1+0)		17767.2161911	0	132.0302312571
+Labeling 2	Aspartate			/a(C4+0),(N1+1) | /a(C1+1),(C3+0),(N1+0)		23816.5027964	1	133.0272661521 | 133.0335860921
+Labeling 2	Aspartate			/a(C1+1),(C3+0),(N1+1) | /a(C2+1),(C2+0),(N1+0)		15566.1205479	2	134.0306209871 | 134.0369409271
+Labeling 2	Aspartate			/a(C2+1),(C2+0),(N1+1) | /a(C3+1),(C1+0),(N1+0)		30649.0744699	3	135.0339758221 | 135.0402957621
+Labeling 2	Aspartate			/a(C3+1),(C1+0),(N1+1) | /a(C4+1),(N1+0)		9298.90237541	4	136.0373306571 | 136.0436505971
+Labeling 2	Aspartate			/a(C4+1),(N1+1)		2798.85150165	5	137.0406854921
+Sample 1	Glutamate			/a(C5+0),(N1+0)	146.0458813215	93417.937763		
+Sample 1	Glutamate			/a(C5+0),(N1+1)	147.0429162165	341.283565636		
+Sample 1	Glutamate			/a(C1+1),(C4+0),(N1+0)	147.0492361565	5194.25631697		
+Sample 1	Glutamate			/a(C1+1),(C4+0),(N1+1)	148.0462710515	18.9761662389		
+Sample 1	Glutamate			/a(C2+1),(C3+0),(N1+0)	148.0525909915	117.059231862		
+Sample 1	Glutamate			/a(C2+1),(C3+0),(N1+1)	149.0496258865	3.23299447801		
+Sample 1	Glutamate			/a(C3+1),(C2+0),(N1+0)	149.0559458265	44.463668622		
+Sample 1	Glutamate			/a(C3+1),(C2+0),(N1+1)	150.0529807215	2.52946162577		
+Sample 1	Glutamate			/a(C4+1),(C1+0),(N1+0)	150.0593006615	0.993382588699		
+Sample 1	Glutamate			/a(C4+1),(C1+0),(N1+1)	151.0563355565	0.133437806602		
+Sample 1	Glutamate			/a(C5+1),(N1+0)	151.0626554965	0.0138333859689		
+Sample 1	Glutamate			/a(C5+1),(N1+1)	152.0596903915	0.00615981251941		
+Labeling 1	Glutamate			/a(C5+0),(N1+0)	146.0458813215	10244.7993215		
+Labeling 1	Glutamate			/a(C5+0),(N1+1)	147.0429162165	5274.72003146		
+Labeling 1	Glutamate			/a(C1+1),(C4+0),(N1+0)	147.0492361565	6348.3767434		
+Labeling 1	Glutamate			/a(C1+1),(C4+0),(N1+1)	148.0462710515	4437.01318819		
+Labeling 1	Glutamate			/a(C2+1),(C3+0),(N1+0)	148.0525909915	5283.91238755		
+Labeling 1	Glutamate			/a(C2+1),(C3+0),(N1+1)	149.0496258865	12372.5498494		
+Labeling 1	Glutamate			/a(C3+1),(C2+0),(N1+0)	149.0559458265	11097.4544094		
+Labeling 1	Glutamate			/a(C3+1),(C2+0),(N1+1)	150.0529807215	5706.80859187		
+Labeling 1	Glutamate			/a(C4+1),(C1+0),(N1+0)	150.0593006615	11531.6936879		
+Labeling 1	Glutamate			/a(C4+1),(C1+0),(N1+1)	151.0563355565	7806.97145103		
+Labeling 1	Glutamate			/a(C5+1),(N1+0)	151.0626554965	16940.3888683		
+Labeling 1	Glutamate			/a(C5+1),(N1+1)	152.0596903915	2432.2705437		
+Labeling 2	Glutamate			/a(C5+0),(N1+0)	146.0458813215	0		
+Labeling 2	Glutamate			/a(C5+0),(N1+1)	147.0429162165	0		
+Labeling 2	Glutamate			/a(C1+1),(C4+0),(N1+0)	147.0492361565	0		
+Labeling 2	Glutamate			/a(C1+1),(C4+0),(N1+1)	148.0462710515	0		
+Labeling 2	Glutamate			/a(C2+1),(C3+0),(N1+0)	148.0525909915	0		
+Labeling 2	Glutamate			/a(C2+1),(C3+0),(N1+1)	149.0496258865	0		
+Labeling 2	Glutamate			/a(C3+1),(C2+0),(N1+0)	149.0559458265	0		
+Labeling 2	Glutamate			/a(C3+1),(C2+0),(N1+1)	150.0529807215	0		
+Labeling 2	Glutamate			/a(C4+1),(C1+0),(N1+0)	150.0593006615	0		
+Labeling 2	Glutamate			/a(C4+1),(C1+0),(N1+1)	151.0563355565	0		
+Labeling 2	Glutamate			/a(C5+1),(N1+0)	151.0626554965	0		
+Labeling 2	Glutamate			/a(C5+1),(N1+1)	152.0596903915	100000		

@@ -1,0 +1,23 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	lower	lower_status	upper	upper_status	isotopic_inchi	precursor_isotopic_inchi	intensity
+S1	X		exact			precursor/13C=0		ambiguous	0.0	computed	0.3	computed	/a(C2+0)		
+S1	X		exact			precursor/13C=1		ambiguous	0.0	computed	1.0	computed	/a(C1+1),(C1+0)		
+S1	X		exact			precursor/13C=2		ambiguous	0.0	computed	0.7000000000000002	computed	/a(C2+1)		
+S1	X		exact			precursor/M+0		ambiguous	0.0	computed	0.3	computed	/a(C2+0)		
+S1	X		exact			precursor/M+1		ambiguous	0.0	computed	1.0	computed	/a(C1+1),(C1+0)		
+S1	X		exact			precursor/M+2		ambiguous	0.0	computed	0.7000000000000002	computed	/a(C2+1)		
+S1	X		exact			precursor/enrichment/13C		ambiguous	0.35000000000000003	computed	0.8500000000000001	computed			
+S1	X		exact			precursor/13C=0 marginal		ambiguous	0.0	computed	0.3	computed	/a(C2+0)		
+S1	X		exact			precursor/13C=1 marginal		ambiguous	0.0	computed	1.0	computed	/a(C1+1),(C1+0)		
+S1	X		exact			precursor/13C=2 marginal		ambiguous	0.0	computed	0.7000000000000002	computed	/a(C2+1)		
+S1	X		exact			fragment/F/13C=0	0.29999999999999993	identified					/a(C1+0)		29999.999999999996
+S1	X		exact			fragment/F/13C=1	0.7000000000000001	identified					/a(C1+1)		70000.00000000001
+S1	X		exact			fragment/F/M+0	0.29999999999999993	identified					/a(C1+0)		29999.999999999996
+S1	X		exact			fragment/F/M+1	0.7000000000000001	identified					/a(C1+1)		70000.00000000001
+S1	X		exact			fragment/F/enrichment/13C	0.7000000000000001	identified							70000.00000000001
+S1	X		exact			fragment/F/13C=0 marginal	0.29999999999999993	identified					/a(C1+0)		29999.999999999996
+S1	X		exact			fragment/F/13C=1 marginal	0.7000000000000001	identified					/a(C1+1)		70000.00000000001
+S1	X		exact			transition/F/13C=0 -> 13C=0		ambiguous	0.0	computed	0.3	computed	/a(C1+0)	/a(C2+0)	
+S1	X		exact			transition/F/13C=1 -> 13C=0		ambiguous	0.0	computed	0.3000000000000001	computed	/a(C1+0)	/a(C1+1),(C1+0)	
+S1	X		exact			transition/F/13C=1 -> 13C=1		ambiguous	0.0	computed	0.7000000000000001	computed	/a(C1+1)	/a(C1+1),(C1+0)	
+S1	X		exact			transition/F/13C=2 -> 13C=1		ambiguous	0.0	computed	0.7000000000000002	computed	/a(C1+1)	/a(C2+1)	
+S1	X		exact			conditional/F/(0,) given (0,)	1.0	if precursor present					/a(C1+0)	/a(C2+0)	

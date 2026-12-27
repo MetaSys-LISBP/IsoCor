@@ -1,0 +1,4 @@
+sample	metabolite	derivative	fragment	isotopic_inchi	isotopologue	theoretical_mz	area
+S1	X		F	/a(C1+0),(N1+0)	0	26.0025254241	11368.716644444
+S1	X		F	/a(C1+0),(N1+1) | /a(C1+1),(N1+0)	1	26.9995603191 | 27.0058802591	50025.788933333
+S1	X		F	/a(C1+1),(N1+1)	2	28.0029151541	38605.494422222

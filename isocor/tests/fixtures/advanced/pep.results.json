@@ -1,0 +1,215 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C"
+    ],
+    "fit": "nnls",
+    "matrix": {
+      "rank": 4,
+      "states": 4,
+      "singular_values": [
+        0.9920189581897235,
+        0.9799740335659006,
+        0.9644645538760719,
+        0.9414325667975221
+      ],
+      "condition": 1.0537334198712516,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 4,
+      "states": 4,
+      "singular_values": [
+        2.1122462941275955,
+        0.9894534661293545,
+        0.968004275290231,
+        0.9212300311564345
+      ],
+      "condition": 2.2928543606812943,
+      "warning": ""
+    },
+    "groups": 1,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0",
+        "fraction": 0.5000000000000532,
+        "status": "identified",
+        "intensity": 50000.00000000519
+      },
+      {
+        "quantity": "precursor/13C=1",
+        "fraction": 0.2500000000000176,
+        "status": "identified",
+        "intensity": 25000.000000001695
+      },
+      {
+        "quantity": "precursor/13C=2",
+        "fraction": 0.14999999999997346,
+        "status": "identified",
+        "intensity": 14999.999999997306
+      },
+      {
+        "quantity": "precursor/13C=3",
+        "fraction": 0.09999999999995571,
+        "status": "identified",
+        "intensity": 9999.999999995545
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": 0.5000000000000532,
+        "status": "identified",
+        "intensity": 50000.00000000519
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": 0.2500000000000176,
+        "status": "identified",
+        "intensity": 25000.000000001695
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": 0.14999999999997346,
+        "status": "identified",
+        "intensity": 14999.999999997306
+      },
+      {
+        "quantity": "precursor/M+3",
+        "fraction": 0.09999999999995571,
+        "status": "identified",
+        "intensity": 9999.999999995545
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": 0.2833333333332772,
+        "status": "identified",
+        "intensity": 28333.333333327646
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": 0.5000000000000532,
+        "status": "identified",
+        "intensity": 50000.00000000519
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": 0.2500000000000176,
+        "status": "identified",
+        "intensity": 25000.000000001695
+      },
+      {
+        "quantity": "precursor/13C=2 marginal",
+        "fraction": 0.14999999999997346,
+        "status": "identified",
+        "intensity": 14999.999999997306
+      },
+      {
+        "quantity": "precursor/13C=3 marginal",
+        "fraction": 0.09999999999995571,
+        "status": "identified",
+        "intensity": 9999.999999995545
+      },
+      {
+        "quantity": "fragment/Phosphate/13C=0",
+        "fraction": 1.0,
+        "status": "identified",
+        "intensity": 99999.99999999974
+      },
+      {
+        "quantity": "fragment/Phosphate/M+0",
+        "fraction": 1.0,
+        "status": "identified",
+        "intensity": 99999.99999999974
+      },
+      {
+        "quantity": "transition/Phosphate/13C=0 -> 13C=0",
+        "fraction": 0.5000000000000532,
+        "status": "identified",
+        "intensity": 50000.00000000519
+      },
+      {
+        "quantity": "transition/Phosphate/13C=1 -> 13C=0",
+        "fraction": 0.2500000000000176,
+        "status": "identified",
+        "intensity": 25000.000000001695
+      },
+      {
+        "quantity": "transition/Phosphate/13C=2 -> 13C=0",
+        "fraction": 0.14999999999997346,
+        "status": "identified",
+        "intensity": 14999.999999997306
+      },
+      {
+        "quantity": "transition/Phosphate/13C=3 -> 13C=0",
+        "fraction": 0.09999999999995571,
+        "status": "identified",
+        "intensity": 9999.999999995545
+      },
+      {
+        "quantity": "conditional/Phosphate/(0,) given (0,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/Phosphate/(0,) given (1,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/Phosphate/(0,) given (2,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/Phosphate/(0,) given (3,)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "47688.59475173",
+        "group": "Phosphate",
+        "response": "1",
+        "predicted": 47688.59475173001,
+        "residual": -7.275957614183426e-12
+      },
+      {
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "25725.98817147",
+        "group": "Phosphate",
+        "response": "1",
+        "predicted": 25725.988171470006,
+        "residual": -7.275957614183426e-12
+      },
+      {
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+2",
+        "product": "M+0",
+        "area": "15490.98622443",
+        "group": "Phosphate",
+        "response": "1",
+        "predicted": 15490.986224429997,
+        "residual": 3.637978807091713e-12
+      },
+      {
+        "sample": "S1",
+        "fragment": "Phosphate",
+        "precursor": "M+3",
+        "product": "M+0",
+        "area": "10194.33860385",
+        "group": "Phosphate",
+        "response": "1",
+        "predicted": 10194.338603849996,
+        "residual": 3.637978807091713e-12
+      }
+    ]
+  }
+}

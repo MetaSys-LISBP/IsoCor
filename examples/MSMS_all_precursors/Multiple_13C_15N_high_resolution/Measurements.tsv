@@ -1,0 +1,5 @@
+sample	metabolite	derivative	fragment	isotopic_inchi	mz	area
+S1	X		F	/a(C1+0),(N1+0)	26.0025254241	11368.716644444
+S1	X		F	/a(C1+0),(N1+1)	26.9995603191	16834.061133333
+S1	X		F	/a(C1+1),(N1+0)	27.0058802591	33191.7278
+S1	X		F	/a(C1+1),(N1+1)	28.0029151541	38605.494422222

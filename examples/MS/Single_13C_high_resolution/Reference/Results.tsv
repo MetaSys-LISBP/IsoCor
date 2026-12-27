@@ -1,0 +1,11 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	intensity	isotopic_inchi	precursor_isotopic_inchi
+S1	X		exact			precursor/13C=0	0.09999999999999999	identified	10000.000000000002	/a(C2+0)	
+S1	X		exact			precursor/13C=1	0.4999999999999999	identified	50000.0	/a(C1+1),(C1+0)	
+S1	X		exact			precursor/13C=2	0.4000000000000001	identified	40000.00000000002	/a(C2+1)	
+S1	X		exact			precursor/M+0	0.09999999999999999	identified	10000.000000000002	/a(C2+0)	
+S1	X		exact			precursor/M+1	0.4999999999999999	identified	50000.0	/a(C1+1),(C1+0)	
+S1	X		exact			precursor/M+2	0.4000000000000001	identified	40000.00000000002	/a(C2+1)	
+S1	X		exact			precursor/enrichment/13C	0.65	identified	65000.00000000002		
+S1	X		exact			precursor/13C=0 marginal	0.09999999999999999	identified	10000.000000000002	/a(C2+0)	
+S1	X		exact			precursor/13C=1 marginal	0.4999999999999999	identified	50000.0	/a(C1+1),(C1+0)	
+S1	X		exact			precursor/13C=2 marginal	0.4000000000000001	identified	40000.00000000002	/a(C2+1)	

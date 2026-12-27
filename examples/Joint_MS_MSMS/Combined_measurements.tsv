@@ -1,0 +1,8 @@
+sample	metabolite	isotopologue	area	group	fragment
+S1	X	0	1000	intact	
+S1	X	1	10000	intact	
+S1	X	2	17000	intact	
+S1	X	3	8000	intact	
+S1	X	0	30	fragment	F
+S1	X	1	180	fragment	F
+S1	X	2	150	fragment	F

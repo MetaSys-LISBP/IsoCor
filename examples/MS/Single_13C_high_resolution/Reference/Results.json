@@ -1,0 +1,156 @@
+{
+  "X": {
+    "S1": {
+      "tracer_order": [
+        "13C"
+      ],
+      "fit": "nnls",
+      "fit_status": "exact",
+      "group_status": {
+        "MS": "used"
+      },
+      "matrix": {
+        "rank": 3,
+        "effective_condition": 1.0453974346501222,
+        "ill_conditioned": false,
+        "states": 3,
+        "singular_values": [
+          0.9976295276024609,
+          0.9757508894723099,
+          0.9543064623420963
+        ],
+        "condition": 1.0453974346501222,
+        "warning": ""
+      },
+      "composition": {
+        "rank": 3,
+        "effective_condition": 1.964569064244154,
+        "ill_conditioned": false,
+        "states": 3,
+        "singular_values": [
+          1.8326446165516774,
+          0.9905534218627128,
+          0.9328481497069522
+        ],
+        "condition": 1.964569064244154,
+        "warning": ""
+      },
+      "groups": 1,
+      "set_aside": [],
+      "internal_only": [],
+      "quantities": [
+        {
+          "quantity": "precursor/13C=0",
+          "fraction": 0.09999999999999999,
+          "status": "identified",
+          "intensity": 10000.000000000002,
+          "isotopic_inchi": "/a(C2+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/13C=1",
+          "fraction": 0.4999999999999999,
+          "status": "identified",
+          "intensity": 50000.0,
+          "isotopic_inchi": "/a(C1+1),(C1+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/13C=2",
+          "fraction": 0.4000000000000001,
+          "status": "identified",
+          "intensity": 40000.00000000002,
+          "isotopic_inchi": "/a(C2+1)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/M+0",
+          "fraction": 0.09999999999999999,
+          "status": "identified",
+          "intensity": 10000.000000000002,
+          "isotopic_inchi": "/a(C2+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/M+1",
+          "fraction": 0.4999999999999999,
+          "status": "identified",
+          "intensity": 50000.0,
+          "isotopic_inchi": "/a(C1+1),(C1+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/M+2",
+          "fraction": 0.4000000000000001,
+          "status": "identified",
+          "intensity": 40000.00000000002,
+          "isotopic_inchi": "/a(C2+1)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/enrichment/13C",
+          "fraction": 0.65,
+          "status": "identified",
+          "intensity": 65000.00000000002
+        },
+        {
+          "quantity": "precursor/13C=0 marginal",
+          "fraction": 0.09999999999999999,
+          "status": "identified",
+          "intensity": 10000.000000000002,
+          "isotopic_inchi": "/a(C2+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/13C=1 marginal",
+          "fraction": 0.4999999999999999,
+          "status": "identified",
+          "intensity": 50000.0,
+          "isotopic_inchi": "/a(C1+1),(C1+0)",
+          "precursor_isotopic_inchi": ""
+        },
+        {
+          "quantity": "precursor/13C=2 marginal",
+          "fraction": 0.4000000000000001,
+          "status": "identified",
+          "intensity": 40000.00000000002,
+          "isotopic_inchi": "/a(C2+1)",
+          "precursor_isotopic_inchi": ""
+        }
+      ],
+      "missing_channels": [],
+      "channels": [
+        {
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "38.001894582168894:38.00315626601298",
+          "area": "10248.354606564",
+          "group": "",
+          "response": "",
+          "predicted": 10248.354606564,
+          "residual": 0.0
+        },
+        {
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "39.00523276147864:39.00652775670324",
+          "area": "49797.485146872",
+          "group": "",
+          "response": "",
+          "predicted": 49797.48514687199,
+          "residual": 7.275957614183426e-12
+        },
+        {
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "40.008570940788374:40.0098992473935",
+          "area": "39590.160246564",
+          "group": "",
+          "response": "",
+          "predicted": 39590.16024656401,
+          "residual": -7.275957614183426e-12
+        }
+      ]
+    }
+  }
+}

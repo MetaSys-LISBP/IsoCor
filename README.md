@@ -1,102 +1,106 @@
 # IsoCor - **Iso**tope **Cor**rection for mass spectrometry labeling experiments
 
-[![PyPI version](https://badge.fury.io/py/IsoCor.svg)](https://badge.fury.io/py/IsoCor)
-[![PyPI pyversions](https://img.shields.io/pypi/pyversions/isocor.svg)](https://pypi.python.org/pypi/isocor/)
-[![Documentation Status](https://readthedocs.org/projects/isocor/badge/?version=latest)](http://isocor.readthedocs.io/?badge=latest)
-[![install with bioconda](https://img.shields.io/badge/install%20with-bioconda-brightgreen.svg?style=flat)](http://bioconda.github.io/recipes/isocor/README.html)
-
-
-[![IsoCor graphical user interface](https://raw.githubusercontent.com/MetaSys-LISBP/IsoCor/master/doc/_static/isocor_GUI.png)](https://isocor.readthedocs.io/en/latest/)
-
+[![PyPI version](https://badge.fury.io/py/IsoCor.svg)](https://badge.fury.io/py/IsoCor) [![Documentation Status](https://readthedocs.org/projects/isocor/badge/?version=latest)](https://isocor.readthedocs.io/) [![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE.md)
 
 ## What is IsoCor?
-**IsoCor is a scientific software dedicated to the correction of mass spectrometry (MS) data for naturally
-occuring isotopes**.
-IsoCor corrects raw MS data (mass fractions) for
-naturally-occurring isotopes of all elements and purity of the
-isotopic tracer.
-The output of IsoCor is the isotopologue distribution of the molecule
-(i.e. the relative fractions of molecular entities differing only in the number
-of isotopic substitutions of the tracer). IsoCor also calculates
-the mean enrichment (i.e. the mean isotopic content in the molecule) in metabolites.
 
-It is one of the routine tools that we use at the [MetaSys team](https://www.toulouse-biotechnology-institute.fr/en/poles/equipe-metasys/) and [MetaToul platform](https://www.metabohub.fr/home.html) in isotopic studies of metabolic systems.
+**IsoCor is a scientific software dedicated to the correction of mass spectrometry (MS and MS/MS) data for naturally occurring isotopes and isotopic tracer purity.** It calculates isotopologue distributions and mean enrichments of metabolites and their fragments in labeling experiments with one or several isotopic tracers (e.g. <sup>13</sup>C and <sup>15</sup>N).
 
-The code is open-source, and available under a GPLv3 license. Additional information can be found in [IsoCor publication](https://doi.org/10.1093/bioinformatics/btz209).
+The information that can be obtained depends on the ions measured, the acquisition channels, and the mass resolution of the analysers. IsoCor determines which isotopic quantities can be estimated from the data.
 
-Detailed documentation can be found online at Read the Docs ([https://isocor.readthedocs.io/](https://isocor.readthedocs.io/)).
-Check out the [Tutorials](https://isocor.readthedocs.io/en/latest/tutorials.html) to use the best correction option!
+IsoCor is one of the tools developed at the Toulouse Biotechnology Institute for quantitative studies of metabolism. The code is open source and available under the GPLv3 license.
+
+![IsoCor GUI](doc/_static/isocor_msms.png)
 
 ## Key features
-* **correction of naturally occuring isotopes**, both for non-tracer and tracer elements,
-* **correction of tracer purity**,
-* shipped as a library with both a **graphical and command line interface**,
-* mass-spectrometer and resolution agnostic,
-* can be applied to singly- and multiply-charged ions
-* can be used with any tracer element (having two or more isotopes)
-* account for the contribution of derivatization steps (if any),
-* generate isotopic InChIs of tracer isotopologues,
-* open-source, free and easy to install everywhere where Python 3 and pip run,
-* biologist-friendly.
 
-## Quick-start
-IsoCor requires Python 3.7 or higher and run on all platforms.
-Please check [the documentation](https://isocor.readthedocs.io/en/latest/quickstart.html) for complete
-installation and usage instructions.
+- Correction for natural isotopic abundance and tracer isotopic purity.
+- MS and MS/MS, with transmission of all precursor masses or selection of specific precursor channels.
+- Single and multiple tracer experiments, including elements with more than two isotopes.
+- Integrated correction of complementary MS and/or MS/MS datasets of the same metabolite, with independent intensity scales and instrument settings.
+- Low- and high-resolution corrections, with distinct precursor and product analyser settings and specialized convolution and exact-mass algorithms without an automatic isotope probability cutoff.
+- Account for ion charge, derivatization and the atoms retained in fragments.
+- Automatic calculation of theoretical m/z, with generation of measurements templates for MS and MS/MS.
+- [MS method designer](doc/designer.rst) for comparing acquisitions, resolution settings, informative channels and sensitivity to measurement errors before collecting data.
+- Correction method editor for adding and testing metabolites/fragments, evaluating compatible fraction ranges, and saving verified method definitions.
+- Estimation of joint, marginal and conditional isotopic distributions, mean enrichments and identifiability.
+- Generation of isotope-count InChI identifiers.
+- Standalone, interactive HTML quality control reports, with measured versus reconstructed signals, missing measurements, identifiability, partial corrections and numerical sensitivity.
+- Graphical and command-line interfaces and a Python library.
 
-Use `pip` to **install IsoCor from PyPi**:
+## Quick start
 
-```bash
-$ pip install isocor
+Use a Python environment with Tk available for the GUI (Python 3.12+ recommended).
+
+To install from PyPI:
+
+``` bash
+python -m pip install isocor
+isocor
 ```
 
-Then, start the graphical interface with:
+To install from the source directory:
 
-```bash
-$ isocor
+``` bash
+python -m pip install .
+isocor
 ```
 
-IsoCor is also available directly from command-line and as a Python library.
+Load a measurements file and set the correction parameters. For MS and MS/MS experiments, Method.dat describes the analytical method. It can contain several measured ions and their fragment formulas and atom maps. The interface adapts automatically to the loaded measurements.
 
-## Bug and feature requests
-If you have an idea on how we could improve IsoCor please submit a new *issue*
-to [our GitHub issue tracker](https://github.com/MetaSys-LISBP/IsoCor/issues).
+To combine measurements of the same sample and metabolite, load additional files and check their individual acquisition settings. Verify the common labeling population and consistent atom mappings, especially for different ion forms. See the [joint correction tutorial](doc/joint_correction.rst).
 
+After correction, open the HTML quality control report saved with the numerical results to review measurement consistency and isotope-distribution identifiability. See [interpretation of the report](doc/outputs.rst#quality-control-report).
+
+Existing IsoCor v2 files, command-line calls and Python scripts remain compatible.
+
+## Documentation and examples
+
+The documentation is available at [Read the Docs](https://isocor.readthedocs.io/). The [documentation source](doc/index.rst) contains the guide to input files, correction settings, MS and MS/MS tutorials, interpretation of the results, scientific principles and the API.
+
+The [examples](examples/README.md) cover each acquisition type (intact MS, MS/MS with all precursor masses, MS/MS with selected precursors), with single- and multiple-isotope labeling at different resolutions, as well as joint correction, missing peaks, derivative atoms, explicit isolation/integration windows, and quality control. The collection includes measurements, methods, correction settings and reference results. The example files are included in the installed package and can be copied to a writable folder using **Help → Save example files…** or `isocor-examples .` (no network connection required).
+
+The illustrated documentation guides users through routine correction, preparation of the input files, generation of masses to measure, analytical method development, and interpretation of identified and unresolved fractions. For a first dataset, see the [step-by-step guide to correcting your own data](doc/own_data.rst). Use the [MS method designer](doc/designer.rst) to compare acquisitions and the [Correction method editor](doc/method_editor.rst) to test and save a method.
+
+![Method editor showing the compatible ranges of unresolved isotopologue fractions](doc/_static/editor_ranges.png)
 
 ## Developers guide
-### Contributions
-Contributions are very welcome! :heart:
 
-Please work on your own fork,
-follow [PEP8](https://www.python.org/dev/peps/pep-0008/) style guide,
-and make sure you pass all the tests before a pull request.
+Contributions are welcome! Work on your own fork, follow PEP8 and make sure all tests pass before opening a pull request.
 
-### Local install with pip
-In development mode, do a `pip install -e /path/to/IsoCor` to install
-locally the development version.
+Install the package in editable mode and run the test suite:
 
-### Unit tests
-Isotope correction is a complex task and we use unit tests to make sure
-that critical features are not compromised during development.
-
-You can run all tests by calling `pytest` in the shell at project's root directory.
-
-### Build the documentation locally
-Build the HTML documentation with:
-
-```bash
-$ cd doc
-$ make html
+``` bash
+python -m pip install -e ".[testing]"
+python -m pytest --collect-only -q
+python -m pytest -q
 ```
 
-The PDF documentation can be built locally by replacing `html` by `latexpdf`
-in the command above. You will need a recent latex installation.
+Build the HTML documentation locally:
+
+``` bash
+python -m pip install -r requirements-docs.txt
+python -m sphinx -W -b html doc doc/_build/html
+```
+
+Open `doc/_build/html/index.html`. When modifying examples, run `python validation/package_examples.py` before rebuilding the documentation or the installation packages to keep both bundled archives synchronized.
+
+All original and extended tests are collected from `isocor/tests/`. The suite includes independent analytical solutions and covers the acquisition models, identifiability, file formats and interfaces. Run it from the source repository; a graphical display is needed for native GUI tests. Run `python validation/benchmark_matrix.py --output timings.csv` to benchmark matrix construction and reuse independently of the inverse correction.
+
+## Bug and feature requests
+
+Please get in touch with us via our [GitHub issue tracker](https://github.com/MetaSys-LISBP/IsoCor/issues).
 
 ## How to cite
-Millard P., Delépine B., Guionnet M., Heuillet M., Bellvert F. and Letisse F. IsoCor: isotope correction for high-resolution MS labeling experiments. Bioinformatics, 2019, [doi: 10.1093/bioinformatics/btz209](https://doi.org/10.1093/bioinformatics/btz209)
 
-## Authors
-Baudoin Delépine, Matthieu Guionnet, Pierre Millard
+IsoCor: isotope correction of MS and MS/MS data in single- and multiple-isotope labeling experiments. [Reference to be added when available.]
+
+## Author
+
+Pierre Millard
+
+Toulouse Biotechnology Institute, Toulouse, France
 
 ## Contact
-:email: Pierre Millard, millard@insa-toulouse.fr
+
+Pierre Millard, [millard\@insa-toulouse.fr](mailto:millard@insa-toulouse.fr){.email}

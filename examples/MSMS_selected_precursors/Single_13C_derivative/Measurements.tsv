@@ -1,0 +1,7 @@
+sample	metabolite	derivative	fragment	precursor_isotopologue	isotopologue	area
+S1	X	ReagentC	F	0	0	9893.0000000000
+S1	X	ReagentC	F	1	0	19786.0000000000
+S1	X	ReagentC	F	1	1	29786.0000000000
+S1	X	ReagentC	F	2	1	39786.0000000000
+S1	X	ReagentC	F	2	2	321.0000000000
+S1	X	ReagentC	F	3	2	428.0000000000

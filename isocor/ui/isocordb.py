@@ -1,3 +1,4 @@
+from collections import defaultdict
 import pandas as pd
 from pathlib import Path
 from os.path import expanduser
@@ -6,7 +7,16 @@ from decimal import Decimal
 import shutil
 import numpy as np
 # import pkg_resources
-import importlib.resources
+
+
+def legacy_results_frame(indices, values):
+    """Assemble the historical result table once, preserving its row order."""
+    if not values:
+        return pd.DataFrame()
+    names = ['sample', 'metabolite', 'derivative', 'isotopologue', 'isotopic_inchi']
+    columns = ['area', 'corrected_area', 'isotopologue_fraction', 'residuum', 'mean_enrichment']
+    return pd.DataFrame(values, index=pd.MultiIndex.from_tuples(indices, names=names),
+                        columns=columns)
 
 
 class EnvComputing(object):
@@ -19,8 +29,8 @@ class EnvComputing(object):
         self.home = Path(home)
         self.default_db = Path(self.home, 'isocordb')
         self.db_path = self.default_db
-        # self.example_db = pkg_resources.resource_filename('isocor', 'data/')
-        self.example_db = importlib.resources.files('isocor').joinpath('data')
+        # The packaged database files are installed alongside the Python modules.
+        self.example_db = Path(__file__).resolve().parents[1] / 'data'
 
     def initializeDB(self):
         # if db files don't exist, copy the example folder
@@ -29,7 +39,9 @@ class EnvComputing(object):
                 if not Path(self.default_db, i).is_file():
                     shutil.copy(Path(self.example_db, i), self.default_db)
         else:
-            shutil.copytree(str(self.example_db), str(self.default_db))
+            self.default_db.mkdir(parents=True, exist_ok=True)
+            for i in ("Isotopes.dat", "Metabolites.dat", "Derivatives.dat"):
+                shutil.copy(Path(self.example_db, i), self.default_db)
 
     def initializeEnv(self):
         self.home = self.home
@@ -138,7 +150,7 @@ class EnvComputing(object):
             raise ValueError("No measurements file selected.")
         try:
             with open(str(datafile), 'r', encoding='utf-8') as fp:
-                self.dfDatafile = pd.read_csv(fp, delimiter='\t', keep_default_na=False)
+                self.dfDatafile = pd.read_csv(fp, delimiter='\t', keep_default_na=False, dtype={'area': str, 'isotopologue': str})
         except Exception as err:
             raise ValueError("An unknown error has occurred opening the measurements file ('{}').\n\nPlease check this file (details on the expected format can be found in the documentation) and correct the issue.\n\nTraceback for debugging:\n{}".format(datafile, err))
         tocheck = ['sample', 'metabolite', 'derivative', 'area', 'isotopologue']
@@ -147,22 +159,12 @@ class EnvComputing(object):
         for i in tocheck:
             if i not in self.dfDatafile.columns:
                 raise ValueError("Column '{}' not found in the measurements file ('{}').".format(i, datafile))
-        # check data types to return an explicit error
-        for i, item in enumerate(self.dfDatafile['area']):
-            try:
-                np.float64(item)
-            except:
-                raise ValueError("Error in measurements file ('{}') at line {}:\narea={!r}".format(datafile, i+2, item))
-        for i, item in enumerate(self.dfDatafile['isotopologue']):
-            try:
-                int(item)
-            except:
-                raise ValueError("Error in measurements file ('{}') at line {}:\nisotopologue={!r}".format(datafile, i+2, item))
+        # Keep raw indices and areas until the sample is checked. Casting
+        # the entire column to int would silently truncate 1.5 to 1, and
+        # rejecting a malformed value here would prevent processing good samples.
         self.dfDatafile[['sample']] = self.dfDatafile[['sample']].astype(str)
         self.dfDatafile[['metabolite']] = self.dfDatafile[['metabolite']].astype(str)
         self.dfDatafile[['derivative']] = self.dfDatafile[['derivative']].astype(str)
-        self.dfDatafile[['area']] = self.dfDatafile[['area']].astype(np.float64)
-        self.dfDatafile[['isotopologue']] = self.dfDatafile[['isotopologue']].astype(int)
         if not useformula:
             for i, item in enumerate(self.dfDatafile['resolution']):
                 try:
@@ -171,7 +173,7 @@ class EnvComputing(object):
                     raise ValueError("Error in measurements file ('{}') at line {}:\nresolution={!r}".format(datafile, i+2, item))
             self.dfDatafile[['resolution']] = self.dfDatafile[['resolution']].astype(str)
 
-        self.dfDatafile['derivative'].fillna('', inplace=True)
+        self.dfDatafile['derivative'] = self.dfDatafile['derivative'].fillna('')
         if self.dfDatafile.empty:
             raise ValueError("Measurements file ('{}') is empty.".format(datafile))
         self._stripColNames(self.dfDatafile)
@@ -184,6 +186,12 @@ class EnvComputing(object):
             self._stripCol(self.dfDatafile, ['sample', 'metabolite', 'derivative', 'resolution'])
             self._groupbyDatafile = self.dfDatafile.groupby(
                 by=['metabolite', 'derivative', 'resolution', 'sample'])
+        # Index sample groups by ion once. The keys have the same ordering
+        # as the original sorted groupby iteration, without scanning other
+        # metabolites whenever a data series is requested.
+        self._data_series_keys = defaultdict(list)
+        for key in self._groupbyDatafile.indices:
+            self._data_series_keys[key[:-1]].append(key)
 
     def getLabelsList(self, useformula):
         if useformula:
@@ -242,16 +250,26 @@ class EnvComputing(object):
             return tupleNames[0]
 
     def getDataSerie(self, tupleNames, useformula):
-        l, l_err = [], []
-        if useformula:
-            length = 2
-        else:
-            length = 3
-        for i, j in self._groupbyDatafile:
-            if i[:length] == tupleNames:
-                try:
-                    p = j.sort_values(by=['isotopologue'])
-                    l.append([i[length], list(p.area.values)])
-                except:
-                    l_err.append(i[length])
-        return l, l_err
+        """Return validated area vectors and errors for one metabolite/derivative.
+
+        Each invalid sample is retained with its original index/area pairs,
+        so numerical output can contain blank corrected fractions rather
+        than silently dropping the sample or inventing a missing measurement.
+        """
+        from ..measurement_validation import isotopologue_index, area_vector
+
+        valid, errors = [], []
+        length = 2 if useformula else 3
+        # Iterate only the samples of the requested ion; get_group retains
+        # the source row order, including duplicated and invalid indices.
+        for key in self._data_series_keys.get(tupleNames, ()):
+            frame = self._groupbyDatafile.get_group(key)
+            raw = list(zip(frame.isotopologue, frame.area))
+            try:
+                pairs = sorted((isotopologue_index(i), v) for i, v in raw)
+                if [i for i, _ in pairs] != list(range(len(pairs))):
+                    raise ValueError("Missing, duplicated or invalid isotopologue indices; indices must run from 0 without gaps.")
+                valid.append([key[length], area_vector([v for _, v in pairs])])
+            except ValueError as err:
+                errors.append((key[length], str(err), raw))
+        return valid, errors

@@ -6,6 +6,5 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
-testpaths = [
-    "isocor/tests",
-]
+testpaths = ["isocor/tests"]
+addopts = "-ra"

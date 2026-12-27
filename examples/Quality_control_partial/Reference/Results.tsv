@@ -1,0 +1,68 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	isotopic_inchi	precursor_isotopic_inchi	lower	lower_status	upper	upper_status	spectrum
+Consistent	X		exact			precursor/13C=0	0.8999999999999998	identified	/a(C2+0)						
+Consistent	X		exact			precursor/13C=1	5.881988155545313e-17	identified	/a(C1+1),(C1+0)						
+Consistent	X		exact			precursor/13C=2	0.10000000000000005	identified	/a(C2+1)						
+Consistent	X		exact			precursor/M+0	0.8999999999999998	identified	/a(C2+0)						
+Consistent	X		exact			precursor/M+1	5.881988155545313e-17	identified	/a(C1+1),(C1+0)						
+Consistent	X		exact			precursor/M+2	0.10000000000000005	identified	/a(C2+1)						
+Consistent	X		exact			precursor/enrichment/13C	0.10000000000000007	identified							
+Consistent	X		exact			precursor/13C=0 marginal	0.8999999999999998	identified	/a(C2+0)						
+Consistent	X		exact			precursor/13C=1 marginal	5.881988155545313e-17	identified	/a(C1+1),(C1+0)						
+Consistent	X		exact			precursor/13C=2 marginal	0.10000000000000005	identified	/a(C2+1)						
+Consistent	X		exact			fragment/F/13C=0		constraint-limited	/a(C1+0)		0.8999999999999997	computed	0.8999999999999998	computed	
+Consistent	X		exact			fragment/F/13C=1		constraint-limited	/a(C1+1)		0.1000000000000001	computed	0.10000000000000021	computed	
+Consistent	X		exact			fragment/F/M+0		constraint-limited	/a(C1+0)		0.8999999999999997	computed	0.8999999999999998	computed	
+Consistent	X		exact			fragment/F/M+1		constraint-limited	/a(C1+1)		0.1000000000000001	computed	0.10000000000000021	computed	
+Consistent	X		exact			fragment/F/enrichment/13C		constraint-limited			0.1000000000000001	computed	0.10000000000000021	computed	
+Consistent	X		exact			fragment/F/13C=0 marginal		constraint-limited	/a(C1+0)		0.8999999999999997	computed	0.8999999999999998	computed	
+Consistent	X		exact			fragment/F/13C=1 marginal		constraint-limited	/a(C1+1)		0.1000000000000001	computed	0.10000000000000021	computed	
+Consistent	X		exact			transition/F/13C=0 -> 13C=0	0.8999999999999998	identified	/a(C1+0)	/a(C2+0)					
+Consistent	X		exact			transition/F/13C=1 -> 13C=0		constraint-limited	/a(C1+0)	/a(C1+1),(C1+0)	0.0	computed	0.0	computed	
+Consistent	X		exact			transition/F/13C=1 -> 13C=1		constraint-limited	/a(C1+1)	/a(C1+1),(C1+0)	0.0	computed	5.881988155545313e-17	computed	
+Consistent	X		exact			transition/F/13C=2 -> 13C=1	0.10000000000000005	identified	/a(C1+1)	/a(C2+1)					
+Consistent	X		exact			conditional/F/(0,) given (0,)	1.0	if precursor present	/a(C1+0)	/a(C2+0)					
+Consistent	X		exact			conditional/F/(1,) given (2,)	1.0	if precursor present	/a(C1+1)	/a(C2+1)					
+Partial	X		partial		F_M2	precursor/13C=0	1.0	identified	/a(C2+0)						
+Partial	X		partial		F_M2	precursor/13C=1	0.0	identified	/a(C1+1),(C1+0)						
+Partial	X		partial		F_M2	precursor/13C=2	0.0	identified	/a(C2+1)						
+Partial	X		partial		F_M2	precursor/M+0	1.0	identified	/a(C2+0)						
+Partial	X		partial		F_M2	precursor/M+1	0.0	identified	/a(C1+1),(C1+0)						
+Partial	X		partial		F_M2	precursor/M+2	0.0	identified	/a(C2+1)						
+Partial	X		partial		F_M2	precursor/enrichment/13C	0.0	identified							
+Partial	X		partial		F_M2	precursor/13C=0 marginal	1.0	identified	/a(C2+0)						
+Partial	X		partial		F_M2	precursor/13C=1 marginal	0.0	identified	/a(C1+1),(C1+0)						
+Partial	X		partial		F_M2	precursor/13C=2 marginal	0.0	identified	/a(C2+1)						
+Partial	X		partial		F_M2	fragment/F/13C=0		constraint-limited	/a(C1+0)		1.0	computed	1.0	computed	
+Partial	X		partial		F_M2	fragment/F/13C=1		constraint-limited	/a(C1+1)		0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	fragment/F/M+0		constraint-limited	/a(C1+0)		1.0	computed	1.0	computed	
+Partial	X		partial		F_M2	fragment/F/M+1		constraint-limited	/a(C1+1)		0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	fragment/F/enrichment/13C		constraint-limited			0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	fragment/F/13C=0 marginal		constraint-limited	/a(C1+0)		1.0	computed	1.0	computed	
+Partial	X		partial		F_M2	fragment/F/13C=1 marginal		constraint-limited	/a(C1+1)		0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	transition/F/13C=0 -> 13C=0	1.0	identified	/a(C1+0)	/a(C2+0)					
+Partial	X		partial		F_M2	transition/F/13C=1 -> 13C=0		constraint-limited	/a(C1+0)	/a(C1+1),(C1+0)	0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	transition/F/13C=1 -> 13C=1		constraint-limited	/a(C1+1)	/a(C1+1),(C1+0)	0.0	computed	0.0	computed	
+Partial	X		partial		F_M2	transition/F/13C=2 -> 13C=1	0.0	identified	/a(C1+1)	/a(C2+1)					
+Partial	X		partial		F_M2	conditional/F/(0,) given (0,)	1.0	if precursor present	/a(C1+0)	/a(C2+0)					
+Partial	X		partial		F_M2	conditional/F/(1,) given (2,)	1.0	within spectrum only	/a(C1+1)	/a(C2+1)					F_M2
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=0		not corrected	/a(C2+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=1		not corrected	/a(C1+1),(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=2		not corrected	/a(C2+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/M+0		not corrected	/a(C2+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/M+1		not corrected	/a(C1+1),(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/M+2		not corrected	/a(C2+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/enrichment/13C		not corrected							
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=0 marginal		not corrected	/a(C2+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=1 marginal		not corrected	/a(C1+1),(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		precursor/13C=2 marginal		not corrected	/a(C2+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/13C=0		not corrected	/a(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/13C=1		not corrected	/a(C1+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/M+0		not corrected	/a(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/M+1		not corrected	/a(C1+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/enrichment/13C		not corrected							
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/13C=0 marginal		not corrected	/a(C1+0)						
+Not corrected	X		not corrected	Zero or invalid group signal		fragment/F/13C=1 marginal		not corrected	/a(C1+1)						
+Not corrected	X		not corrected	Zero or invalid group signal		transition/F/13C=0 -> 13C=0		not corrected	/a(C1+0)	/a(C2+0)					
+Not corrected	X		not corrected	Zero or invalid group signal		transition/F/13C=1 -> 13C=0		not corrected	/a(C1+0)	/a(C1+1),(C1+0)					
+Not corrected	X		not corrected	Zero or invalid group signal		transition/F/13C=1 -> 13C=1		not corrected	/a(C1+1)	/a(C1+1),(C1+0)					
+Not corrected	X		not corrected	Zero or invalid group signal		transition/F/13C=2 -> 13C=1		not corrected	/a(C1+1)	/a(C2+1)					

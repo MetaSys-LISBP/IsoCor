@@ -1,0 +1,4 @@
+sample	fragment	precursor	product	area	formula	charge	tracers	fragment_formula	fragment_charge
+S1	F1	all	M+0	10.76585939	C2N	1	13C,15N	C2	1
+S1	F1	all	M+1	7.157981219999999	C2N	1	13C,15N	C2	1
+S1	F1	all	M+2	3.07615939	C2N	1	13C,15N	C2	1

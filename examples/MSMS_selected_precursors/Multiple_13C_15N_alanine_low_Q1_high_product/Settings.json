@@ -1,0 +1,31 @@
+{
+  "format": "IsoCor settings 1",
+  "tracers": {
+    "13C": {
+      "natural": true,
+      "purity": [
+        0.01,
+        0.99
+      ]
+    },
+    "15N": {
+      "natural": true,
+      "purity": [
+        0.005,
+        0.995
+      ]
+    }
+  },
+  "product": {
+    "high": true,
+    "model": "orbitrap",
+    "resolution": "60000",
+    "reference": "200"
+  },
+  "precursor": {
+    "high": false,
+    "model": "constant",
+    "resolution": "60000",
+    "reference": "200"
+  }
+}

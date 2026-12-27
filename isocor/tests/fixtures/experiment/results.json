@@ -1,0 +1,1022 @@
+{
+  "Alanine": {
+    "S1": {
+      "tracer_order": [
+        "13C",
+        "15N"
+      ],
+      "fit": "nnls",
+      "matrix": {
+        "rank": 12,
+        "states": 12,
+        "singular_values": [
+          0.9960582140758588,
+          0.9873461803194142,
+          0.9744582301188497,
+          0.9742132018343715,
+          0.9659352893012364,
+          0.965692325439556,
+          0.9530873361278106,
+          0.9528035854659975,
+          0.9447515204230154,
+          0.9444699113808158,
+          0.9321415475742562,
+          0.9239887392073576
+        ],
+        "condition": 1.077998217738374,
+        "warning": ""
+      },
+      "composition": {
+        "rank": 12,
+        "states": 12,
+        "singular_values": [
+          3.509312205276658,
+          1.0270905656748015,
+          1.0136070940189856,
+          1.0050620579358163,
+          1.0047139656321062,
+          1.0002818470418395,
+          0.9925133460996375,
+          0.9915612662766373,
+          0.982887801112517,
+          0.9825935438493651,
+          0.969433524247265,
+          0.9612895393856887
+        ],
+        "condition": 3.650629765012611,
+        "warning": ""
+      },
+      "groups": 1,
+      "quantities": [
+        {
+          "quantity": "precursor/13C=0,15N=0",
+          "fraction": 0.15384615384618347,
+          "status": "identified",
+          "intensity": 15384.615384618266
+        },
+        {
+          "quantity": "precursor/13C=0,15N=1",
+          "fraction": 0.14102564102565326,
+          "status": "identified",
+          "intensity": 14102.564102565253
+        },
+        {
+          "quantity": "precursor/13C=1,15N=0",
+          "fraction": 0.2051282051282627,
+          "status": "identified",
+          "intensity": 20512.82051282616
+        },
+        {
+          "quantity": "precursor/13C=1,15N=1",
+          "fraction": 0.17948717948717413,
+          "status": "identified",
+          "intensity": 17948.71794871732
+        },
+        {
+          "quantity": "precursor/13C=2,15N=0",
+          "fraction": 0.1538461538461437,
+          "status": "identified",
+          "intensity": 15384.61538461429
+        },
+        {
+          "quantity": "precursor/13C=2,15N=1",
+          "fraction": 0.1282051282051274,
+          "status": "identified",
+          "intensity": 12820.512820512671
+        },
+        {
+          "quantity": "precursor/13C=3,15N=0",
+          "fraction": 0.02564102564097645,
+          "status": "identified",
+          "intensity": 2564.102564097632
+        },
+        {
+          "quantity": "precursor/13C=3,15N=1",
+          "fraction": 0.012820512820478774,
+          "status": "identified",
+          "intensity": 1282.0512820478707
+        },
+        {
+          "quantity": "precursor/M+0",
+          "fraction": 0.15384615384618347,
+          "status": "identified",
+          "intensity": 15384.615384618266
+        },
+        {
+          "quantity": "precursor/M+1",
+          "fraction": 0.346153846153916,
+          "status": "identified",
+          "intensity": 34615.38461539142
+        },
+        {
+          "quantity": "precursor/M+2",
+          "fraction": 0.3333333333333178,
+          "status": "identified",
+          "intensity": 33333.33333333161
+        },
+        {
+          "quantity": "precursor/M+3",
+          "fraction": 0.15384615384610384,
+          "status": "identified",
+          "intensity": 15384.615384610302
+        },
+        {
+          "quantity": "precursor/M+4",
+          "fraction": 0.012820512820478774,
+          "status": "identified",
+          "intensity": 1282.0512820478707
+        },
+        {
+          "quantity": "precursor/enrichment/13C",
+          "fraction": 0.3547008547007815,
+          "status": "identified",
+          "intensity": 35470.08547007797
+        },
+        {
+          "quantity": "precursor/13C=0 marginal",
+          "fraction": 0.29487179487183673,
+          "status": "identified",
+          "intensity": 29487.17948718352
+        },
+        {
+          "quantity": "precursor/13C=1 marginal",
+          "fraction": 0.3846153846154369,
+          "status": "identified",
+          "intensity": 38461.53846154349
+        },
+        {
+          "quantity": "precursor/13C=2 marginal",
+          "fraction": 0.28205128205127106,
+          "status": "identified",
+          "intensity": 28205.12820512696
+        },
+        {
+          "quantity": "precursor/13C=3 marginal",
+          "fraction": 0.038461538461455225,
+          "status": "identified",
+          "intensity": 3846.1538461455025
+        },
+        {
+          "quantity": "precursor/enrichment/15N",
+          "fraction": 0.4615384615384336,
+          "status": "identified",
+          "intensity": 46153.846153843115
+        },
+        {
+          "quantity": "precursor/15N=0 marginal",
+          "fraction": 0.5384615384615663,
+          "status": "identified",
+          "intensity": 53846.15384615635
+        },
+        {
+          "quantity": "precursor/15N=1 marginal",
+          "fraction": 0.4615384615384336,
+          "status": "identified",
+          "intensity": 46153.846153843115
+        },
+        {
+          "quantity": "fragment/Ala44/13C=0,15N=0",
+          "fraction": 0.2307692307692768,
+          "status": "identified",
+          "intensity": 23076.92307692756
+        },
+        {
+          "quantity": "fragment/Ala44/13C=0,15N=1",
+          "fraction": 0.2051282051282271,
+          "status": "identified",
+          "intensity": 20512.820512822604
+        },
+        {
+          "quantity": "fragment/Ala44/13C=1,15N=0",
+          "fraction": 0.17948717948724918,
+          "status": "identified",
+          "intensity": 17948.717948724825
+        },
+        {
+          "quantity": "fragment/Ala44/13C=1,15N=1",
+          "fraction": 0.1538461538461317,
+          "status": "identified",
+          "intensity": 15384.61538461309
+        },
+        {
+          "quantity": "fragment/Ala44/13C=2,15N=0",
+          "fraction": 0.12820512820504032,
+          "status": "identified",
+          "intensity": 12820.512820503965
+        },
+        {
+          "quantity": "fragment/Ala44/13C=2,15N=1",
+          "fraction": 0.10256410256407475,
+          "status": "identified",
+          "intensity": 10256.410256407422
+        },
+        {
+          "quantity": "fragment/Ala44/M+0",
+          "fraction": 0.2307692307692768,
+          "status": "identified",
+          "intensity": 23076.92307692756
+        },
+        {
+          "quantity": "fragment/Ala44/M+1",
+          "fraction": 0.3846153846154763,
+          "status": "identified",
+          "intensity": 38461.538461547425
+        },
+        {
+          "quantity": "fragment/Ala44/M+2",
+          "fraction": 0.282051282051172,
+          "status": "identified",
+          "intensity": 28205.128205117056
+        },
+        {
+          "quantity": "fragment/Ala44/M+3",
+          "fraction": 0.10256410256407475,
+          "status": "identified",
+          "intensity": 10256.410256407422
+        },
+        {
+          "quantity": "fragment/Ala44/enrichment/13C",
+          "fraction": 0.39743589743580554,
+          "status": "identified",
+          "intensity": 39743.58974358035
+        },
+        {
+          "quantity": "fragment/Ala44/13C=0 marginal",
+          "fraction": 0.43589743589750396,
+          "status": "identified",
+          "intensity": 43589.74358975017
+        },
+        {
+          "quantity": "fragment/Ala44/13C=1 marginal",
+          "fraction": 0.33333333333338083,
+          "status": "identified",
+          "intensity": 33333.333333337905
+        },
+        {
+          "quantity": "fragment/Ala44/13C=2 marginal",
+          "fraction": 0.23076923076911504,
+          "status": "identified",
+          "intensity": 23076.923076911382
+        },
+        {
+          "quantity": "fragment/Ala44/enrichment/15N",
+          "fraction": 0.4615384615384336,
+          "status": "identified",
+          "intensity": 46153.846153843115
+        },
+        {
+          "quantity": "fragment/Ala44/15N=0 marginal",
+          "fraction": 0.5384615384615663,
+          "status": "identified",
+          "intensity": 53846.15384615635
+        },
+        {
+          "quantity": "fragment/Ala44/15N=1 marginal",
+          "fraction": 0.4615384615384336,
+          "status": "identified",
+          "intensity": 46153.846153843115
+        },
+        {
+          "quantity": "transition/Ala44/13C=0,15N=0 -> 13C=0,15N=0",
+          "fraction": 0.15384615384618347,
+          "status": "identified",
+          "intensity": 15384.615384618266
+        },
+        {
+          "quantity": "transition/Ala44/13C=0,15N=1 -> 13C=0,15N=1",
+          "fraction": 0.14102564102565326,
+          "status": "identified",
+          "intensity": 14102.564102565253
+        },
+        {
+          "quantity": "transition/Ala44/13C=1,15N=0 -> 13C=0,15N=0",
+          "fraction": 0.07692307692309334,
+          "status": "identified",
+          "intensity": 7692.307692309294
+        },
+        {
+          "quantity": "transition/Ala44/13C=1,15N=0 -> 13C=1,15N=0",
+          "fraction": 0.12820512820516936,
+          "status": "identified",
+          "intensity": 12820.512820516868
+        },
+        {
+          "quantity": "transition/Ala44/13C=1,15N=1 -> 13C=0,15N=1",
+          "fraction": 0.06410256410257385,
+          "status": "identified",
+          "intensity": 6410.2564102573515
+        },
+        {
+          "quantity": "transition/Ala44/13C=1,15N=1 -> 13C=1,15N=1",
+          "fraction": 0.11538461538460029,
+          "status": "identified",
+          "intensity": 11538.46153845997
+        },
+        {
+          "quantity": "transition/Ala44/13C=2,15N=0 -> 13C=1,15N=0",
+          "fraction": 0.05128205128207983,
+          "status": "identified",
+          "intensity": 5128.205128207956
+        },
+        {
+          "quantity": "transition/Ala44/13C=2,15N=0 -> 13C=2,15N=0",
+          "fraction": 0.10256410256406386,
+          "status": "identified",
+          "intensity": 10256.410256406332
+        },
+        {
+          "quantity": "transition/Ala44/13C=2,15N=1 -> 13C=1,15N=1",
+          "fraction": 0.03846153846153141,
+          "status": "identified",
+          "intensity": 3846.1538461531204
+        },
+        {
+          "quantity": "transition/Ala44/13C=2,15N=1 -> 13C=2,15N=1",
+          "fraction": 0.08974358974359598,
+          "status": "identified",
+          "intensity": 8974.358974359551
+        },
+        {
+          "quantity": "transition/Ala44/13C=3,15N=0 -> 13C=2,15N=0",
+          "fraction": 0.02564102564097645,
+          "status": "identified",
+          "intensity": 2564.102564097632
+        },
+        {
+          "quantity": "transition/Ala44/13C=3,15N=1 -> 13C=2,15N=1",
+          "fraction": 0.012820512820478774,
+          "status": "identified",
+          "intensity": 1282.0512820478707
+        },
+        {
+          "quantity": "conditional/Ala44/(0, 0) given (0, 0)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(0, 1) given (0, 1)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(0, 0) given (1, 0)",
+          "fraction": 0.37499999999997485,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(1, 0) given (1, 0)",
+          "fraction": 0.6250000000000252,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(0, 1) given (1, 1)",
+          "fraction": 0.3571428571429221,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(1, 1) given (1, 1)",
+          "fraction": 0.642857142857078,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(1, 0) given (2, 0)",
+          "fraction": 0.33333333333354087,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(2, 0) given (2, 0)",
+          "fraction": 0.666666666666459,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(1, 1) given (2, 1)",
+          "fraction": 0.29999999999994686,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(2, 1) given (2, 1)",
+          "fraction": 0.700000000000053,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(2, 0) given (3, 0)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Ala44/(2, 1) given (3, 1)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        }
+      ],
+      "channels": [
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+0",
+          "product": "@44.0494756173",
+          "area": "15025.33325453",
+          "predicted": 15025.333254530024,
+          "residual": -2.3646862246096134e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+1",
+          "product": "@44.0494756173",
+          "area": "7640.98161586",
+          "predicted": 7640.981615860021,
+          "residual": -2.091837814077735e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+1",
+          "product": "@45.0465105123",
+          "area": "13737.71797643",
+          "predicted": 13737.717976429985,
+          "residual": 1.4551915228366852e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+1",
+          "product": "@45.0528304523",
+          "area": "12935.07996963",
+          "predicted": 12935.079969629978,
+          "residual": 2.1827872842550278e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+2",
+          "product": "@44.0494756173",
+          "area": "69.32307794",
+          "predicted": 69.3230779357425,
+          "residual": 4.257501018400944e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+2",
+          "product": "@45.0465105123",
+          "area": "6370.44107473",
+          "predicted": 6370.441074729984,
+          "residual": 1.546140993013978e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+2",
+          "product": "@45.0528304523",
+          "area": "5307.23450682",
+          "predicted": 5307.234506819989,
+          "residual": 1.0913936421275139e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+2",
+          "product": "@46.0498653473",
+          "area": "11613.06965205",
+          "predicted": 11613.06965205001,
+          "residual": -9.094947017729282e-12
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+2",
+          "product": "@46.0561852873",
+          "area": "10055.5760112",
+          "predicted": 10055.57601119999,
+          "residual": 1.0913936421275139e-11
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@44.0494756173",
+          "area": "31.38335806",
+          "predicted": 31.38335805658278,
+          "residual": 3.4172202845184074e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@45.0465105123",
+          "area": "62.7716119",
+          "predicted": 62.771611902910614,
+          "residual": -2.9106104193488136e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@45.0528304523",
+          "area": "58.41873088",
+          "predicted": 58.4187308829765,
+          "residual": -2.9764990472358477e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@46.0498653473",
+          "area": "4002.86444135",
+          "predicted": 4002.864441350002,
+          "residual": -1.8189894035458565e-12
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@46.0561852873",
+          "area": "2643.57182926",
+          "predicted": 2643.571829259999,
+          "residual": 9.094947017729282e-13
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+3",
+          "product": "@47.0532201823",
+          "area": "8778.81192501",
+          "predicted": 8778.811925010004,
+          "residual": -3.637978807091713e-12
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@44.0494756173",
+          "area": "0.08260765",
+          "predicted": 0.08260764780897271,
+          "residual": 2.1910272901548566e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@45.0465105123",
+          "area": "26.16304504",
+          "predicted": 26.163045042900887,
+          "residual": -2.9008866420099366e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@45.0528304523",
+          "area": "21.79418176",
+          "predicted": 21.794181762125408,
+          "residual": -2.125407405628721e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@46.0498653473",
+          "area": "51.69236929",
+          "predicted": 51.692369288357945,
+          "residual": 1.642057156914234e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@46.0561852873",
+          "area": "43.9438509",
+          "predicted": 43.94385090237675,
+          "residual": -2.37675124026282e-09
+        },
+        {
+          "metabolite": "Alanine",
+          "sample": "S1",
+          "fragment": "Ala44",
+          "precursor": "M+4",
+          "product": "@47.0532201823",
+          "area": "1383.95125606",
+          "predicted": 1383.9512560599994,
+          "residual": 6.821210263296962e-13
+        }
+      ]
+    }
+  },
+  "PEP": {
+    "S1": {
+      "tracer_order": [
+        "13C"
+      ],
+      "fit": "nnls",
+      "matrix": {
+        "rank": 4,
+        "states": 4,
+        "singular_values": [
+          0.9920189581897235,
+          0.9799740335659006,
+          0.9644645538760719,
+          0.9414325667975221
+        ],
+        "condition": 1.0537334198712516,
+        "warning": ""
+      },
+      "composition": {
+        "rank": 4,
+        "states": 4,
+        "singular_values": [
+          2.1122462941275955,
+          0.9894534661293545,
+          0.968004275290231,
+          0.9212300311564345
+        ],
+        "condition": 2.2928543606812943,
+        "warning": ""
+      },
+      "groups": 1,
+      "quantities": [
+        {
+          "quantity": "precursor/13C=0",
+          "fraction": 0.5000000000000532,
+          "status": "identified",
+          "intensity": 50000.00000000519
+        },
+        {
+          "quantity": "precursor/13C=1",
+          "fraction": 0.2500000000000176,
+          "status": "identified",
+          "intensity": 25000.000000001695
+        },
+        {
+          "quantity": "precursor/13C=2",
+          "fraction": 0.14999999999997346,
+          "status": "identified",
+          "intensity": 14999.999999997306
+        },
+        {
+          "quantity": "precursor/13C=3",
+          "fraction": 0.09999999999995571,
+          "status": "identified",
+          "intensity": 9999.999999995545
+        },
+        {
+          "quantity": "precursor/M+0",
+          "fraction": 0.5000000000000532,
+          "status": "identified",
+          "intensity": 50000.00000000519
+        },
+        {
+          "quantity": "precursor/M+1",
+          "fraction": 0.2500000000000176,
+          "status": "identified",
+          "intensity": 25000.000000001695
+        },
+        {
+          "quantity": "precursor/M+2",
+          "fraction": 0.14999999999997346,
+          "status": "identified",
+          "intensity": 14999.999999997306
+        },
+        {
+          "quantity": "precursor/M+3",
+          "fraction": 0.09999999999995571,
+          "status": "identified",
+          "intensity": 9999.999999995545
+        },
+        {
+          "quantity": "precursor/enrichment/13C",
+          "fraction": 0.2833333333332772,
+          "status": "identified",
+          "intensity": 28333.333333327646
+        },
+        {
+          "quantity": "precursor/13C=0 marginal",
+          "fraction": 0.5000000000000532,
+          "status": "identified",
+          "intensity": 50000.00000000519
+        },
+        {
+          "quantity": "precursor/13C=1 marginal",
+          "fraction": 0.2500000000000176,
+          "status": "identified",
+          "intensity": 25000.000000001695
+        },
+        {
+          "quantity": "precursor/13C=2 marginal",
+          "fraction": 0.14999999999997346,
+          "status": "identified",
+          "intensity": 14999.999999997306
+        },
+        {
+          "quantity": "precursor/13C=3 marginal",
+          "fraction": 0.09999999999995571,
+          "status": "identified",
+          "intensity": 9999.999999995545
+        },
+        {
+          "quantity": "fragment/Phosphate/13C=0",
+          "fraction": 1.0,
+          "status": "identified",
+          "intensity": 99999.99999999974
+        },
+        {
+          "quantity": "fragment/Phosphate/M+0",
+          "fraction": 1.0,
+          "status": "identified",
+          "intensity": 99999.99999999974
+        },
+        {
+          "quantity": "transition/Phosphate/13C=0 -> 13C=0",
+          "fraction": 0.5000000000000532,
+          "status": "identified",
+          "intensity": 50000.00000000519
+        },
+        {
+          "quantity": "transition/Phosphate/13C=1 -> 13C=0",
+          "fraction": 0.2500000000000176,
+          "status": "identified",
+          "intensity": 25000.000000001695
+        },
+        {
+          "quantity": "transition/Phosphate/13C=2 -> 13C=0",
+          "fraction": 0.14999999999997346,
+          "status": "identified",
+          "intensity": 14999.999999997306
+        },
+        {
+          "quantity": "transition/Phosphate/13C=3 -> 13C=0",
+          "fraction": 0.09999999999995571,
+          "status": "identified",
+          "intensity": 9999.999999995545
+        },
+        {
+          "quantity": "conditional/Phosphate/(0,) given (0,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Phosphate/(0,) given (1,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Phosphate/(0,) given (2,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        },
+        {
+          "quantity": "conditional/Phosphate/(0,) given (3,)",
+          "fraction": 1.0,
+          "status": "if precursor present"
+        }
+      ],
+      "channels": [
+        {
+          "metabolite": "PEP",
+          "sample": "S1",
+          "fragment": "Phosphate",
+          "precursor": "M+0",
+          "product": "M+0",
+          "area": "47688.59475173",
+          "predicted": 47688.59475173001,
+          "residual": -7.275957614183426e-12
+        },
+        {
+          "metabolite": "PEP",
+          "sample": "S1",
+          "fragment": "Phosphate",
+          "precursor": "M+1",
+          "product": "M+0",
+          "area": "25725.98817147",
+          "predicted": 25725.988171470006,
+          "residual": -7.275957614183426e-12
+        },
+        {
+          "metabolite": "PEP",
+          "sample": "S1",
+          "fragment": "Phosphate",
+          "precursor": "M+2",
+          "product": "M+0",
+          "area": "15490.98622443",
+          "predicted": 15490.986224429997,
+          "residual": 3.637978807091713e-12
+        },
+        {
+          "metabolite": "PEP",
+          "sample": "S1",
+          "fragment": "Phosphate",
+          "precursor": "M+3",
+          "product": "M+0",
+          "area": "10194.33860385",
+          "predicted": 10194.338603849996,
+          "residual": 3.637978807091713e-12
+        }
+      ]
+    }
+  },
+  "Fumarate": {
+    "S1": {
+      "tracer_order": [
+        "13C"
+      ],
+      "fit": "nnls",
+      "matrix": {
+        "rank": 5,
+        "states": 5,
+        "singular_values": [
+          0.9949733802062847,
+          0.9882389258323123,
+          0.9761986086453334,
+          0.9576012009492849,
+          0.9289711080645581
+        ],
+        "condition": 1.0710487888899338,
+        "warning": ""
+      },
+      "composition": {
+        "rank": 5,
+        "states": 5,
+        "singular_values": [
+          2.2951684629517706,
+          0.9914301931961136,
+          0.977388691906529,
+          0.9620425862813378,
+          0.9371456992234701
+        ],
+        "condition": 2.4491052617043154,
+        "warning": ""
+      },
+      "groups": 1,
+      "quantities": [
+        {
+          "quantity": "precursor/13C=0",
+          "fraction": 0.33333333333333665,
+          "status": "identified",
+          "intensity": 33333.333333336865
+        },
+        {
+          "quantity": "precursor/13C=1",
+          "fraction": 0.26666666666667155,
+          "status": "identified",
+          "intensity": 26666.666666669717
+        },
+        {
+          "quantity": "precursor/13C=2",
+          "fraction": 0.19999999999997972,
+          "status": "identified",
+          "intensity": 19999.999999999894
+        },
+        {
+          "quantity": "precursor/13C=3",
+          "fraction": 0.13333333333333347,
+          "status": "identified",
+          "intensity": 13333.333333334627
+        },
+        {
+          "quantity": "precursor/13C=4",
+          "fraction": 0.06666666666667877,
+          "status": "identified",
+          "intensity": 6666.666666668517
+        },
+        {
+          "quantity": "precursor/M+0",
+          "fraction": 0.33333333333333665,
+          "status": "identified",
+          "intensity": 33333.333333336865
+        },
+        {
+          "quantity": "precursor/M+1",
+          "fraction": 0.26666666666667155,
+          "status": "identified",
+          "intensity": 26666.666666669717
+        },
+        {
+          "quantity": "precursor/M+2",
+          "fraction": 0.19999999999997972,
+          "status": "identified",
+          "intensity": 19999.999999999894
+        },
+        {
+          "quantity": "precursor/M+3",
+          "fraction": 0.13333333333333347,
+          "status": "identified",
+          "intensity": 13333.333333334627
+        },
+        {
+          "quantity": "precursor/M+4",
+          "fraction": 0.06666666666667877,
+          "status": "identified",
+          "intensity": 6666.666666668517
+        },
+        {
+          "quantity": "precursor/enrichment/13C",
+          "fraction": 0.3333333333333366,
+          "status": "identified",
+          "intensity": 33333.33333333686
+        },
+        {
+          "quantity": "precursor/13C=0 marginal",
+          "fraction": 0.33333333333333665,
+          "status": "identified",
+          "intensity": 33333.333333336865
+        },
+        {
+          "quantity": "precursor/13C=1 marginal",
+          "fraction": 0.26666666666667155,
+          "status": "identified",
+          "intensity": 26666.666666669717
+        },
+        {
+          "quantity": "precursor/13C=2 marginal",
+          "fraction": 0.19999999999997972,
+          "status": "identified",
+          "intensity": 19999.999999999894
+        },
+        {
+          "quantity": "precursor/13C=3 marginal",
+          "fraction": 0.13333333333333347,
+          "status": "identified",
+          "intensity": 13333.333333334627
+        },
+        {
+          "quantity": "precursor/13C=4 marginal",
+          "fraction": 0.06666666666667877,
+          "status": "identified",
+          "intensity": 6666.666666668517
+        }
+      ],
+      "channels": [
+        {
+          "metabolite": "Fumarate",
+          "sample": "S1",
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "@115.0036821565",
+          "area": "31609.26968072",
+          "predicted": 31609.269680719994,
+          "residual": 7.275957614183426e-12
+        },
+        {
+          "metabolite": "Fumarate",
+          "sample": "S1",
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "@116.0070369915",
+          "area": "26976.5897784",
+          "predicted": 26976.589778400004,
+          "residual": -3.637978807091713e-12
+        },
+        {
+          "metabolite": "Fumarate",
+          "sample": "S1",
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "@117.0103918265",
+          "area": "20270.65728774",
+          "predicted": 20270.65728774,
+          "residual": 0.0
+        },
+        {
+          "metabolite": "Fumarate",
+          "sample": "S1",
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "@118.0137466615",
+          "area": "13517.95309096",
+          "predicted": 13517.953090959998,
+          "residual": 1.8189894035458565e-12
+        },
+        {
+          "metabolite": "Fumarate",
+          "sample": "S1",
+          "fragment": "MS",
+          "precursor": "all",
+          "product": "@119.0171014965",
+          "area": "6764.25779361",
+          "predicted": 6764.257793609999,
+          "residual": 9.094947017729282e-13
+        }
+      ]
+    }
+  }
+}

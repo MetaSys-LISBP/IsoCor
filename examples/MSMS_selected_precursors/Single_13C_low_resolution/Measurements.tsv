@@ -1,0 +1,6 @@
+sample	metabolite	derivative	fragment	precursor_isotopic_inchi	precursor_isotopologue	theoretical_precursor_mz	isotopic_inchi	isotopologue	theoretical_mz	area
+S1	X		F	/a(C2+0)	0	38.0025254241	/a(C1+0)	0	11.9994514201	10248.354606564
+S1	X		F	/a(C1+1),(C1+0)	1	39.0058802591	/a(C1+0)	0	11.9994514201	20057.506126872
+S1	X		F	/a(C1+1),(C1+0)	1	39.0058802591	/a(C1+1)	1	13.0028062551	29777.419313436
+S1	X		F	/a(C2+1)	2	40.0092350941	/a(C1+0)	0	11.9994514201	73.139266564
+S1	X		F	/a(C2+1)	2	40.0092350941	/a(C1+1)	1	13.0028062551	39698.946033128

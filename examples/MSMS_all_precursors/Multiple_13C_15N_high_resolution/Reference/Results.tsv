@@ -1,0 +1,41 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	lower	lower_status	upper	upper_status	isotopic_inchi	precursor_isotopic_inchi	intensity
+S1	X		exact			precursor/13C=0,15N=0		ambiguous	0.0	computed	0.11111111111110773	computed	/a(C2+0),(N1+0)		
+S1	X		exact			precursor/13C=0,15N=1		ambiguous	0.0	computed	0.16666666666666527	computed	/a(C2+0),(N1+1)		
+S1	X		exact			precursor/13C=1,15N=0		ambiguous	0.0	computed	0.44444444444444436	computed	/a(C1+1),(C1+0),(N1+0)		
+S1	X		exact			precursor/13C=1,15N=1		ambiguous	0.0	computed	0.5555555555555558	computed	/a(C1+1),(C1+0),(N1+1)		
+S1	X		exact			precursor/13C=2,15N=0		ambiguous	0.0	computed	0.33333333333333653	computed	/a(C2+1),(N1+0)		
+S1	X		exact			precursor/13C=2,15N=1		ambiguous	0.0	computed	0.38888888888889084	computed	/a(C2+1),(N1+1)		
+S1	X		exact			precursor/M+0		ambiguous	0.0	computed	0.11111111111110773	computed	/a(C2+0),(N1+0)		
+S1	X		exact			precursor/M+1		ambiguous	0.0	computed	0.6111111111111093	computed	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+1)		
+S1	X		exact			precursor/M+2		ambiguous	0.0	computed	0.8888888888888924	computed	/a(C1+1),(C1+0),(N1+1) | /a(C2+1),(N1+0)		
+S1	X		exact			precursor/M+3		ambiguous	0.0	computed	0.38888888888889084	computed	/a(C2+1),(N1+1)		
+S1	X		exact			precursor/enrichment/13C		ambiguous	0.3611111111111136	computed	0.8611111111111136	computed			
+S1	X		exact			precursor/13C=0 marginal		ambiguous	0.0	computed	0.2777777777777728	computed	/a(C2+0),(N1+0) | /a(C2+0),(N1+1)		
+S1	X		exact			precursor/13C=1 marginal		ambiguous	0.0	computed	1.0	computed	/a(C1+1),(C1+0),(N1+0) | /a(C1+1),(C1+0),(N1+1)		
+S1	X		exact			precursor/13C=2 marginal		ambiguous	0.0	computed	0.7222222222222274	computed	/a(C2+1),(N1+0) | /a(C2+1),(N1+1)		
+S1	X		exact			precursor/enrichment/15N	0.5555555555555556	identified							55555.555555555016
+S1	X		exact			precursor/15N=0 marginal	0.44444444444444436	identified					/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+0) | /a(C2+1),(N1+0)		44444.444444444
+S1	X		exact			precursor/15N=1 marginal	0.5555555555555556	identified					/a(C1+1),(C1+0),(N1+1) | /a(C2+0),(N1+1) | /a(C2+1),(N1+1)		55555.555555555016
+S1	X		exact			fragment/F/13C=0,15N=0	0.11111111111110773	identified					/a(C1+0),(N1+0)		11111.111111110666
+S1	X		exact			fragment/F/13C=0,15N=1	0.16666666666666496	identified					/a(C1+0),(N1+1)		16666.666666666333
+S1	X		exact			fragment/F/13C=1,15N=0	0.33333333333333665	identified					/a(C1+1),(N1+0)		33333.33333333334
+S1	X		exact			fragment/F/13C=1,15N=1	0.38888888888889067	identified					/a(C1+1),(N1+1)		38888.88888888869
+S1	X		exact			fragment/F/M+0	0.11111111111110773	identified					/a(C1+0),(N1+0)		11111.111111110666
+S1	X		exact			fragment/F/M+1	0.5000000000000016	identified					/a(C1+0),(N1+1) | /a(C1+1),(N1+0)		49999.999999999665
+S1	X		exact			fragment/F/M+2	0.38888888888889067	identified					/a(C1+1),(N1+1)		38888.88888888869
+S1	X		exact			fragment/F/enrichment/13C	0.7222222222222273	identified							72222.22222222203
+S1	X		exact			fragment/F/13C=0 marginal	0.2777777777777727	identified					/a(C1+0),(N1+0) | /a(C1+0),(N1+1)		27777.777777777
+S1	X		exact			fragment/F/13C=1 marginal	0.7222222222222273	identified					/a(C1+1),(N1+0) | /a(C1+1),(N1+1)		72222.22222222203
+S1	X		exact			fragment/F/enrichment/15N	0.5555555555555556	identified							55555.555555555016
+S1	X		exact			fragment/F/15N=0 marginal	0.44444444444444436	identified					/a(C1+0),(N1+0) | /a(C1+1),(N1+0)		44444.444444444
+S1	X		exact			fragment/F/15N=1 marginal	0.5555555555555556	identified					/a(C1+0),(N1+1) | /a(C1+1),(N1+1)		55555.555555555016
+S1	X		exact			transition/F/13C=0,15N=0 -> 13C=0,15N=0		ambiguous	0.0	computed	0.11111111111110773	computed	/a(C1+0),(N1+0)	/a(C2+0),(N1+0)	
+S1	X		exact			transition/F/13C=0,15N=1 -> 13C=0,15N=1		ambiguous	0.0	computed	0.16666666666666527	computed	/a(C1+0),(N1+1)	/a(C2+0),(N1+1)	
+S1	X		exact			transition/F/13C=1,15N=0 -> 13C=0,15N=0		ambiguous	0.0	computed	0.1111111111111077	computed	/a(C1+0),(N1+0)	/a(C1+1),(C1+0),(N1+0)	
+S1	X		exact			transition/F/13C=1,15N=0 -> 13C=1,15N=0		ambiguous	0.0	computed	0.33333333333333665	computed	/a(C1+1),(N1+0)	/a(C1+1),(C1+0),(N1+0)	
+S1	X		exact			transition/F/13C=1,15N=1 -> 13C=0,15N=1		ambiguous	0.0	computed	0.16666666666666496	computed	/a(C1+0),(N1+1)	/a(C1+1),(C1+0),(N1+1)	
+S1	X		exact			transition/F/13C=1,15N=1 -> 13C=1,15N=1		ambiguous	0.0	computed	0.3888888888888909	computed	/a(C1+1),(N1+1)	/a(C1+1),(C1+0),(N1+1)	
+S1	X		exact			transition/F/13C=2,15N=0 -> 13C=1,15N=0		ambiguous	0.0	computed	0.33333333333333653	computed	/a(C1+1),(N1+0)	/a(C2+1),(N1+0)	
+S1	X		exact			transition/F/13C=2,15N=1 -> 13C=1,15N=1		ambiguous	0.0	computed	0.38888888888889084	computed	/a(C1+1),(N1+1)	/a(C2+1),(N1+1)	
+S1	X		exact			conditional/F/(0, 0) given (0, 0)	1.0	if precursor present					/a(C1+0),(N1+0)	/a(C2+0),(N1+0)	
+S1	X		exact			conditional/F/(0, 1) given (0, 1)	1.0	if precursor present					/a(C1+0),(N1+1)	/a(C2+0),(N1+1)	

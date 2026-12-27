@@ -1,0 +1,24 @@
+{
+  "format": "IsoCor settings 1",
+  "tracers": {
+    "13C": {
+      "natural": true,
+      "purity": [
+        0.01,
+        0.99
+      ]
+    }
+  },
+  "product": {
+    "high": false,
+    "model": "constant",
+    "resolution": "100000",
+    "reference": "200"
+  },
+  "precursor": {
+    "high": true,
+    "model": "constant",
+    "resolution": "100000",
+    "reference": "200"
+  }
+}

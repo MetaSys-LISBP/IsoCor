@@ -1,0 +1,4 @@
+sample	metabolite	derivative	dataset	identified	total	enrichments	fit	fit_status	excluded_spectra	max_relative_residual
+S1	X		D1	2	6		nnls	exact		6.315935428978669e-18
+S1	X		D2	0	6	13C	nnls	exact		1.973729821555834e-17
+S1	X		Combined	6	6	13C, 15N	conditional exact	exact		1.6421432115344537e-16

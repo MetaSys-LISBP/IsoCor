@@ -1,0 +1,18 @@
+sample	metabolite	derivative	fit_status	fit_error	excluded_spectra	quantity	fraction	status	lower	lower_status	upper	upper_status	isotopic_inchi	precursor_isotopic_inchi
+S1	X		exact			precursor/13C=0,15N=0		ambiguous	0.0011452694827604024	computed	0.04691100750957366	computed	/a(C2+0),(N1+0)	
+S1	X		exact			precursor/13C=0,15N=1		ambiguous	0.0022571589164753192	computed	0.09385079435196274	computed	/a(C2+0),(N1+1)	
+S1	X		exact			precursor/13C=1,15N=0		ambiguous	0.0	computed	0.3821999924388037	computed	/a(C1+1),(C1+0),(N1+0)	
+S1	X		exact			precursor/13C=1,15N=1		ambiguous	0.0	computed	0.47703820569966	computed	/a(C1+1),(C1+0),(N1+1)	
+S1	X		exact			precursor/13C=2,15N=0		ambiguous	0.0	computed	0.9682599946314305	computed	/a(C2+1),(N1+0)	
+S1	X		exact			precursor/13C=2,15N=1		ambiguous	0.0	computed	0.9782202425176619	computed	/a(C2+1),(N1+1)	
+S1	X		exact			precursor/M+0		ambiguous	0.0011452694827604024	computed	0.04691100750957366	computed	/a(C2+0),(N1+0)	
+S1	X		exact			precursor/M+1		ambiguous	0.0022571589164753192	computed	0.476050786790767	computed	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+1)	
+S1	X		exact			precursor/M+2		ambiguous	0.0	computed	0.992691850847607	computed	/a(C1+1),(C1+0),(N1+1) | /a(C2+1),(N1+0)	
+S1	X		exact			precursor/M+3		ambiguous	0.0	computed	0.9782202425176619	computed	/a(C2+1),(N1+1)	
+S1	X		exact			precursor/enrichment/13C		ambiguous	0.42961909906923185	computed	0.9965975716007642	computed		
+S1	X		exact			precursor/13C=0 marginal		ambiguous	0.00340242839923572	computed	0.14076180186153642	computed	/a(C2+0),(N1+0) | /a(C2+0),(N1+1)	
+S1	X		exact			precursor/13C=1 marginal		ambiguous	0.0	computed	0.8592381981384637	computed	/a(C1+1),(C1+0),(N1+0) | /a(C1+1),(C1+0),(N1+1)	
+S1	X		exact			precursor/13C=2 marginal		ambiguous	0.0	computed	0.9965975716007642	computed	/a(C2+1),(N1+0) | /a(C2+1),(N1+1)	
+S1	X		exact			precursor/enrichment/15N		ambiguous	0.029238492426829972	computed	0.9822108532913193	computed		
+S1	X		exact			precursor/15N=0 marginal		ambiguous	0.017789146708680675	computed	0.9707615075731701	computed	/a(C1+1),(C1+0),(N1+0) | /a(C2+0),(N1+0) | /a(C2+1),(N1+0)	
+S1	X		exact			precursor/15N=1 marginal		ambiguous	0.029238492426829972	computed	0.9822108532913193	computed	/a(C1+1),(C1+0),(N1+1) | /a(C2+0),(N1+1) | /a(C2+1),(N1+1)	

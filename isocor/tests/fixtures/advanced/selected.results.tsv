@@ -1,0 +1,40 @@
+sample	quantity	fraction	status	intensity
+S1	precursor/13C=0,15N=0	0.28571428571428575	identified	6.0
+S1	precursor/13C=0,15N=1	0.23809523809523814	identified	5.0
+S1	precursor/13C=1,15N=0	0.19047619047619052	identified	4.0
+S1	precursor/13C=1,15N=1	0.1428571428571428	identified	2.9999999999999982
+S1	precursor/13C=2,15N=0	0.09523809523809522	identified	1.9999999999999993
+S1	precursor/13C=2,15N=1	0.04761904761904764	identified	1.0000000000000002
+S1	precursor/M+0	0.28571428571428575	identified	6.0
+S1	precursor/M+1	0.42857142857142866	identified	9.0
+S1	precursor/M+2	0.23809523809523803	identified	4.999999999999997
+S1	precursor/M+3	0.04761904761904764	identified	1.0000000000000002
+S1	precursor/enrichment/13C	0.3095238095238095	identified	6.499999999999998
+S1	precursor/13C=0 marginal	0.523809523809524	identified	11.000000000000002
+S1	precursor/13C=1 marginal	0.3333333333333333	identified	6.999999999999998
+S1	precursor/13C=2 marginal	0.14285714285714285	identified	2.999999999999999
+S1	precursor/enrichment/15N	0.42857142857142855	identified	8.999999999999998
+S1	precursor/15N=0 marginal	0.5714285714285715	identified	12.0
+S1	precursor/15N=1 marginal	0.42857142857142855	identified	8.999999999999998
+S1	fragment/F1/13C=0,15N=0	0.523809523809524	identified	11.000000000000002
+S1	fragment/F1/13C=1,15N=0	0.3333333333333333	identified	6.999999999999998
+S1	fragment/F1/13C=2,15N=0	0.14285714285714285	identified	2.999999999999999
+S1	fragment/F1/M+0	0.523809523809524	identified	11.000000000000002
+S1	fragment/F1/M+1	0.3333333333333333	identified	6.999999999999998
+S1	fragment/F1/M+2	0.14285714285714285	identified	2.999999999999999
+S1	fragment/F1/enrichment/13C	0.3095238095238095	identified	6.499999999999998
+S1	fragment/F1/13C=0 marginal	0.523809523809524	identified	11.000000000000002
+S1	fragment/F1/13C=1 marginal	0.3333333333333333	identified	6.999999999999998
+S1	fragment/F1/13C=2 marginal	0.14285714285714285	identified	2.999999999999999
+S1	transition/F1/13C=0,15N=0 -> 13C=0,15N=0	0.28571428571428575	identified	6.0
+S1	transition/F1/13C=0,15N=1 -> 13C=0,15N=0	0.23809523809523814	identified	5.0
+S1	transition/F1/13C=1,15N=0 -> 13C=1,15N=0	0.19047619047619052	identified	4.0
+S1	transition/F1/13C=1,15N=1 -> 13C=1,15N=0	0.1428571428571428	identified	2.9999999999999982
+S1	transition/F1/13C=2,15N=0 -> 13C=2,15N=0	0.09523809523809522	identified	1.9999999999999993
+S1	transition/F1/13C=2,15N=1 -> 13C=2,15N=0	0.04761904761904764	identified	1.0000000000000002
+S1	conditional/F1/(0, 0) given (0, 0)	1.0	if precursor present	
+S1	conditional/F1/(0, 0) given (0, 1)	1.0	if precursor present	
+S1	conditional/F1/(1, 0) given (1, 0)	1.0	if precursor present	
+S1	conditional/F1/(1, 0) given (1, 1)	1.0	if precursor present	
+S1	conditional/F1/(2, 0) given (2, 0)	1.0	if precursor present	
+S1	conditional/F1/(2, 0) given (2, 1)	1.0	if precursor present	

@@ -1,0 +1,256 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C",
+      "15N"
+    ],
+    "fit": "nnls",
+    "matrix": {
+      "rank": 4,
+      "states": 4,
+      "singular_values": [
+        1.8156008492330697,
+        1.75020295113052,
+        0.7479788370601551,
+        0.717979819038972
+      ],
+      "condition": 2.5287630669943924,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 4,
+      "states": 4,
+      "singular_values": [
+        2.2069913860954835,
+        1.6201438031526876,
+        0.8626820500803881,
+        0.6940134451759674
+      ],
+      "condition": 3.180041253431192,
+      "warning": ""
+    },
+    "groups": 1,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0,15N=0",
+        "fraction": 0.3999999999999999,
+        "status": "identified",
+        "intensity": 4.0
+      },
+      {
+        "quantity": "precursor/13C=0,15N=1",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "precursor/13C=1,15N=0",
+        "fraction": 0.19999999999999993,
+        "status": "identified",
+        "intensity": 1.9999999999999996
+      },
+      {
+        "quantity": "precursor/13C=1,15N=1",
+        "fraction": 0.10000000000000006,
+        "status": "identified",
+        "intensity": 1.0000000000000009
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": 0.3999999999999999,
+        "status": "identified",
+        "intensity": 4.0
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": 0.4999999999999999,
+        "status": "identified",
+        "intensity": 5.0
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": 0.10000000000000006,
+        "status": "identified",
+        "intensity": 1.0000000000000009
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": 0.7,
+        "status": "identified",
+        "intensity": 7.000000000000001
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "precursor/enrichment/15N",
+        "fraction": 0.4,
+        "status": "identified",
+        "intensity": 4.000000000000001
+      },
+      {
+        "quantity": "precursor/15N=0 marginal",
+        "fraction": 0.5999999999999999,
+        "status": "identified",
+        "intensity": 6.0
+      },
+      {
+        "quantity": "precursor/15N=1 marginal",
+        "fraction": 0.4,
+        "status": "identified",
+        "intensity": 4.000000000000001
+      },
+      {
+        "quantity": "fragment/F/13C=0,15N=0",
+        "fraction": 0.7,
+        "status": "identified",
+        "intensity": 7.000000000000001
+      },
+      {
+        "quantity": "fragment/F/13C=1,15N=0",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "fragment/F/M+0",
+        "fraction": 0.7,
+        "status": "identified",
+        "intensity": 7.000000000000001
+      },
+      {
+        "quantity": "fragment/F/M+1",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "fragment/F/enrichment/13C",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "fragment/F/13C=0 marginal",
+        "fraction": 0.7,
+        "status": "identified",
+        "intensity": 7.000000000000001
+      },
+      {
+        "quantity": "fragment/F/13C=1 marginal",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "transition/F/13C=0,15N=0 -> 13C=0,15N=0",
+        "fraction": 0.3999999999999999,
+        "status": "identified",
+        "intensity": 4.0
+      },
+      {
+        "quantity": "transition/F/13C=0,15N=1 -> 13C=0,15N=0",
+        "fraction": 0.3,
+        "status": "identified",
+        "intensity": 3.0000000000000004
+      },
+      {
+        "quantity": "transition/F/13C=1,15N=0 -> 13C=1,15N=0",
+        "fraction": 0.19999999999999993,
+        "status": "identified",
+        "intensity": 1.9999999999999996
+      },
+      {
+        "quantity": "transition/F/13C=1,15N=1 -> 13C=1,15N=0",
+        "fraction": 0.10000000000000006,
+        "status": "identified",
+        "intensity": 1.0000000000000009
+      },
+      {
+        "quantity": "conditional/F/(0, 0) given (0, 0)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(0, 0) given (0, 1)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(1, 0) given (1, 0)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F/(1, 0) given (1, 1)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "all",
+        "product": "49.9:50.1",
+        "area": "6.9251",
+        "predicted": 6.9251,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "all",
+        "product": "50.9:51.1",
+        "area": "3.0749000000000004",
+        "predicted": 3.0749,
+        "residual": 4.440892098500626e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "120.49:120.51",
+        "product": "49.9:50.1",
+        "area": "2.982304208",
+        "predicted": 2.9823042080000004,
+        "residual": -4.440892098500626e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "120.49:120.51",
+        "product": "50.9:51.1",
+        "area": "2.035364208",
+        "predicted": 2.0353642079999994,
+        "residual": 4.440892098500626e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "~gate",
+        "product": "49.9:50.1",
+        "area": "2.885855091957618",
+        "predicted": 2.8858550919576182,
+        "residual": -4.440892098500626e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F",
+        "precursor": "~gate",
+        "product": "50.9:51.1",
+        "area": "1.5675589606630436",
+        "predicted": 1.5675589606630431,
+        "residual": 4.440892098500626e-16
+      }
+    ]
+  }
+}

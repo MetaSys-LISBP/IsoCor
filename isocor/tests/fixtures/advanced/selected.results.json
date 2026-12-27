@@ -1,0 +1,354 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C",
+      "15N"
+    ],
+    "fit": "nnls",
+    "matrix": {
+      "rank": 6,
+      "states": 6,
+      "singular_values": [
+        1.003905247248417,
+        0.9987413081942288,
+        0.9938125911158678,
+        0.9887005671814656,
+        0.9726818259629157,
+        0.9676784955369073
+      ],
+      "condition": 1.0374367642544433,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 6,
+      "states": 6,
+      "singular_values": [
+        2.505318793782166,
+        0.9988301961350442,
+        0.9905227012078683,
+        0.9824845712016171,
+        0.969465706432833,
+        0.9620889986773191
+      ],
+      "condition": 2.6040405796412607,
+      "warning": ""
+    },
+    "groups": 1,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0,15N=0",
+        "fraction": 0.28571428571428575,
+        "status": "identified",
+        "intensity": 6.0
+      },
+      {
+        "quantity": "precursor/13C=0,15N=1",
+        "fraction": 0.23809523809523814,
+        "status": "identified",
+        "intensity": 5.0
+      },
+      {
+        "quantity": "precursor/13C=1,15N=0",
+        "fraction": 0.19047619047619052,
+        "status": "identified",
+        "intensity": 4.0
+      },
+      {
+        "quantity": "precursor/13C=1,15N=1",
+        "fraction": 0.1428571428571428,
+        "status": "identified",
+        "intensity": 2.9999999999999982
+      },
+      {
+        "quantity": "precursor/13C=2,15N=0",
+        "fraction": 0.09523809523809522,
+        "status": "identified",
+        "intensity": 1.9999999999999993
+      },
+      {
+        "quantity": "precursor/13C=2,15N=1",
+        "fraction": 0.04761904761904764,
+        "status": "identified",
+        "intensity": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": 0.28571428571428575,
+        "status": "identified",
+        "intensity": 6.0
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": 0.42857142857142866,
+        "status": "identified",
+        "intensity": 9.0
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": 0.23809523809523803,
+        "status": "identified",
+        "intensity": 4.999999999999997
+      },
+      {
+        "quantity": "precursor/M+3",
+        "fraction": 0.04761904761904764,
+        "status": "identified",
+        "intensity": 1.0000000000000002
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": 0.3095238095238095,
+        "status": "identified",
+        "intensity": 6.499999999999998
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": 0.523809523809524,
+        "status": "identified",
+        "intensity": 11.000000000000002
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": 0.3333333333333333,
+        "status": "identified",
+        "intensity": 6.999999999999998
+      },
+      {
+        "quantity": "precursor/13C=2 marginal",
+        "fraction": 0.14285714285714285,
+        "status": "identified",
+        "intensity": 2.999999999999999
+      },
+      {
+        "quantity": "precursor/enrichment/15N",
+        "fraction": 0.42857142857142855,
+        "status": "identified",
+        "intensity": 8.999999999999998
+      },
+      {
+        "quantity": "precursor/15N=0 marginal",
+        "fraction": 0.5714285714285715,
+        "status": "identified",
+        "intensity": 12.0
+      },
+      {
+        "quantity": "precursor/15N=1 marginal",
+        "fraction": 0.42857142857142855,
+        "status": "identified",
+        "intensity": 8.999999999999998
+      },
+      {
+        "quantity": "fragment/F1/13C=0,15N=0",
+        "fraction": 0.523809523809524,
+        "status": "identified",
+        "intensity": 11.000000000000002
+      },
+      {
+        "quantity": "fragment/F1/13C=1,15N=0",
+        "fraction": 0.3333333333333333,
+        "status": "identified",
+        "intensity": 6.999999999999998
+      },
+      {
+        "quantity": "fragment/F1/13C=2,15N=0",
+        "fraction": 0.14285714285714285,
+        "status": "identified",
+        "intensity": 2.999999999999999
+      },
+      {
+        "quantity": "fragment/F1/M+0",
+        "fraction": 0.523809523809524,
+        "status": "identified",
+        "intensity": 11.000000000000002
+      },
+      {
+        "quantity": "fragment/F1/M+1",
+        "fraction": 0.3333333333333333,
+        "status": "identified",
+        "intensity": 6.999999999999998
+      },
+      {
+        "quantity": "fragment/F1/M+2",
+        "fraction": 0.14285714285714285,
+        "status": "identified",
+        "intensity": 2.999999999999999
+      },
+      {
+        "quantity": "fragment/F1/enrichment/13C",
+        "fraction": 0.3095238095238095,
+        "status": "identified",
+        "intensity": 6.499999999999998
+      },
+      {
+        "quantity": "fragment/F1/13C=0 marginal",
+        "fraction": 0.523809523809524,
+        "status": "identified",
+        "intensity": 11.000000000000002
+      },
+      {
+        "quantity": "fragment/F1/13C=1 marginal",
+        "fraction": 0.3333333333333333,
+        "status": "identified",
+        "intensity": 6.999999999999998
+      },
+      {
+        "quantity": "fragment/F1/13C=2 marginal",
+        "fraction": 0.14285714285714285,
+        "status": "identified",
+        "intensity": 2.999999999999999
+      },
+      {
+        "quantity": "transition/F1/13C=0,15N=0 -> 13C=0,15N=0",
+        "fraction": 0.28571428571428575,
+        "status": "identified",
+        "intensity": 6.0
+      },
+      {
+        "quantity": "transition/F1/13C=0,15N=1 -> 13C=0,15N=0",
+        "fraction": 0.23809523809523814,
+        "status": "identified",
+        "intensity": 5.0
+      },
+      {
+        "quantity": "transition/F1/13C=1,15N=0 -> 13C=1,15N=0",
+        "fraction": 0.19047619047619052,
+        "status": "identified",
+        "intensity": 4.0
+      },
+      {
+        "quantity": "transition/F1/13C=1,15N=1 -> 13C=1,15N=0",
+        "fraction": 0.1428571428571428,
+        "status": "identified",
+        "intensity": 2.9999999999999982
+      },
+      {
+        "quantity": "transition/F1/13C=2,15N=0 -> 13C=2,15N=0",
+        "fraction": 0.09523809523809522,
+        "status": "identified",
+        "intensity": 1.9999999999999993
+      },
+      {
+        "quantity": "transition/F1/13C=2,15N=1 -> 13C=2,15N=0",
+        "fraction": 0.04761904761904764,
+        "status": "identified",
+        "intensity": 1.0000000000000002
+      },
+      {
+        "quantity": "conditional/F1/(0, 0) given (0, 0)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F1/(0, 0) given (0, 1)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F1/(1, 0) given (1, 0)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F1/(1, 0) given (1, 1)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F1/(2, 0) given (2, 0)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      },
+      {
+        "quantity": "conditional/F1/(2, 0) given (2, 1)",
+        "fraction": 1.0,
+        "status": "if precursor present"
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+0",
+        "product": "M+0",
+        "area": "5.8509118155383995",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 5.850911815538399,
+        "residual": 8.881784197001252e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+1",
+        "product": "M+0",
+        "area": "4.9149475744616",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 4.9149475744616,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+1",
+        "product": "M+1",
+        "area": "4.0693595369232",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 4.0693595369232005,
+        "residual": -8.881784197001252e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+2",
+        "product": "M+1",
+        "area": "3.0886216830767994",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 3.088621683076798,
+        "residual": 1.3322676295501878e-15
+      },
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+2",
+        "product": "M+2",
+        "area": "2.0360486475384",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 2.0360486475383994,
+        "residual": 4.440892098500626e-16
+      },
+      {
+        "sample": "S1",
+        "fragment": "F1",
+        "precursor": "M+3",
+        "product": "M+2",
+        "area": "1.0401107424615998",
+        "formula": "C2N",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "fragment_formula": "C2",
+        "fragment_charge": "1",
+        "predicted": 1.0401107424616,
+        "residual": -2.220446049250313e-16
+      }
+    ]
+  }
+}

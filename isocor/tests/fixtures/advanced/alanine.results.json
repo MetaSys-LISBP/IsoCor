@@ -1,0 +1,292 @@
+{
+  "S1": {
+    "tracer_order": [
+      "13C",
+      "15N"
+    ],
+    "fit": "nnls",
+    "matrix": {
+      "rank": 8,
+      "states": 8,
+      "singular_values": [
+        0.999087646756635,
+        0.9939230366308218,
+        0.991110843857117,
+        0.9859116641892568,
+        0.9760492897071923,
+        0.9709063170082443,
+        0.9506770252619687,
+        0.946019485475272
+      ],
+      "condition": 1.056096266616223,
+      "warning": ""
+    },
+    "composition": {
+      "rank": 8,
+      "states": 8,
+      "singular_values": [
+        2.8789291491630737,
+        1.0000973541258442,
+        0.993644625514328,
+        0.988379508295577,
+        0.9787286523710689,
+        0.9739075227016951,
+        0.9551844133977109,
+        0.9510834362554281
+      ],
+      "condition": 3.0269995664080653,
+      "warning": ""
+    },
+    "groups": 1,
+    "quantities": [
+      {
+        "quantity": "precursor/13C=0,15N=0",
+        "fraction": 0.2222222222222273,
+        "status": "identified",
+        "intensity": 799999.9999998484
+      },
+      {
+        "quantity": "precursor/13C=0,15N=1",
+        "fraction": 0.19444444444459147,
+        "status": "identified",
+        "intensity": 700000.0000003807
+      },
+      {
+        "quantity": "precursor/13C=1,15N=0",
+        "fraction": 0.1666666666666099,
+        "status": "identified",
+        "intensity": 599999.9999996682
+      },
+      {
+        "quantity": "precursor/13C=1,15N=1",
+        "fraction": 0.13888888888890408,
+        "status": "identified",
+        "intensity": 499999.99999994854
+      },
+      {
+        "quantity": "precursor/13C=2,15N=0",
+        "fraction": 0.11111111111102431,
+        "status": "identified",
+        "intensity": 399999.9999996026
+      },
+      {
+        "quantity": "precursor/13C=2,15N=1",
+        "fraction": 0.08333333333331215,
+        "status": "identified",
+        "intensity": 299999.99999986007
+      },
+      {
+        "quantity": "precursor/13C=3,15N=0",
+        "fraction": 0.055555555555503996,
+        "status": "identified",
+        "intensity": 199999.99999977194
+      },
+      {
+        "quantity": "precursor/13C=3,15N=1",
+        "fraction": 0.027777777777826758,
+        "status": "identified",
+        "intensity": 100000.00000015511
+      },
+      {
+        "quantity": "precursor/M+0",
+        "fraction": 0.2222222222222273,
+        "status": "identified",
+        "intensity": 799999.9999998484
+      },
+      {
+        "quantity": "precursor/M+1",
+        "fraction": 0.36111111111120137,
+        "status": "identified",
+        "intensity": 1300000.000000049
+      },
+      {
+        "quantity": "precursor/M+2",
+        "fraction": 0.2499999999999284,
+        "status": "identified",
+        "intensity": 899999.9999995512
+      },
+      {
+        "quantity": "precursor/M+3",
+        "fraction": 0.13888888888881615,
+        "status": "identified",
+        "intensity": 499999.999999632
+      },
+      {
+        "quantity": "precursor/M+4",
+        "fraction": 0.027777777777826758,
+        "status": "identified",
+        "intensity": 100000.00000015511
+      },
+      {
+        "quantity": "precursor/enrichment/13C",
+        "fraction": 0.31481481481472634,
+        "status": "identified",
+        "intensity": 1133333.3333327742
+      },
+      {
+        "quantity": "precursor/13C=0 marginal",
+        "fraction": 0.41666666666681873,
+        "status": "identified",
+        "intensity": 1500000.000000229
+      },
+      {
+        "quantity": "precursor/13C=1 marginal",
+        "fraction": 0.30555555555551395,
+        "status": "identified",
+        "intensity": 1099999.9999996168
+      },
+      {
+        "quantity": "precursor/13C=2 marginal",
+        "fraction": 0.19444444444433645,
+        "status": "identified",
+        "intensity": 699999.9999994626
+      },
+      {
+        "quantity": "precursor/13C=3 marginal",
+        "fraction": 0.08333333333333076,
+        "status": "identified",
+        "intensity": 299999.99999992707
+      },
+      {
+        "quantity": "precursor/enrichment/15N",
+        "fraction": 0.4444444444446345,
+        "status": "identified",
+        "intensity": 1600000.0000003446
+      },
+      {
+        "quantity": "precursor/15N=0 marginal",
+        "fraction": 0.5555555555553655,
+        "status": "identified",
+        "intensity": 1999999.9999988913
+      },
+      {
+        "quantity": "precursor/15N=1 marginal",
+        "fraction": 0.4444444444446345,
+        "status": "identified",
+        "intensity": 1600000.0000003446
+      }
+    ],
+    "channels": [
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@90.0549549217",
+        "area": "767321.707391",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 767321.7073909999,
+        "residual": 1.1641532182693481e-10
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@91.0519898167",
+        "area": "676662.596835",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 676662.596835,
+        "residual": 0.0
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@91.0583097567",
+        "area": "606613.067169",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 606613.0671690003,
+        "residual": -2.3283064365386963e-10
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@92.0553446517",
+        "area": "511130.50861",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 511130.50860999996,
+        "residual": 5.820766091346741e-11
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@92.0616645917",
+        "area": "405319.666783",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 405319.66678300005,
+        "residual": -5.820766091346741e-11
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@93.0586994867",
+        "area": "307706.742495",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 307706.74249499995,
+        "residual": 5.820766091346741e-11
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@93.0650194267",
+        "area": "202742.779572",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 202742.7795719998,
+        "residual": 2.0372681319713593e-10
+      },
+      {
+        "sample": "S1",
+        "fragment": "MS",
+        "precursor": "all",
+        "product": "@94.0620543217",
+        "area": "103648.552645",
+        "formula": "C3H8NO2",
+        "charge": "1",
+        "tracers": "13C,15N",
+        "resolution": "120000",
+        "reference": "200",
+        "model": "orbitrap",
+        "predicted": 103648.55264500002,
+        "residual": -1.4551915228366852e-11
+      }
+    ]
+  }
+}

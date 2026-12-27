@@ -1,0 +1,17 @@
+{
+  "ion": {"name": "X", "formula": "C2N", "charge": "1"},
+  "fragments": [
+    {"fragment": "F", "fragment_formula": "C2", "fragment_charge": "1", "atoms": "C1-2"},
+    {"fragment": "G", "fragment_formula": "CN", "fragment_charge": "1", "atoms": "C1,N1"}
+  ],
+  "tracers": {"13C": {"natural": false, "purity": [0,1]}, "15N": {"natural": false, "purity": [0,1]}},
+  "candidates": [
+    {"name": "Nominal MS", "mode": "MS", "scan": [10000, 20000, 40000, 60000]},
+    {"name": "MS/MS all F", "mode": "all", "fragment": "F"},
+    {"name": "MS/MS selected F", "mode": "selected", "fragment": "F"},
+    {"name": "MS/MS selected G", "mode": "selected", "fragment": "G"},
+    {"name": "Resolved MS", "mode": "MS", "product": {"resolution": 60000}}
+  ],
+  "combinations": [[1,2]],
+  "reduce": true
+}

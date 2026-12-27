@@ -134,18 +134,14 @@ class LabelledChemical(object):
 
         Standard proposed by the InChI Isotopologue and Isotopomer Development Team:
 
-        Simple Definition: /a(Ee#<+|->#...)
-        Complete Definition:
-            /a(<element><isotope_count><isotope_designation>[,<atom_number>])
-            <element> - one or two letter Element code (Ee).
-            <isotope_count> - number of atoms with the designated isotope (#).
-            <isotope_designation> - isotope designation indicated by a sign (+ or -) and number
-                indicating the unit mass difference from the rounded average atomic mass of the
-                element. For example, the average atomic mass of Sn (118.710) is rounded to 119.
-                We specify two 118 Sn atoms as “/a(Sn2-1)”.
-        Example: 
-            13C2 isotopologue of alpha-D-glucopyranose:
-            InChI=1/C6H12O6/c7-1-2-3(8)4(9)5(10)6(11)12-2/h2-11H,1H2/t2-,3-,4+,5-,6+/m1/s1 /a(C2+1),(C4+0)
+        The isotope-count layer follows the form
+        ``/a(<element><isotope_count><isotope_designation>[,<atom_number>])``.
+        The designation is the signed mass difference from the rounded
+        average atomic mass of that element. For example, two 118Sn atoms
+        are represented by ``/a(Sn2-1)``.
+
+        A glucose isotopologue with two 13C atoms and four 12C atoms has
+        the layer ``/a(C2+1),(C4+0)``.
 
         Returns:
             list: isotopic inchis
