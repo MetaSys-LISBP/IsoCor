@@ -30,7 +30,8 @@ def test_release_examples_are_synchronized():
         assert set(archive.namelist()) == set(source)
         assert archive.testzip() is None
         for name, content in source.items():
-            assert archive.read(name) == content, name
+            # Ignore platform-specific line endings when comparing text files.
+            assert archive.read(name).replace(b"\r\n", b"\n") == content.replace(b"\r\n", b"\n"), name
 
 
 def test_export_creates_writable_copy_without_overwriting(tmp_path):
