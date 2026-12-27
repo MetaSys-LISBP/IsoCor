@@ -14,7 +14,7 @@ exclude_patterns=['_build','**/.ipynb_checkpoints','showcase_isocor.ipynb']
 html_theme='sphinx_rtd_theme'
 html_static_path=['_static']
 html_title='IsoCor '+release
-html_theme_options={'navigation_depth':3,'style_nav_header_background':'#125a65'}
+html_theme_options={'navigation_depth':3}
 
 latex_engine='xelatex'
 latex_documents=[('index','isocor.tex','IsoCor','Pierre Millard','manual',False)]
