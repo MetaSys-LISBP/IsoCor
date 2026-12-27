@@ -810,6 +810,44 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         self.method_controls = MethodControls(self,optionFrame)
         from .datasets import DatasetPanel
         self.datasets = DatasetPanel(self,dataFrame)
+
+        # Keep the original layout on large screens. On small screens, let
+        # the file-name fields and buttons request only the space they need.
+        self.update_idletasks()
+        available = (
+            self.winfo_screenwidth()
+            - self.method_controls.res.winfo_reqwidth()
+            - 100
+        )
+        def file_controls_width():
+            return (
+                self.inputDataEntry.winfo_reqwidth()
+                + self.loadbutton.winfo_reqwidth()
+                + max(w.winfo_reqwidth() for w in (
+                    self.datasets.add,
+                    self.outputPathSubmit,
+                    self.databasePathSubmit
+                ))
+                + 25
+            )
+        if file_controls_width() > available:
+            for entry in (
+                self.inputDataEntry,
+                self.outputDataEntry,
+                self.databaseEntry
+            ):
+                entry.configure(width=8)
+            for button in (
+                self.loadbutton,
+                self.outputPathSubmit,
+                self.databasePathSubmit
+            ):
+                button.configure(width=0)
+            self.update_idletasks()
+            if file_controls_width() > available:
+                self.loadbutton.configure(text="Load meas.…")
+                self.datasets.add.configure(text="Add meas.…")
+
         self.select_database_files_after_close()
         self.processButon.configure(state="disabled")
 

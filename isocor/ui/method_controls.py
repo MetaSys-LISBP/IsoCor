@@ -581,16 +581,15 @@ class MethodControls:
                 )
                 width += w
                 self.table.column(k, anchor="center", width=w, minwidth=w)
-            self.preview.configure(
-                width=max(
-                    470,
-                    min(
-                        630,
-                        self.app.winfo_screenwidth() - self.res.winfo_reqwidth() - 80,
-                        width + 20,
-                    ),
-                )
+            # The preview has its own horizontal scrollbar. Keep its usual
+            # preferred width, but let it shrink to the available screen space.
+            available = max(
+                240,
+                self.app.winfo_screenwidth() - self.res.winfo_reqwidth() - 100
             )
+            self.preview.configure(
+                width=min(available, max(470, min(630, width + 20)))
+            )                                       
             for r in data[:500]:
 
                 def display(k):
