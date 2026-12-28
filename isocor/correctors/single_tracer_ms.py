@@ -5,6 +5,7 @@ import functools
 import itertools as it
 import logging
 from decimal import Decimal as D
+from .._progress import checkpoint
 import numpy as np
 from scipy.optimize import fmin_l_bfgs_b
 from isocor.base import LabelledChemical, InterfaceMSCorrector
@@ -194,6 +195,7 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         mask = [n * self._idx_tracer for n in range(n_isotopologues)]
         # For each atom with the same element as the tracer
         for i in range(n_isotopologues):
+            checkpoint()
             column = correction_vector
             # Correction of tracer purity
             for _ in range(i):

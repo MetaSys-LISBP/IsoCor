@@ -118,9 +118,22 @@ fractions are known.
    errors before continuing. A warning about an unresolved distribution
    means that the data do not determine every isotopic fraction; it does
    not necessarily mean that the measurements are erroneous.
-6. Click **Process**. Wait for the correction summary. The interface stays
-   available while computations run. The summary reports the number of
-   samples and analytes and the distributions that can be determined.
+6. Click **Process**. The moving bar at the bottom of the window shows
+   that IsoCor is working. The counter shows how many items in the current
+   step are complete. For example, when correcting one metabolite in
+   100 samples, **Correcting 23/100** means that IsoCor has processed
+   23 samples. One large molecule may take longer than several small ones.
+   The counter can therefore stay unchanged while the bar moves.
+
+   To interrupt a calculation, click **Stop**. IsoCor displays **Stopping…**
+   until it reaches a safe point. A numerical operation already in progress
+   may take some time to finish. A stopped calculation leaves previous
+   results intact. Once **Saving…** appears, allow IsoCor to finish writing
+   the files. The button then returns to **Process**.
+
+   The same controls apply when checking measurements or generating a
+   template from the main window. After a correction, the log summarizes
+   the samples, analytes and distributions that could be determined.
 
 .. figure:: _static/correction_complete.png
    :alt: Main correction window with the correction-complete message and output path in the log.

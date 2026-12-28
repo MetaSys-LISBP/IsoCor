@@ -6,6 +6,7 @@ are independent of ion definitions, input files and user interfaces.
 import numpy as np
 from scipy.optimize import nnls, linprog, lsq_linear
 from .identifiability import space
+from ._progress import checkpoint
 
 # Acceptance tolerances for stationary solutions and internally consistent spectra.
 STATIONARITY_TOLERANCE = 1e-6
@@ -87,6 +88,7 @@ def _descend(x, blocks, observed, iterations):
     damping = 1e-6
     converged = False
     for _ in range(iterations):
+        checkpoint()
         if cost < 1e-28:
             converged = True
             break
@@ -163,6 +165,7 @@ def _best_composition(blocks, observed, n):
 
     results = []
     for start in starts:
+        checkpoint()
         results.append(_descend(start, blocks, observed, 100))
         if results[-1][1] < 1e-20 and accepted(results[-1]):
             return results[-1][0], True  # Exact agreement cannot be improved.

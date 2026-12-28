@@ -11,6 +11,13 @@ import numpy as np
 import re
 import webbrowser
 import threading
+from contextlib import contextmanager
+from functools import partial
+from copy import copy
+from queue import SimpleQueue, Empty
+from tempfile import TemporaryDirectory
+from .._progress import checkpoint, begin_save
+from .progress import RunPanel
 import urllib.request
 
 UTF8_TABLE_SUBCRIPS_INT = {'0': '\u2070', '1': '\u00B9', '2': '\u00B2', '3': '\u00B3',
@@ -176,21 +183,33 @@ class TextHandler(logging.Handler):
     def __init__(self, text):
         # run the regular Handler __init__
         logging.Handler.__init__(self)
-        # Store a reference to the Text it will log to
         self.text = text
+        self.pending = SimpleQueue()
+        self.timer = text.after(50, self.flush_pending)
+        text.bind("<Destroy>", self.close_display, add="+")
+
+    def close_display(self, event):
+        self.text.after_cancel(self.timer)
+        logging.getLogger().removeHandler(self)
 
     def emit(self, record):
-        msg = self.format(record)
+        # Logging may originate in a calculation thread. Only Tk drains it.
+        self.pending.put((self.format(record) + "\n", record.levelname))
 
-        def append():
-            self.text.configure(state='normal')
-            self.text.insert(tk.END, msg + '\n', record.levelname)
-            self.text.configure(state='disabled')
-            # Autoscroll to the bottom
+    def flush_pending(self):
+        # Bound work per tick even when verbose logging is enabled.
+        lines = []
+        for _ in range(250):
+            try:
+                lines.extend(self.pending.get_nowait())
+            except Empty:
+                break
+        if lines:
+            self.text.configure(state="normal")
+            self.text.insert(tk.END, *lines)
+            self.text.configure(state="disabled")
             self.text.yview(tk.END)
-
-        # This is necessary because we can't modify the Text from other threads
-        self.text.after(0, append)
+        self.timer = self.text.after(50, self.flush_pending)
 
 
 class PurityTracerManager(tk.Canvas):
@@ -269,7 +288,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         self.cleanListTracer()
         self.log_level = 'INFO'
         self.createWidgets()
-        self._thread, self._stop = None, True
+        self._thread = None
 
     def start_process(self, check=False):
         if self._thread is not None or not self.varInputPath.get():
@@ -281,289 +300,262 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
             out=Path(self.varOutputPath.get())/(path.stem+"_res.tsv")
             self.method_controls.start(path,self.method_controls.method,out,check=check)
             return
-        if self._thread is None:
-            self._stop = False
-            self._thread = threading.Thread(target=self.guarded_process,args=(check,))
-            self._thread.start()
-        self.processButon.configure(text="Checking…" if check else "Processing…",state="disabled")
-
-    def guarded_process(self,check):
-        handlers=list(self.logger.handlers)
         try:
-            self.process(check)
+            work = self.classic_task(check)
         except Exception as exc:
-            self.logger.error(str(exc))
-            messagebox.showerror("IsoCor",str(exc))
-        finally:
-            for handler in list(self.logger.handlers):
-                if handler not in handlers and isinstance(handler,logging.FileHandler):
-                    self.logger.removeHandler(handler)
-                    handler.close()
-            self.stop_process()
+            messagebox.showerror("IsoCor", str(exc))
+            return
+        self.progress.start("Checking" if check else "Correcting", work)
 
-    def stop_process(self):
-        if self._thread is not None and self._thread is not threading.current_thread():return
-        if self._thread is not None:
-            self._thread, self._stop = None, True
-        self.processButon.configure(text="Process",state="normal", command=self.start_process)
+    def process(self, check=False):
+        """Synchronous entry for direct callers of the classic MS interface."""
+        try:
+            self.classic_task(check)()
+        except Exception as exc:
+            messagebox.showerror("IsoCor", str(exc))
 
-    def process(self,check=False):
-        "process Callback"
-
-        # clean GUI logs frame
+    def classic_task(self, check):
+        """Read all Tk variables once, before starting the background thread."""
         self.cleanLog()
-
-        # get correction parameters
-        tracer = self.baseenv.dfIsotopes[self.baseenv.dfIsotopes['subscriptName']
-                                         == self.isotopictracerCBB.get()]['name'].values[0]
-        correct_NA_tracer = self.chVarNatAbTracer.get()
-        data_isotopes = self.baseenv.dictIsotopes
-        # check critical parameters and cancel processing if errors
+        env = copy(self.baseenv)
+        tracer = env.dfIsotopes[env.dfIsotopes['subscriptName']
+                                == self.isotopictracerCBB.get()]['name'].values[0]
         try:
-            tracer_purity = [float(i.get()) for i in self.purityManager.tracer_purity]
-            if any(i < 0 for i in tracer_purity) or any(i > 1 for i in tracer_purity) or sum(tracer_purity) != 1:
-                self.stop_process()
-                messagebox.showerror("Error",
-                                     "Purity values should be within the range [0, 1], and their sum should be 1.")
-                return
-        except:
-            self.stop_process()
-            messagebox.showerror("Error", "Purity values should be within the range [0, 1], and their sum should be 1.")
-            return
-        if self.chVarHR.get() and not self.method_controls.product_auto:
-            resolution_formula_code = self.formulaEntered.get()
-            try:
-                resolution = float(self.varMass.get()) if resolution_formula_code!='datafile' else 1
-                if resolution <= 0:
-                    self.stop_process()
-                    messagebox.showerror("Error", "Resolution should be a positive number.")
-                    return
-            except:
-                self.stop_process()
-                messagebox.showerror("Error", "Resolution should be a positive number.")
-                return
-            try:
-                mz_of_resolution = float(self.varMZ.get()) if resolution_formula_code in ('orbitrap','ft-icr') else 200
-                if mz_of_resolution <= 0:
-                    self.stop_process()
-                    messagebox.showerror("Error", "mz at which resolution is measured should be a positive number.")
-                    return
-            except:
-                self.stop_process()
-                messagebox.showerror("Error", "mz at which resolution is measured should be a positive number.")
-                return
+            purity = [float(v.get()) for v in self.purityManager.tracer_purity]
+        except ValueError as exc:
+            raise ValueError("Enter a numerical purity for each isotope.") from exc
+        if any(v < 0 or v > 1 for v in purity) or sum(purity) != 1:
+            raise ValueError("Purity values should be within the range [0, 1], and their sum should be 1.")
+        high = self.chVarHR.get()
+        model = self.formulaEntered.get()
+        useformula = not (self.method_controls.product_auto or (high and model == "datafile"))
+        resolution, reference = 1, 1
+        if high and useformula:
+            resolution = float(self.varMass.get())
+            if resolution <= 0:
+                raise ValueError("Resolution should be a positive number.")
+            if model in ("orbitrap", "ft-icr"):
+                reference = float(self.varMZ.get())
+                if reference <= 0:
+                    raise ValueError("Reference m/z should be a positive number.")
+        method = self.method_controls.method
+        derivatives = (self.reference_file("Derivatives.dat", method)
+                       if self.method_controls.uses_derivatives else None)
+        return partial(self.correct_classic, env, check, self.varInputPath.get(),
+                       Path(self.varOutputPath.get()), method, derivatives,
+                       self.method_controls.isotope_path, tracer, purity,
+                       self.chVarNatAbTracer.get(), high, useformula, model,
+                       resolution, reference)
 
-        try:
-            derivativesfile = None
-            if self.method_controls.uses_derivatives:
-                derivativesfile = self.reference_file("Derivatives.dat", self.method_controls.method)
-                self.baseenv.registerDerivativesDB(derivativesfile)
-        except Exception as err:
-            self.stop_process()
-            messagebox.showerror("Error", err)
-            return
-        try:
-            metabolitesfile = self.method_controls.method
-            self.baseenv.registerMetabolitesDB(metabolitesfile)
-        except Exception as err:
-            self.stop_process()
-            messagebox.showerror("Error", err)
-            return
-        if self.method_controls.product_auto or (self.chVarHR.get() and self.formulaEntered.get() == 'datafile'):
-            useformula = False
-        else:
-            useformula = True
+    def correct_classic(self, env, check, input_file, output, metabolitesfile,
+                        derivativesfile, isotope_path, tracer, tracer_purity,
+                        correct_NA_tracer, high, useformula, resolution_formula_code,
+                        resolution, mz_of_resolution):
+        data_isotopes = env.dictIsotopes
+        if derivativesfile:
+            env.registerDerivativesDB(derivativesfile)
+        env.registerMetabolitesDB(metabolitesfile)
+        env.registerDatafile(input_file, useformula)
+        fin_base = Path(input_file).stem
+        with self.classic_log(None if check else output / (fin_base + ".log")):
+            # log general information on the process
+            self.logger.info('------------------------------------------------')
+            self.logger.info("Checking measurements" if check else "Correction process")
+            self.logger.info('------------------------------------------------')
+            self.logger.info("   data files")
+            self.logger.info("      data file: {}".format(input_file))
+            self.logger.info("      derivatives database: {}".format(derivativesfile))
+            self.logger.info("      method: {}".format(metabolitesfile))
+            self.logger.info("   correction parameters")
+            self.logger.info("      isotopic tracer: {}".format(tracer))
+            self.logger.info("      correct natural abundance of the tracer element: {}".format(correct_NA_tracer))
+            self.logger.info("      isotopic purity of the tracer: {}".format(tracer_purity))
+            if not useformula:
+                self.logger.info("      mode: resolution from measurements")
+            elif high:
+                self.logger.info("      mode: high-resolution")
+                self.logger.info("         formula code: {}".format(resolution_formula_code))
+                if useformula:
+                    self.logger.info("         instrument resolution: {}".format(resolution))
+                if resolution_formula_code not in ['datafile', 'constant']:
+                    self.logger.info("         at mz: {}".format(mz_of_resolution))
+            else:
+                self.logger.info("      mode: low-resolution")
+            self.logger.info("   natural abundance of isotopes")
+            self.logger.info("   {}".format(data_isotopes))
+            self.logger.info("   IsoCor version: {}".format(hr.__version__))
 
-        try:
-            input_file = self.varInputPath.get()
-            self.baseenv.registerDatafile(input_file, useformula)
-            fin_base = str(Path(input_file).stem)
-        except Exception as err:
-            self.stop_process()
-            messagebox.showerror("Error", err)
-            return
+            # initialize error dict
+            errors = {'labels': [], 'measurements': []}
 
-        # add a filehandler to the logger (to redirect logs to a file)
-        formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s', "%Y-%m-%d %H:%M:%S")
-        log_file = Path(self.varOutputPath.get()).joinpath(fin_base + '.log')
-        file_handler = logging.NullHandler() if check else logging.FileHandler(str(log_file), mode='w+')
-        file_handler.setLevel(self.log_level)
-        file_handler.setFormatter(formatter)
-        self.logger.addHandler(file_handler)
+            # construct correctors for all (metabolite, derivative)
+            labels = env.getLabelsList(useformula)
+            self.logger.info('------------------------------------------------')
+            self.logger.info('Constructing correctors for all (metabolite, derivative)...')
+            self.logger.info('------------------------------------------------')
+            dictMetabolites = {}
+            for index, label in enumerate(labels):
+                checkpoint("Preparing", index, len(labels))
+                try:
+                    self.logger.debug("constructing {}...".format(label))
+                    if high or not useformula:
+                        if not useformula:
+                            mz_of_resolution = 200
+                            resolution = label[2]
+                            resolution_formula_code = 'constant'
+                        dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
+                            formula=env.getMetaboliteFormula(label[0]), tracer=tracer, resolution=resolution,
+                            label=label[0],
+                            data_isotopes=data_isotopes, mz_of_resolution=mz_of_resolution,
+                            derivative_formula=env.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
+                            correct_NA_tracer=correct_NA_tracer, resolution_formula_code=resolution_formula_code,
+                            charge=env.getMetaboliteCharge(label[0]),
+                            inchi=env.getMetaboliteInChI(label[0]))
+                    else:
+                        dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
+                            formula=env.getMetaboliteFormula(label[0]), tracer=tracer, label=label[0],
+                            data_isotopes=data_isotopes,
+                            derivative_formula=env.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
+                            correct_NA_tracer=correct_NA_tracer, inchi=env.getMetaboliteInChI(label[0]))
+                    self.logger.info("{} successfully constructed.".format(label))
+                except Exception as err:
+                    dictMetabolites[label] = None
+                    errors['labels'] = errors['labels'] + [label]
+                    self.logger.error("cannot construct {}: {}".format(label, err))
 
-        # log general information on the process
-        self.logger.info('------------------------------------------------')
-        self.logger.info("Checking measurements" if check else "Correction process")
-        self.logger.info('------------------------------------------------')
-        self.logger.info("   data files")
-        self.logger.info("      data file: {}".format(input_file))
-        self.logger.info("      derivatives database: {}".format(derivativesfile))
-        self.logger.info("      method: {}".format(metabolitesfile))
-        self.logger.info("   correction parameters")
-        self.logger.info("      isotopic tracer: {}".format(tracer))
-        self.logger.info("      correct natural abundance of the tracer element: {}".format(correct_NA_tracer))
-        self.logger.info("      isotopic purity of the tracer: {}".format(tracer_purity))
-        if self.method_controls.product_auto:
-            self.logger.info("      mode: resolution from measurements")
-        elif self.chVarHR.get():
-            self.logger.info("      mode: high-resolution")
-            self.logger.info("         formula code: {}".format(resolution_formula_code))
-            if useformula:
-                self.logger.info("         instrument resolution: {}".format(resolution))
-            if resolution_formula_code not in ['datafile', 'constant']:
-                self.logger.info("         at mz: {}".format(mz_of_resolution))
-        else:
-            self.logger.info("      mode: low-resolution")
-        self.logger.info("   natural abundance of isotopes")
-        self.logger.info("   {}".format(data_isotopes))
-        self.logger.info("   IsoCor version: {}".format(hr.__version__))
-
-        # initialize error dict
-        errors = {'labels': [], 'measurements': []}
-
-        # construct correctors for all (metabolite, derivative)
-        labels = self.baseenv.getLabelsList(useformula)
-        self.logger.info('------------------------------------------------')
-        self.logger.info('Constructing correctors for all (metabolite, derivative)...')
-        self.logger.info('------------------------------------------------')
-        dictMetabolites = {}
-        for label in labels:
-            try:
-                self.logger.debug("constructing {}...".format(label))
-                if self.chVarHR.get() or not useformula:
-                    if not useformula:
-                        mz_of_resolution = 200
-                        resolution = label[2]
-                        resolution_formula_code = 'constant'
-                    dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
-                        formula=self.baseenv.getMetaboliteFormula(label[0]), tracer=tracer, resolution=resolution,
-                        label=label[0],
-                        data_isotopes=data_isotopes, mz_of_resolution=mz_of_resolution,
-                        derivative_formula=self.baseenv.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
-                        correct_NA_tracer=correct_NA_tracer, resolution_formula_code=resolution_formula_code,
-                        charge=self.baseenv.getMetaboliteCharge(label[0]),
-                        inchi=self.baseenv.getMetaboliteInChI(label[0]))
-                else:
-                    dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
-                        formula=self.baseenv.getMetaboliteFormula(label[0]), tracer=tracer, label=label[0],
-                        data_isotopes=data_isotopes,
-                        derivative_formula=self.baseenv.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
-                        correct_NA_tracer=correct_NA_tracer, inchi=self.baseenv.getMetaboliteInChI(label[0]))
-                self.logger.info("{} successfully constructed.".format(label))
-            except Exception as err:
-                dictMetabolites[label] = None
-                errors['labels'] = errors['labels'] + [label]
-                self.logger.error("cannot construct {}: {}".format(label, err))
-
-        # correct measurements for naturally occuring isotopes
-        # note: the correction matrix is constructed only once (at first correction of a (metabolite, derivative))
-        self.logger.info('------------------------------------------------')
-        self.logger.info('Correcting raw MS data...')
-        self.logger.info('------------------------------------------------')
-        from ..qc import legacy_record, report_path, save_qc_report
-        qc_records = []
-        completed = 0
-        result_indices, result_values = [], []
-        for label in labels:
-            metabo = dictMetabolites[label]
-            series, series_err = self.baseenv.getDataSerie(label, useformula)
-            for sample, error, raw in series_err:
-                if not check:
-                    qc_records.append(legacy_record(sample, label, tracer, error=error))
-                errors['measurements'].append(f"{sample} - {label}")
-                self.logger.error(f"{sample} - {label}: {error}")
-                if not check:
-                    for index, value in raw:
-                        # Keep the original measured row, but no invented correction.
-                        result_indices.append((sample, label[0], label[1], index, ''))
-                        result_values.append((value, np.nan, np.nan, np.nan, np.nan))
-            for serie in series:
-                error = None
-                if metabo:
-                    try:
-                        isotopic_inchi = metabo.isotopic_inchi
-                        if not np.all(np.isfinite(serie[1])) or np.min(serie[1]) < 0 or np.sum(serie[1]) <= 0:
-                            raise ValueError("Check peak areas. Supply finite nonnegative intensities with a positive sum.")
-                        valuesCorrected = metabo.correct(serie[1])
-                        completed += 1
-                        self.logger.info("{} - {}: processed".format(serie[0], label))
-                    except Exception as err:
-                        error = str(err) or type(err).__name__
+            # correct measurements for naturally occuring isotopes
+            # note: the correction matrix is constructed only once (at first correction of a (metabolite, derivative))
+            self.logger.info('------------------------------------------------')
+            self.logger.info('Correcting raw MS data...')
+            self.logger.info('------------------------------------------------')
+            from ..qc import legacy_record, report_path, save_qc_report
+            qc_records = []
+            completed = 0
+            result_indices, result_values = [], []
+            total = sum(map(len, env._data_series_keys.values()))
+            processed = 0
+            for label in labels:
+                checkpoint("", processed, total)
+                metabo = dictMetabolites[label]
+                series, series_err = env.getDataSerie(label, useformula)
+                for sample, error, raw in series_err:
+                    checkpoint("", processed, total)
+                    processed += 1
+                    if not check:
+                        qc_records.append(legacy_record(sample, label, tracer, error=error))
+                    errors['measurements'].append(f"{sample} - {label}")
+                    self.logger.error(f"{sample} - {label}: {error}")
+                    if not check:
+                        for index, value in raw:
+                            # Keep the original measured row, but no invented correction.
+                            result_indices.append((sample, label[0], label[1], index, ''))
+                            result_values.append((value, np.nan, np.nan, np.nan, np.nan))
+                for serie in series:
+                    checkpoint("", processed, total)
+                    processed += 1
+                    error = None
+                    if metabo:
+                        try:
+                            isotopic_inchi = metabo.isotopic_inchi
+                            if not np.all(np.isfinite(serie[1])) or np.min(serie[1]) < 0 or np.sum(serie[1]) <= 0:
+                                raise ValueError("Check peak areas. Supply finite nonnegative intensities with a positive sum.")
+                            valuesCorrected = metabo.correct(serie[1])
+                            completed += 1
+                            self.logger.info("{} - {}: processed".format(serie[0], label))
+                        except Exception as err:
+                            error = str(err) or type(err).__name__
+                            isotopic_inchi = [''] * len(serie[1])
+                            valuesCorrected = (
+                            [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), np.nan)
+                            self.logger.error("{} - {}: {}".format(serie[0], label, err))
+                            errors['measurements'] = errors['measurements'] + ["{} - {}".format(serie[0], label)]
+                    else:
+                        error = "Corrector could not be constructed."
                         isotopic_inchi = [''] * len(serie[1])
                         valuesCorrected = (
                         [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), np.nan)
-                        self.logger.error("{} - {}: {}".format(serie[0], label, err))
                         errors['measurements'] = errors['measurements'] + ["{} - {}".format(serie[0], label)]
+                        self.logger.error(
+                            "{} - {}: (metabolite, derivative) corrector could not be constructed.".format(serie[0], label))
+
+                    if check:
+                        continue
+                    qc_records.append(legacy_record(serie[0], label, tracer, serie[1], valuesCorrected,
+                        metabo.correction_matrix if not error else None, error))
+                    for i, line in enumerate(zip(*(serie[1], valuesCorrected[0], valuesCorrected[1], valuesCorrected[2],
+                                                   [valuesCorrected[3]] * len(valuesCorrected[0])))):
+                        result_indices.append((serie[0], label[0], label[1], i, isotopic_inchi[i]))
+                        result_values.append(line)
+
+            # save results
+            out_file = output.joinpath(fin_base + '_res.tsv')
+            if not check:
+                df = legacy_results_frame(result_indices, result_values)
+                begin_save()
+                df.to_csv(str(out_file), sep='\t')
+                from isocor.file_io import save_sources
+                sources = {"Method.dat": metabolitesfile.read_bytes(),
+                           "Isotopes.dat": isotope_path.read_bytes()}
+                if derivativesfile:
+                    sources["Derivatives.dat"] = derivativesfile.read_bytes()
+                save_sources(out_file, sources)
+                path = save_qc_report(report_path(out_file), qc_records, settings=dict(
+                    measurements=Path(input_file).name, method=Path(metabolitesfile).name,
+                    tracer=tracer, tracer_purity=tracer_purity, correct_natural_abundance=correct_NA_tracer,
+                    resolution="from measurements" if not useformula else resolution if high else "nominal",
+                    resolution_model=resolution_formula_code if high and useformula else None,
+                    reference_mz=mz_of_resolution if high and useformula else None))
+                if path:
+                    self.logger.info("Quality control report: %s", path)
                 else:
-                    error = "Corrector could not be constructed."
-                    isotopic_inchi = [''] * len(serie[1])
-                    valuesCorrected = (
-                    [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), [np.nan] * len(serie[1]), np.nan)
-                    errors['measurements'] = errors['measurements'] + ["{} - {}".format(serie[0], label)]
-                    self.logger.error(
-                        "{} - {}: (metabolite, derivative) corrector could not be constructed.".format(serie[0], label))
+                    self.logger.warning("Quality control report could not be saved.")
 
-                if check:
-                    continue
-                qc_records.append(legacy_record(serie[0], label, tracer, serie[1], valuesCorrected,
-                    metabo.correction_matrix if not error else None, error))
-                for i, line in enumerate(zip(*(serie[1], valuesCorrected[0], valuesCorrected[1], valuesCorrected[2],
-                                               [valuesCorrected[3]] * len(valuesCorrected[0])))):
-                    result_indices.append((serie[0], label[0], label[1], i, isotopic_inchi[i]))
-                    result_values.append(line)
-
-        # save results
-        out_file = Path(self.varOutputPath.get()).joinpath(fin_base + '_res.tsv')
-        if not check:
-            df = legacy_results_frame(result_indices, result_values)
-            df.to_csv(str(out_file), sep='\t')
-            from isocor.file_io import save_sources
-            sources = {"Method.dat": metabolitesfile.read_bytes(),
-                       "Isotopes.dat": self.method_controls.isotope_path.read_bytes()}
-            if derivativesfile:
-                sources["Derivatives.dat"] = derivativesfile.read_bytes()
-            save_sources(out_file, sources)
-            path = save_qc_report(report_path(out_file), qc_records, settings=dict(
-                measurements=Path(input_file).name, method=Path(metabolitesfile).name,
-                tracer=tracer, tracer_purity=tracer_purity, correct_natural_abundance=correct_NA_tracer,
-                resolution="from measurements" if not useformula else resolution if self.chVarHR.get() else "nominal",
-                resolution_model=resolution_formula_code if self.chVarHR.get() and useformula else None,
-                reference_mz=mz_of_resolution if self.chVarHR.get() and useformula else None))
-            if path:
-                self.logger.info("Quality control report: %s", path)
+            # summary results for logs
+            self.logger.info('------------------------------------------------')
+            self.logger.info("Correction process summary")
+            self.logger.info('------------------------------------------------')
+            self.logger.info("   number of samples: {}".format(len(env.getSamplesList())))
+            if useformula:
+                self.logger.info("   number of (metabolite, derivative): {}".format(len(labels)))
             else:
-                self.logger.warning("Quality control report could not be saved.")
+                self.logger.info("   number of (metabolite, derivative, resolution): {}".format(len(labels)))
+            nb_errors = len(errors['labels']) + len(errors['measurements'])
+            self.logger.info("   errors: {}".format(nb_errors))
+            if nb_errors:
+                self.logger.info("      {} errors during construction of (metabolite, derivative) correctors".format(
+                    len(errors['labels'])))
+                self.logger.info("      {} errors during correction of measurements".format(len(errors['measurements'])))
+                self.logger.info("      detailed information on errors are provided above.")
 
-        # summary results for logs
-        self.logger.info('------------------------------------------------')
-        self.logger.info("Correction process summary")
-        self.logger.info('------------------------------------------------')
-        self.logger.info("   number of samples: {}".format(len(self.baseenv.getSamplesList())))
-        if useformula:
-            self.logger.info("   number of (metabolite, derivative): {}".format(len(labels)))
-        else:
-            self.logger.info("   number of (metabolite, derivative, resolution): {}".format(len(labels)))
-        nb_errors = len(errors['labels']) + len(errors['measurements'])
-        self.logger.info("   errors: {}".format(nb_errors))
-        if nb_errors:
-            self.logger.info("      {} errors during construction of (metabolite, derivative) correctors".format(
-                len(errors['labels'])))
-            self.logger.info("      {} errors during correction of measurements".format(len(errors['measurements'])))
-            self.logger.info("      detailed information on errors are provided above.")
+            self.logger.info("%s   ·   Samples %d   ·   Metabolites %d",
+                             "Check complete" if check else "Correction complete",
+                             len(env.getSamplesList()),len({label[0] for label in labels}))
+            (self.logger.warning if nb_errors else self.logger.info)(
+                "%d distributions %s   ·   %d failed",completed,"checked" if check else "corrected",len(errors['measurements']))
+            self.logger.info("No files written." if check else "Results saved in "+str(out_file))
 
-        self.logger.info("%s   ·   Samples %d   ·   Metabolites %d",
-                         "Check complete" if check else "Correction complete",
-                         len(self.baseenv.getSamplesList()),len({label[0] for label in labels}))
-        (self.logger.warning if nb_errors else self.logger.info)(
-            "%d distributions %s   ·   %d failed",completed,"checked" if check else "corrected",len(errors['measurements']))
-        self.logger.info("No files written." if check else "Results saved in "+str(out_file))
-        # remove filehandler from the logger, and close the file
-        self.logger.removeHandler(file_handler)
-        file_handler.close()
-        self.stop_process()
+    @contextmanager
+    def classic_log(self, destination):
+        """Publish the log only after the run has finished and closed its file."""
+        if destination is None:
+            yield
+            return
+        with TemporaryDirectory(dir=destination.parent) as tmp:
+            log_file = Path(tmp) / destination.name
+            handler = logging.FileHandler(log_file, mode="w")
+            handler.setLevel(self.log_level)
+            handler.setFormatter(logging.Formatter(
+                '%(asctime)s - %(name)s - %(levelname)s - %(message)s', "%Y-%m-%d %H:%M:%S"))
+            self.logger.addHandler(handler)
+            try:
+                yield
+            finally:
+                self.logger.removeHandler(handler)
+                handler.close()
+            log_file.replace(destination)
 
     def cleanLog(self):
+        self.scroll_handler.pending = SimpleQueue()
         self.logstream.config(state="normal")
         self.logstream.delete(1.0, tk.END)
         self.logstream.config(state="disabled")
@@ -667,6 +659,8 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
 
     def outputDir(self):
         "gui output path"
+        if self._thread is not None:
+            return
         path = filedialog.askdirectory()
         if path:
             self.varOutputPath.set(path)
@@ -737,8 +731,14 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
 
         self.chVarVerboseLog = tk.IntVar()
         self.chVarPurityTracer = tk.IntVar()
+        footer = ttk.Frame(content)
+        footer.grid(row=3, column=0, columnspan=2, sticky="ew")
+        footer.columnconfigure(1, weight=1)
+        self.progress = RunPanel(footer, self)
+        self.progress.grid(row=0, column=1, sticky="ew")
+        self.progress.grid_remove()
         self.chVerboseLog = ttk.Checkbutton(
-            content, text="Verbose logs", variable=self.chVarVerboseLog, command=self.updateLogLevel)
+            footer, text="Verbose logs", variable=self.chVarVerboseLog, command=self.updateLogLevel)
         style=ttk.Style(self)
         from tkinter.font import nametofont
         self.processfont=nametofont('TkDefaultFont').copy()
@@ -787,8 +787,8 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         self.datatext.grid(row=2,column=0,columnspan=3,sticky="nsew")
         self.processButon.grid(column=0, row=1, columnspan=2, sticky='NWE')
         self.logstream.grid(column=0, row=2, columnspan=2, sticky='NWE')
-        self.chVerboseLog.grid(column=0, row=3, sticky='NW')
-        ttk.Label(content,text="Hover over a setting for help",foreground="#515960").grid(column=1,row=3,sticky="e")
+        self.chVerboseLog.grid(column=0, row=0, sticky='NW')
+        ttk.Label(footer,text="Hover over a setting for help",foreground="#515960").grid(column=2,row=0,sticky="e")
 
         # create tooltip helpers
         Tooltip(self.chVerboseLog, text="Useful in case of trouble. Join it to the issue on github.")

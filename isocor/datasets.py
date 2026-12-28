@@ -5,6 +5,7 @@ from copy import copy
 import numpy as np
 
 from .correctors.generalized import GeneralizedMetaboliteCorrector
+from ._progress import checkpoint
 from .base import require, composition
 from .composition_fitting import require_some_corrected
 from .correction_method import METHOD, definition, annotations, field
@@ -63,7 +64,8 @@ def _process_records(measurements, method_records, *, tracers=None, product=None
     # All models in this run share one bounded matrix cache.
     models = OrderedDict()
     matrix_cache = MatrixCache()
-    for (name, derivative, sample), data in todo.items():
+    for index, ((name, derivative, sample), data) in enumerate(todo.items()):
+        checkpoint("Preparing" if collect else "", index, len(todo))
         try:
             model_key = name, derivative
             if model_key in models:
@@ -456,7 +458,8 @@ def fit_acquisitions(jobs, qc_records, *, combine, bounds, fit):
     """Correct each acquisition and, when requested, their common composition."""
     require(jobs, "No measured areas.")
     results, table, comparisons, channels = [], [], [], []
-    for (name, sample), blocks in jobs.items():
+    for index, ((name, sample), blocks) in enumerate(jobs.items()):
+        checkpoint("", index, len(jobs))
         try:
             parts = []
             for b in blocks:

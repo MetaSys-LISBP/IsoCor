@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from copy import copy
 from functools import lru_cache
 from itertools import product
+from .._progress import checkpoint
 import numpy as np
 from scipy.stats import binom
 from ..base import LabelledChemical, require, composition, atoms, positive, ion_mz
@@ -753,6 +754,7 @@ class GeneralizedMetaboliteCorrector:
         # Project each requested quantity onto the measured subspace before
         # reporting it. A sum may be unique even if its components are not.
         for name, c in self.quantities():
+            checkpoint()
             identifiable = np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(
                 1, np.linalg.norm(c)
             )
@@ -790,6 +792,7 @@ class GeneralizedMetaboliteCorrector:
         # A conditional transition fraction can be fixed even if the
         # corresponding unconditional precursor abundance varies.
         for quantity, ratio, c, _ in self._conditionals(x):
+            checkpoint()
             if np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8:
                 quantities.append(
                     dict(

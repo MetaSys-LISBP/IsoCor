@@ -38,7 +38,7 @@ To install from PyPI:
 python -m pip install isocor
 ```
 
-Then to start IsoCor:
+Then start IsoCor:
 
 ``` bash
 isocor
@@ -105,10 +105,6 @@ IsoCor: isotope correction of MS and MS/MS data in single- and multiple-isotope 
 
 ## Author
 
-Pierre Millard
+Pierre Millard, [millard@insa-toulouse.fr](mailto:millard@insa-toulouse.fr)
 
 Toulouse Biotechnology Institute, Toulouse, France
-
-## Contact
-
-Pierre Millard, [millard@insa-toulouse.fr](mailto:millard@insa-toulouse.fr)

@@ -10,6 +10,7 @@ The nominal neutron increment is stored independently.
 from collections import OrderedDict, defaultdict
 from functools import lru_cache
 
+from .._progress import checkpoint
 import numpy as np
 from ..isotope_clusters import Peaks, Spectrum, elemental_peaks, merge_blocks, power, WORK_ENTRIES
 from ..resolution import RES_FORMULAS
@@ -279,6 +280,7 @@ class MatrixBuilder:
         # Vectorize over distinct retained/lost counts, then scatter identical
         # physical columns into the original position-resolved state space.
         for i in indices:
+            checkpoint()
             q, p = nominal(rows[i]["precursor"]), nominal(rows[i]["product"])
             if p is None:
                 if q is None:
@@ -317,6 +319,7 @@ class MatrixBuilder:
             ct,it = np.unique(self.total,axis=0,return_inverse=True)
             data = np.empty((len(precursor_only),len(ct)))
             for j,t in enumerate(ct):
+                checkpoint()
                 X = self._spectrum(None,False,tuple(t),False)
                 for k,i in enumerate(precursor_only):
                     data[k,j] = X.transmit(qq[rows[i]["precursor"]],[0])[0]
@@ -331,6 +334,7 @@ class MatrixBuilder:
         if all_indices:
             values = np.empty((len(all_indices),len(cr)))
             for j,r in enumerate(cr):
+                checkpoint()
                 R = self._spectrum(f,False,tuple(r),False)
                 rect = [k for k,i in enumerate(all_indices)
                         if pp[rows[i]["product"]].profile is None]
@@ -354,6 +358,7 @@ class MatrixBuilder:
         # filtered BEFORE taking Cartesian products with the loss.
         current_r = None
         for j,pair in enumerate(pairs):
+            checkpoint()
             r,l = tuple(pair[:n]),tuple(pair[n:])
             if r != current_r:
                 R = self._spectrum(f,False,r,True)

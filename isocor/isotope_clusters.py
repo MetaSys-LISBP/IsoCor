@@ -7,6 +7,7 @@ All positive probabilities are retained; memory limits raise explicit errors.
 """
 from fractions import Fraction
 import math
+from ._progress import checkpoint
 import numpy as np
 from scipy.special import gammaln
 
@@ -90,6 +91,7 @@ class Peaks:
         result = Peaks([], [], [])
         chunk = max(1, WORK_ENTRIES // len(other))
         for i in range(0, len(self), chunk):
+            checkpoint()
             sl = slice(i, i + chunk)
             m = (self.mass[sl, None] + other.mass).ravel()
             n = (self.neutron[sl, None] + other.neutron).ravel()
@@ -228,6 +230,7 @@ class Spectrum:
         batch = max(1, WORK_ENTRIES//max(1,len(b)))
         dest = out.ravel()
         for i in range(0,nq*nm,batch):
+            checkpoint()
             j = np.arange(i,min(i+batch,nq*nm))
             q,m = j//nm,j%nm
             delta = shifts[m,None]+b.mass
@@ -404,6 +407,7 @@ class SingleTracerMassKernel:
             raise ValueError("Mass distribution exceeds max_peaks; increase max_peaks")
         result = np.zeros((self.count + 1, self.count + 1))
         for i in range(self.count + 1):
+            checkpoint()
             # Combine the labelled and unlabelled tracer atoms, then combine
             # their block with the background factors reused by every column.
             tracer = self.element(el, pure, i).merge(

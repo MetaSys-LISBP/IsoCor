@@ -25,7 +25,7 @@ def tk_available():
 
 
 @pytest.mark.parametrize("script", ["method_gui.py", "gui_smoke.py", "editor_gui.py",
-                                    "method_files_gui.py", "classic_gui.py","designer_gui.py"])
+                                    "method_files_gui.py", "classic_gui.py","designer_gui.py", "progress_gui.py"])
 def test_native_workflow(script, tmp_path, tk_available):
     """Run the same callback sequences a user can perform in the GUI."""
     env = dict(os.environ, HOME=str(tmp_path), USERPROFILE=str(tmp_path),

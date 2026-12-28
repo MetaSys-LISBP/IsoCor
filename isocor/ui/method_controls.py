@@ -7,8 +7,6 @@ worker thread so that the interface continues to respond.
 """
 
 import csv, json, os, subprocess, sys, math
-import threading
-import queue
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -831,61 +829,31 @@ class MethodControls:
             if path is None
             else "Checking measurements…" if check else "Correcting measurements…"
         )
-        # The worker must not update Tk widgets. Transfer its result to
-        # the GUI thread which polls the queue via after().
-        messages = queue.Queue()
-
         def worker():
-            """Execute the correction or template generation without calling Tk."""
-            try:
-                result = run_method(
-                    path, method, None if check else out, selected=selected, **options
+            return run_method(path, method, None if check else out,
+                              selected=selected, **options)
+
+        def finish(result):
+            if path is None:
+                a.logger.info(
+                    "Saved %d theoretical channels in %s", len(result), out
                 )
-                messages.put((None, result))
-            except Exception as exc:
-                messages.put((str(exc), None))
-
-        def finish():
-            """Transfer completed results and exceptions back to the GUI thread."""
-            if messages.empty():
-                a.after(60, finish)
-                return
-            err, result = messages.get()
-            a._thread = None
-            a.processButon.configure(
-                text="Process", state="normal" if a.varInputPath.get() else "disabled"
-            )
-            if err:
-                a.logger.error(err)
-                messagebox.showerror("IsoCor", err)
             else:
-                if path is None:
-                    a.logger.info(
-                        "Saved %d theoretical channels in %s", len(result), out
-                    )
+                self.report(result, check)
+                if check:
+                    a.logger.info("No files written.")
                 else:
-                    self.report(result, check)
-                    if check:
-                        a.logger.info("No files written.")
+                    a.logger.info(
+                        "Saved %s and copies of the method and databases.", out
+                    )
+                    from ..qc import report_path
+                    if report_path(out).is_file():
+                        a.logger.info("Quality control report: %s", report_path(out))
                     else:
-                        a.logger.info(
-                            "Saved %s and copies of the method and databases.", out
-                        )
-                        from ..qc import report_path
-                        if report_path(out).is_file():
-                            a.logger.info("Quality control report: %s", report_path(out))
-                        else:
-                            a.logger.warning("Quality control report could not be saved.")
+                        a.logger.warning("Quality control report could not be saved.")
 
-        a.processButon.configure(
-            text="Checking…" if check else "Processing…", state="disabled"
-        )
-        import gc
-
-        gc.collect()
-        a._thread = threading.Thread(target=worker)
-        a._thread.start()
-        a.after(60, finish)
+        action = "Generating" if path is None else "Checking" if check else "Correcting"
+        a.progress.start(action, worker, finish)
 
     def report(self, result, check):
         """Summarise the joint distributions that can be determined for each ion."""

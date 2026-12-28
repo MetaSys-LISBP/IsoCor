@@ -1,7 +1,6 @@
 """Dataset selection, per-file analyser controls and joint correction reports."""
 
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
 import csv
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -306,31 +305,11 @@ class DatasetPanel:
                 i += 1
                 out = root / f"IsoCor_results_{i}"
         a.cleanLog()
-        a.processButon.configure(
-            state="disabled", text="Checking…" if check else "Processing…"
-        )
-        pool = ThreadPoolExecutor(max_workers=1)
-        future = pool.submit(
-            correct_datasets,
-            jobs,
-            tracers=tracers,
-            combine=combine,
-            bounds=not check,
-            output=out,
-        )
-        pool.shutdown(wait=False)
-        a._thread = future
+        def worker():
+            return correct_datasets(jobs, tracers=tracers, combine=combine,
+                                    bounds=not check, output=out)
 
-        def finish():
-            if not future.done():
-                return a.after(70, finish)
-            a._thread = None
-            a.processButon.configure(state="normal", text="Process")
-            try:
-                report = future.result()
-            except Exception as exc:
-                a.logger.error(str(exc))
-                return messagebox.showerror("Measurements", str(exc))
+        def finish(report):
             if out:
                 a.logger.info("Saved results in %s", out)
                 if (Path(out) / "Quality_control.html").is_file():
@@ -343,7 +322,7 @@ class DatasetPanel:
                 a.logger.warning(message)
             self.report(report, jobs, combine)
 
-        a.after(70, finish)
+        a.progress.start("Checking" if check else "Correcting", worker, finish)
 
     def report(self, report, jobs, combine):
         window = tk.Toplevel(self.app)

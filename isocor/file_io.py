@@ -5,6 +5,7 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+from ._progress import begin_save
 from .base import require
 from .correction_method import field
 
@@ -228,6 +229,7 @@ def run_method(
                                         ("flat", "details", "qc_records", "failed"))
     # Delay all output until every sample has been checked and corrected.
     if out:
+        begin_save()
         if not source:
             save(out, result)
         else:
@@ -317,6 +319,7 @@ def correct_datasets(
     report, table, comparisons, channels, qc_records = (batch[k] for k in
         ("report", "table", "comparisons", "channels", "qc_records"))
     if output:
+        begin_save()
         from . import __version__
         from tempfile import TemporaryDirectory
 
