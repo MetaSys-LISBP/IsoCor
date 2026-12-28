@@ -8,9 +8,11 @@ author='Pierre Millard'
 copyright='2026, '+author
 release=isocor.__version__
 version=release
-extensions=['sphinx.ext.autodoc','sphinx.ext.mathjax','sphinx.ext.viewcode','sphinx.ext.napoleon','sphinxarg.ext']
+extensions=['sphinx.ext.autodoc','sphinx.ext.mathjax','sphinx.ext.viewcode','sphinx.ext.napoleon','sphinxarg.ext','nbsphinx']
 master_doc='index'
-exclude_patterns=['_build','**/.ipynb_checkpoints','showcase_isocor.ipynb']
+# Display the saved results without executing the publication analyses.
+nbsphinx_execute='never'
+exclude_patterns=['_build','**/.ipynb_checkpoints']
 html_theme='sphinx_rtd_theme'
 html_static_path=['_static']
 html_title='IsoCor '+release
