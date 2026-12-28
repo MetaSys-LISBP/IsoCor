@@ -41,7 +41,7 @@ In the activated environment, type::
    :width: 100%
 
    Main window when IsoCor starts. The controls adapt to the measurements
-   loaded; only the relevant settings are displayed. Hover over a control
+   loaded. Only the relevant settings are displayed. Hover over a control
    to display its tooltip. Window appearance depends on the operating system.
 
 What files do I need?
@@ -55,7 +55,7 @@ information (see :doc:`definitions` for the terminology):
   For MS/MS, also ask for the product ion and whether the precursor was
   selected at a specific mass or all precursor masses were transmitted.
 * The elemental formula and charge of each measured precursor ion and, if
-  applicable, each product ion; the correspondence of atoms retained in
+  applicable, each product ion, and the correspondence of atoms retained in
   the fragments if several fragments measure different positions.
 * The mass resolution of the acquisition and, for selected-precursor
   MS/MS, the isolation settings. If known, ask for the actual m/z limits
@@ -73,7 +73,7 @@ correction. You do not need to list the theoretical isotope masses by hand.
 
 .. tip:: If the method file is not available, see :ref:`build_method` for
    how to create it with the Method editor. If you have an existing
-   Metabolites.dat file, select it as your method; there is no need to
+   Metabolites.dat file, select it as your method. There is no need to
    rename or convert it.
 
 .. _first_correction:
@@ -86,7 +86,7 @@ creates a new IsoCor_examples folder containing the examples. Alternatively
 :download:`download and extract the example files <_static/IsoCor_examples.zip>`.
 See :doc:`examples` for the complete collection. Here we use
 ``MS/Single_13C_low_resolution``. The ion contains two carbon atoms and
-one nitrogen atom; three nominal peaks (M+0, M+1 and M+2) were simulated
+one nitrogen atom. Three measured mass fractions (M+0, M+1 and M+2) were simulated
 using 99% ¹³C tracer purity and natural isotopic abundances. The corrected
 fractions are known.
 
@@ -96,7 +96,7 @@ fractions are known.
    ``Method.dat`` and indicates that the measurements are MS data.
 2. In **Isotopic tracer(s)** select ¹³C. Enter 0.01 for ¹²C and 0.99 for ¹³C,
    and check **Correct natural abundance**. These options concern the
-   tracer element; other elements are corrected automatically.
+   tracer element. Other elements are corrected automatically.
 3. Set **Resolution** to **Low**. As the experiment is MS at nominal mass
    resolution, no precursor selection or instrument model is needed.
    Alternatively, apply all these settings at once using
@@ -116,7 +116,7 @@ fractions are known.
 5. Select **Correction > Check measurements**. IsoCor attempts the
    correction and reports its findings without saving results. Correct any
    errors before continuing. A warning about an unresolved distribution
-   means that the data do not determine every isotopic fraction; it does
+   means that the data do not determine every isotopic fraction. It does
    not necessarily mean that the measurements are erroneous.
 6. Click **Process**. The moving bar at the bottom of the window shows
    that IsoCor is working. The counter shows how many items in the current
@@ -148,8 +148,10 @@ fractions are known.
    ``precursor/enrichment/13C`` is 0.65, i.e. 65% of the carbon atoms
    originate from the tracer. Compare with ``Reference/Results.tsv``.
 
-.. note:: The result also contains marginal distributions and enrichments.
-   Do not add all rows into a single distribution. See :doc:`outputs`
+.. note:: The result also contains other quantities, including mean enrichments.
+   In multiple-isotope labeling experiments the individual-tracer
+   distributions (marginal fractions) and joint distributions may both
+   be present. Do not add all rows into a single distribution. See :doc:`outputs`
    to learn which rows to use for each biological question.
 
 8. Open Measurements_QC.html in your browser. Review the measured and
@@ -157,7 +159,8 @@ fractions are known.
    fractions (see :ref:`quality_control_report`).
 
 You can now follow :doc:`own_data` to prepare and correct your own files.
-The same workflow is used for single and multiple tracers, MS and MS/MS.
+The same workflow is used for MS and MS/MS in single- and
+multiple-isotope labeling experiments.
 Choose the tutorial corresponding to your acquisition (:doc:`tutorials`).
 
 Menus and main controls
@@ -198,7 +201,7 @@ or a file with a custom name. It is not necessary to store the method in
 IsoCor's personal database folder. **Select isotope table…** and
 **Select derivative table (optional)…** independently override the
 corresponding files. You only need a derivative table when a named
-non-labelable moiety is used. **Show active files…** shows the actual paths;
+non-labelable moiety is used. **Show active files…** shows the actual paths.
 **Reset file selections** restores automatic discovery. You can open the
 isotope or method location from this menu. See :ref:`database_files` for
 lookup order.
@@ -218,7 +221,7 @@ Correction
   See :ref:`build_method` for the complete tutorial.
 * **Load correction settings…** / **Save correction settings…** reuse tracer,
   purity and the selected dataset's analyser settings. The files are independent of samples and
-  methods; file-specific resolution settings take precedence.
+  methods. File-specific resolution settings take precedence.
 * **Generate measurements template** is a shortcut for batch generation.
   The Method editor also generates and exports these lists. It calculates the theoretical mass
   channels from the method, tracers and resolution. It can generate
@@ -251,4 +254,4 @@ The same correction workflows are available from the command line and
 Python. Use ``isocorcli`` for single- and multiple-isotope labeling,
 MS and MS/MS correction, and theoretical measurements templates
 (:doc:`cli`). Use :doc:`library_doc` to call the corrections directly
-from Python. Existing IsoCor v2 files and calls remain supported.
+from Python. Existing single-tracer MS files and Python calls remain supported.

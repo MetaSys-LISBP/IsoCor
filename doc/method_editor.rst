@@ -32,7 +32,7 @@ measurements and what remains undetermined.
    :alt: Empty method editor showing the method file, measured ion, correction settings, measurements and results panels.
    :width: 100%
 
-   Method editor. The upper panel concerns the definition of the method;
+   Method editor. The upper panel concerns the definition of the method, while
    the lower panels concern the test measurements and results.
 
 .. _editor_example:
@@ -44,7 +44,7 @@ Consider the hypothetical ion X (formula C2N, charge +1).
 We wish to quantify its ¹³C and ¹⁵N isotopologues by MS/MS with nominal
 mass selection of the precursor and product. Choose a fragment F of
 formula C2 (charge +1) which retains both carbons and loses nitrogen.
-No actual analyte is implied by these formulas; they illustrate the
+No actual analyte is implied by these formulas. They illustrate the
 isotope information provided by this particular atom mapping.
 
 In this example, a singly labeled precursor can have a label on carbon
@@ -72,7 +72,7 @@ In the fragment fields enter the name F, product formula C2,
 charge 1 and retained atoms C1,C2 (equivalently, C1-2). The atom IDs refer to the atoms of
 the precursor (see :ref:`atom_mapping`). Use the same numbering
 convention for all fragments of a given precursor. For MS simply
-choose **MS**; the fragment fields are not needed. For a method
+choose **MS**. The fragment fields are not needed. For a method
 measuring product spectra without selection of precursor isotopologues,
 choose **MS/MS · all precursors**.
 
@@ -99,7 +99,7 @@ accessible tracer atom has a 50% independent probability of being labeled.
 The actual tracer purity, natural abundance and acquisition settings are
 used to compute the areas. These values are not experimental
 measurements and do not independently validate your atom mapping. In exact-mass acquisitions the
-channels are displayed in m/z; in nominal acquisitions they are
+channels are displayed in m/z. In nominal acquisitions they are
 displayed as M+k, with theoretical constituent masses in the m/z column.
 Use the horizontal scrollbar if several masses share a channel.
 For selected precursors the TSV also contains theoretical precursor m/z
@@ -157,10 +157,10 @@ The relevant transitions and areas are shown below.
 Click an area cell to edit it. Press Enter or Tab to advance,
 or copy the column of areas from a spreadsheet, click the first
 area cell and paste (Ctrl+V or Command+V). Always verify the order of
-channels before pasting. Fill in every area for this test; enter zero
+channels before pasting. Fill in every area for this test, entering zero
 only for an actual measured zero. At least one area in every group
 must be positive. The method editor is intended for complete test
-templates; for missing peaks, custom isolation limits or independently
+templates. For missing peaks, custom isolation limits or independently
 calibrated groups, prepare a measurements file and use the main
 correction or the Python/command-line interfaces. To evaluate several
 separately acquired datasets together, use :ref:`tutorial_joint`.
@@ -171,10 +171,10 @@ mass channels are retained. Click **Test correction** again with the
 new settings. A new list is needed when changing the tracer identities,
 ion definition or acquisition settings that can change the channels.
 The editor displays corrected fractions in
-**Results**. For this simulated dataset all six joint precursor fractions
+**Results**. For this simulated dataset all six joint precursor isotopologue fractions
 are determined, including the two different species contributing to
 the M+1 precursor. The fraction of precursor with ¹³C=1 and ¹⁵N=0
-is approximately 0.2222 (8/36); for ¹³C=0 and ¹⁵N=1 it is 0.0556
+is approximately 0.2222 (8/36). For ¹³C=0 and ¹⁵N=1 it is 0.0556
 (2/36). The precursor mean enrichments are 0.6667 for carbon and
 0.5556 for nitrogen.
 
@@ -212,9 +212,9 @@ For comparison, load the Method.dat from
 ``MS/Multiple_13C_15N_low_resolution``, select X and **MS**,
 retain the same tracer settings and use low resolution. Generate the
 template, enter the four areas from its Measurements.tsv and test again.
-Several different isotope compositions can account for the observed
-areas. For example, the carbon-only and nitrogen-only singly labeled
-species cannot be determined separately.
+Several different labeling distributions can account for the measured
+mass fractions. For example, the two singly labeled tracer
+isotopologues cannot be quantified separately.
 
 .. figure:: _static/editor_ranges.png
    :alt: Fraction ranges showing compatible intervals for unresolved dual-tracer nominal MS fractions.
@@ -259,7 +259,7 @@ when a file has been loaded. The editor prevents case-insensitive
 duplicate metabolite names, conflicting definitions and overwriting a
 method changed externally since it was loaded. The save operation
 requires confirmation. A successful correction with unresolved fractions
-can be saved; it is the user's responsibility to check that the
+can be saved. It is the user's responsibility to check that the
 quantities of biological interest can be determined.
 
 To correct your actual dataset, return to the main window and select
@@ -275,11 +275,11 @@ Updating a method that already exists
    **Add metabolite**. To modify an existing one, choose it and edit the
    fields. A fragment-containing method does not specify whether Q1 was
    selected for a particular experiment, so check the **Acquisition**
-   selector after loading the entry; choose selected precursors if needed.
+   selector after loading the entry. Choose selected precursors if needed.
 3. For several product ions of the same precursor, use **Add fragment**,
    select a fragment and enter its properties. To delete one, select it
    and use **Remove fragment**. The precursor formula and charge are
-   common to all fragments; each product has its own identity and atom map.
+   common to all fragments. Each product has its own identity and atom map.
    For a different ion form of the same molecule used in a separate
    dataset, enter the common identifier in **Shared molecule ID**
    and verify all atom mappings (see :ref:`joint_consistency`).
@@ -289,7 +289,7 @@ Updating a method that already exists
    purity or natural-abundance options only require retesting.
 5. Click **Save changes…** for an existing metabolite or **Append
    metabolite…** for a new one. To remove an entire metabolite and its
-   fragments, select it and use **Remove metabolite…**; confirm the
+   fragments, select it and use **Remove metabolite…** and confirm the
    deletion. This does not require a test correction.
 
 .. figure:: _static/editor_multiple_fragments.png
@@ -330,5 +330,5 @@ the channel list, in which case regenerate it and check the new areas.
 
 If a fit is approximate or partial, the editor displays a warning.
 Inspect the data and the fraction ranges before accepting the definition.
-A save confirmation includes the warning; the correction does not itself
+A save confirmation includes the warning. The correction does not itself
 prove that the fragmentation assignment is correct.

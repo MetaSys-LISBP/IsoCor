@@ -36,11 +36,11 @@ Natural abundance of the tracer element
 Naturally occurring isotopes of non-tracer elements and of additional
 non-labelable atoms are always corrected. The check box determines
 whether the natural abundances of the isotopes of the tracer element
-at *unlabeled accessible sites* are also corrected.
+at *labelable sites not originating from the tracer* are also corrected.
 
-For a ¹³C-labeling experiment, with this option checked, an unlabeled
-carbon has its natural probability of being ¹³C. Without the option,
-an unlabeled carbon is modeled as ¹²C. Use the option when the
+For a ¹³C-labeling experiment, with this option checked, a carbon not
+derived from the tracer has its natural probability of being ¹³C.
+Without the option, it is modeled as ¹²C. Use the option when the
 unlabeled positions in the substrate follow natural abundance (e.g.
 a mixture of a uniformly labeled substrate and its unlabeled
 counterpart). For a substrate containing deliberately depleted
@@ -58,8 +58,9 @@ settings for each tracer in multiple-labeling experiments.
 Resolution of the MS analyser
 =============================
 
-The resolution of the MS analyser determines the isotopic species
-that contribute to each measured peak. For example, ¹³C and ¹⁵N
+The resolution of the MS analyser determines which isotopic species
+can be resolved and thus which contribute to each measured mass
+fraction or transition. For example, ¹³C and ¹⁵N
 produce mass increments of approximately 1.003355 and 0.997035 Da.
 At low resolution their contributions are grouped in the M+1
 peak. At high resolution they may be distinguished. For an ion with
@@ -114,7 +115,7 @@ resolution controls.
 
 For a high-resolution example, see :ref:`tutorial_ms_multiple`. The
 same visibility rules apply to the correction controls in the Method
-editor. A method can supply its own resolution settings; these override
+editor. A method can supply its own resolution settings. These override
 the global controls. Save and load the correction settings using the
 **Correction** menu if several datasets were acquired and labeled
 under the same conditions. The settings file stores the shared tracer

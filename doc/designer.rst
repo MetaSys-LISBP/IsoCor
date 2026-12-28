@@ -67,8 +67,8 @@ rows and clears the combination field.
 Under **Objectives and simulations**, keep **Joint precursor fractions**
 and enter ``1+2`` in the combination field. Click **Evaluate acquisitions**.
 No measured areas are needed. Read the numerator in **Determined** as the
-number of requested quantities that can be determined separately in
-each of the three simulated populations.
+number of requested isotopic quantities that can be uniquely
+determined for all three simulated labeling distributions.
 
 .. image:: _static/designer_options.png
    :alt: Selecting joint fractions and combining the first two acquisitions.
@@ -76,14 +76,17 @@ each of the three simulated populations.
 .. image:: _static/designer_results.png
    :alt: Comparison showing two, zero, six and six determined fractions for A1, A2, A3 and A1 plus A2.
 
-For X there are six combinations of zero, one or two incorporated
-carbon tracers and zero or one nitrogen tracer.
+For X there are six joint tracer isotopologues, corresponding to
+zero, one or two tracer-derived carbon atoms and zero or one
+tracer-derived nitrogen atom.
 
 * A1 determines two individual fractions. Only M+0 and M+3 contain a
-  single combination. The four nominal sums are all measurable.
-* A2 determines the carbon distribution. Every carbon count is
+  single tracer isotopologue. The four measured mass fractions give
+  the sums of tracer isotopologue fractions at each nominal mass.
+* A2 determines the ¹³C isotopologue distribution irrespective of
+  nitrogen labeling. Every carbon count is
   compatible with either nitrogen count, including zero carbon labels.
-  None of the six joint precursor fractions is determined.
+  None of the six joint precursor isotopologue fractions is determined.
 * A3 determines all six. If the precursor has k labels and F has j,
   then j are carbon labels and k minus j are nitrogen labels.
 * A1 + A2 also determines all six. For instance, subtract the M+0
@@ -151,9 +154,9 @@ How reliable is a proposed design?
 
 Use the selector above the results to inspect each design.
 **Identifiability** tests one population with independent 50% labeling
-and two different mixtures of label states. The latter are drawn from
+and two different labeling distributions. The latter are drawn from
 symmetric Dirichlet distributions with parameters 1 and 2, using the
-specified random seed. The same populations are used across designs.
+specified random seed. The same labeling distributions are used across designs.
 Every candidate fragment contributes to the common partition of atom
 positions. If the state space is too large, compare fewer fragments at
 a time. The standard state and matrix limits apply.
@@ -172,7 +175,7 @@ independent lognormal factor with mean one and the specified CV.
 It corrects each simulated dataset. **Robustness** reports the number
 of usable estimates, their mean and sample standard deviation (SD),
 and the root mean square error (RMSE) relative to the simulated value.
-An RMSE of 0.02 corresponds to two percentage points. Examine the number
+Examine the number
 of estimates and failed or partial fits before interpreting these values.
 This noise model excludes detection limits, correlated errors, chemical
 interference from other compounds and systematic errors in calibration.

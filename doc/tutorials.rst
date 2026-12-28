@@ -124,23 +124,23 @@ Using C2N and ¹³C and ¹⁵N tracers, six joint isotopologues are possible.
 
 Select ¹³C in the tracer panel, click **+ Add tracer** and select ¹⁵N.
 Each isotope has its own purity and natural-abundance option. The
-table above describes the composition of the simulated population,
-not the measured areas.
+table above describes the joint tracer isotopologue distribution
+used for the simulation, not the measured mass fractions.
 
 First correct ``MS/Multiple_13C_15N_low_resolution_ideal``, with pure tracers
 and the light-isotope background. Four peaks are measured.
 The M+1 peak combines the ¹³C1 ¹⁵N0 and ¹³C0 ¹⁵N1 isotopologues.
 IsoCor recovers their sum (10/36) but cannot quantify the two
-fractions individually. The M+0 and M+3 fractions are identified.
+fractions individually. Only the joint precursor isotopologue fractions corresponding to M+0
+and M+3 are uniquely determined.
 
 Next correct ``MS/Multiple_13C_15N_low_resolution`` with the natural background
 and impure tracers. The same four peaks are measured, but isotope
 impurities and natural abundance affect the contributions of C and
-N differently. Even the corrected nominal sums may be ambiguous.
-For example M+1 lies between approximately 0.2763 and 0.2792.
-IsoCor leaves its fraction empty and the optional bounds describe
-the accessible interval. In the main window the corrected fraction
-is left empty rather than set to an arbitrary value. The editor
+N differently. Even sums of corrected isotopologue fractions with the same nominal
+mass may be ambiguous. For example, the sum corresponding to M+1 can
+range from approximately 0.2763 to 0.2792. IsoCor leaves its fraction
+empty, and the optional bounds describe the compatible range. The editor
 can display these ranges (see :ref:`editor_example`).
 
 .. figure:: _static/check_measurements.png
@@ -152,7 +152,7 @@ can display these ranges (see :ref:`editor_example`).
 
 Finally correct ``MS/Multiple_13C_15N_high_resolution``. At constant resolving
 power 100 000 the tracer targets are separated. IsoCor retrieves
-the six joint fractions and calculates mean enrichments of 0.6667
+the six joint tracer isotopologue fractions and calculates mean enrichments of 0.6667
 for ¹³C and 0.5556 for ¹⁵N. The measurements file contains **mz**
 instead of the nominal index. IsoCor associates the integrated
 m/z with the theoretical isotope targets.
@@ -161,8 +161,10 @@ Use the ¹³C and ¹⁵N purities 99% and 99.5%, respectively, and check
 natural abundance for both. Set MS ion to **High**, **Constant**,
 100000. In the results, select the six rows starting with
 ``precursor/13C=`` and also containing ``15N=``. These form
-the corrected joint distribution. The marginal fractions and mean
-enrichments are additional summaries, not additional isotopologues.
+the corrected joint distribution. The individual-tracer distributions
+(called marginal in the results) and mean enrichments summarize
+different aspects of the same labeling distribution. Do not sum these
+quantities with the joint isotopologue fractions.
 
 .. figure:: _static/ms_dual.png
    :alt: Intact high-resolution MS with carbon and nitrogen tracers.
@@ -170,17 +172,17 @@ enrichments are additional summaries, not additional isotopologues.
 
    Both tracers have been added to the Isotopic tracer(s) panel.
    The measurements file uses integrated m/z rather than the
-   nominal isotopologue index.
+   nominal mass increment.
 
 .. _tutorial_all:
 
 MS/MS with all precursor masses transmitted
 ===========================================
 
-If all isotopic species of the precursor are transmitted, fragmented
-and quantified as product ions, the isotope distribution of each
-product reflects the labels retained by that fragment. Labels lost
-during fragmentation are not directly measured.
+If all precursor masses are transmitted and the ions fragmented,
+the product mass fractions contain information on tracer incorporation
+into the retained atoms. Tracer-derived atoms lost during fragmentation
+are not directly measured.
 
 .. _tutorial_all_single:
 
@@ -225,7 +227,7 @@ Multiple tracers
 First load ``MSMS_all_precursors/Multiple_13C_15N_low_resolution``.
 Use 99% ¹³C and 99.5% ¹⁵N and correct their natural abundances.
 Choose low product resolution. With C1 and N1 retained, four
-product isotope compositions are possible but there are only
+joint product tracer isotopologues are possible, but there are only
 three nominal product peaks. In particular, the carbon-labeled
 and nitrogen-labeled products both contribute to M+1.
 
@@ -238,14 +240,14 @@ and nitrogen-labeled products both contribute to M+1.
 
 In ``MSMS_all_precursors/Multiple_13C_15N_high_resolution``, fragment F retains C1 and N1 from
 the C2N precursor. The product analyser resolves ¹³C and ¹⁵N.
-The product distribution is identified (mean enrichments 0.7222
+The joint product isotopologue distribution is identified (mean enrichments 0.7222
 and 0.5556, respectively). The precursor contains only one
 nitrogen atom, which is retained in F, so its nitrogen enrichment
 is also identifiable. The precursor carbon enrichment is ambiguous,
 because its second carbon is lost. Select high constant product
 resolution 100000 and compare the results with the nominal
-acquisition. Four resolved product isotope targets are measured;
-the corrected joint product fractions are 4/36, 6/36, 12/36 and
+acquisition. Four resolved product peaks are measured.
+The corrected joint product isotopologue fractions are 4/36, 6/36, 12/36 and
 14/36 (in order of increasing C and then N count).
 
 .. figure:: _static/all_dual.png
@@ -292,7 +294,7 @@ Single tracer
 -------------
 
 Correct ``MSMS_selected_precursors/Single_13C_low_resolution``. This example contains
-the same precursor, fragment and intended population as
+the same precursor, fragment and labeling distribution as
 MSMS_all_precursors/Single_13C_low_resolution, with selection of the nominal precursor channels.
 For example, the precursor M+1 to product M+1 measured transition
 corresponds to a product with shift +1 and a loss with shift 0.
@@ -357,24 +359,24 @@ Multiple tracers
 ----------------
 
 In ``MSMS_selected_precursors/Multiple_13C_15N_low_resolution``, the product retains both
-carbons and loses nitrogen. Both analysers use nominal mass classes.
+carbons and loses nitrogen. Both analysers measure nominal mass increments.
 With ideal tracers for a precursor shift of +1, a product shift
 of +1 indicates label on a carbon while a product shift of 0
 indicates label on nitrogen.
 
 In the complete example, natural isotopes and impure tracers
 also contribute to the signals. The joint correction retrieves
-all six precursor fractions (the same fractions as
+all six joint precursor tracer isotopologue fractions (the same values as
 in MS/Multiple_13C_15N_high_resolution). This illustrates that fragmentation can add
 isotopic information even without high mass resolution, when the
 atom map and the measured transitions distinguish the labels.
 
 Load the data and its settings (99% ¹³C, 99.5% ¹⁵N, natural
 abundance correction for both, Low for both analysers).
-Inspect the six joint precursor fractions and the transition
-fractions. A product with no nitrogen cannot directly report
-nitrogen labeling; the joint precursor/product measurements
-supply this information.
+Inspect the six joint precursor isotopologue fractions and the
+precursor-product transition fractions. A product with no nitrogen
+cannot itself report nitrogen labeling. The combination of precursor
+and product mass shifts supplies this information.
 
 .. figure:: _static/selected_dual.png
    :alt: Carbon and nitrogen tracer correction with nominal precursor and product channels.
@@ -391,7 +393,7 @@ structure and the product analyser measures nominal mass increments.
 The product contains C1 and N1. The precursor's ¹⁵N count and
 the product's total increment allow the carbon label in the
 fragment to be inferred. For this simulated acquisition all eight
-positional states defined by C1, C2 and N1 are identifiable.
+labeling states defined by C1, C2 and N1 are identifiable.
 The precursor and product enrichments correspond to the same
 population used in the other MS/MS examples. Load Settings.json
 or select both tracers as above, high constant Q1 resolution
@@ -404,8 +406,10 @@ or select both tracers as above, high constant Q1 resolution
 Repeat using ``MSMS_selected_precursors/Multiple_13C_15N_high_Q1_high_product``
 with both resolving powers 100000. Both precursor and product
 channels now use m/z. Compare the joint precursor and product
-fractions. High resolution in both analysers is not necessary to
+isotopologue fractions. High resolution in both analysers is not necessary to
 identify these particular isotope counts in the simulated design.
+For the analytical correction matrix underlying this example and the
+comparison with full precursor transmission, see :ref:`worked_msms_matrix`.
 
 .. figure:: _static/selected_dual_high.png
    :alt: Multiple-tracer MS/MS with high resolution for both precursor and product.
@@ -423,7 +427,7 @@ natural abundances are corrected.
 
 The fragment Ala44 retains two of the three carbons and the nitrogen.
 The corrected precursor enrichments are approximately 0.3547 (¹³C)
-and 0.4615 (¹⁵N); product enrichments are 0.3974 and 0.4615.
+and 0.4615 (¹⁵N). Product enrichments are 0.3974 and 0.4615.
 The nitrogen count is retained by the fragment, whereas the two
 fractions of carbon atoms describe different moieties.
 
@@ -444,9 +448,9 @@ to other precursor channels is unknown. Inspect the group column in Measurements
 ensure different precursor spectra have different group names.
 Use the ideal tracer settings (pure tracers, natural-abundance
 correction of tracer elements unchecked) supplied in Settings.json.
-IsoCor reports conditional
-fractions where identifiable and withholds the unconditional
-isotopologue fractions.
+IsoCor reports conditional product isotopologue fractions where they can be
+uniquely determined, without reporting an overall precursor
+isotopologue distribution that the measurements cannot establish.
 
 .. figure:: _static/separate_spectra.png
    :alt: Independent normalized spectra for several nominal precursor channels.
@@ -464,14 +468,14 @@ Incomplete measurements
 
 In ``MS/Multiple_13C_15N_high_resolution_missing_peaks`` two of the six high-resolution tracer
 targets are not measured. Their areas are empty. Although this
-method could distinguish the six target species, the actual
+method could distinguish the six tracer isotopologues, the actual
 set of measurements provides insufficient information to determine
 the complete distribution. IsoCor reports ambiguity and optional
 bounds. A missing peak is not assumed to be zero.
 
 Use the same settings as in the complete resolved dual-tracer
 MS example. Two area cells are blank. Use Check measurements to
-see that the distribution is not complete; the corrected fractions
+see that the distribution is not complete. The corrected fractions
 not determined by the available areas remain empty.
 
 .. figure:: _static/missing_peaks.png
@@ -502,7 +506,7 @@ MS with a metabolite database
 -----------------------------
 
 The ``MS/Single_13C_fumarate_low_resolution`` directory contains fumarate measurements and the
-associated databases. Load Measurements.tsv; IsoCor discovers
+associated databases. Load Measurements.tsv. IsoCor discovers
 Metabolites.dat beside it (or select it explicitly using Method…) and use pure ¹³C with natural abundance correction
 of the tracer unchecked, at low resolution. The five corrected
 isotopologue fractions are approximately 0.4117, 0.2565, 0.1352,
@@ -557,7 +561,7 @@ Example 1: resolved MS with two tracers
    identifiers.
 4. Open the generated TSV in a spreadsheet. In the ``mz`` column,
    keep the theoretical target m/z or provide the actual integrated peak m/z
-   matching that target; specify the integration interval instead if the
+   matching that target. Specify the integration interval instead if the
    actual window differs. Enter the sample name and its measured areas.
    Repeat the rows for every sample. When peaks overlap, use the single
    combined channel listed by IsoCor rather than duplicate its area.
@@ -572,7 +576,7 @@ Select Method.dat from
 load its Settings.json and set the product resolution to Low.
 Choose **Correction > Generate measurements template > Selected
 precursor masses**. The resulting list has six transitions for
-fragment F; for each the nominal precursor and product increments
+fragment F. For each, the nominal precursor and product increments
 and theoretical constituent masses are given. It can be compared with
 Reference/Template.tsv in the example.
 
@@ -583,8 +587,8 @@ Reference/Template.tsv in the example.
    The log reports the number of theoretical channels saved and
    the destination of the template.
 
-For all-precursor MS/MS choose **MS or all precursor masses** instead;
-the precursor columns need not specify a selected precursor. For
+For all-precursor MS/MS choose **MS or all precursor masses** instead.
+The precursor columns need not specify a selected precursor. For
 high-resolution selected Q1 designs, when no selected-precursor file
 is loaded, the main window does not show the Q1 controls: set the
 precursor-specific parameters in Method.dat, use the Method editor
@@ -594,8 +598,8 @@ MS/MS acquisition can be handled by generating separate templates
 and combining the applicable rows. Confirm the actual isolation
 and integration limits with the acquisition method.
 
-The template contains tracer targets with nonzero predicted response;
-it does not enumerate every natural-abundance satellite. A method
+The template contains tracer targets with nonzero predicted response.
+It does not enumerate every natural-abundance satellite. A method
 might require additional measurements or different windows. The
 :ref:`build_method` tutorial describes how to test the information
 that can be retrieved from the chosen channels.
@@ -623,19 +627,19 @@ both stages, and known response differences between the transitions
 Load Measurements.tsv and its Settings.json (ideal ¹³C and ¹⁵N
 tracers, low nominal resolution). The actual intervals specified
 in the measurements define the rectangular transmission and
-integration regions; no nominal index or theoretical m/z assignment
+integration regions. No nominal index or theoretical m/z assignment
 is required for those rows. The areas in the calibrated group are
-proportional to the amount of the isotopic species times their
+proportional to the abundance of the contributing isotopic species times their
 known response factor. Both precursors and products are assigned as
 part of the correction, and the known factors are accounted for.
 
-Process the file and verify that the six joint precursor fractions
+Process the file and verify that the six joint precursor isotopologue fractions
 are approximately 0.0278, 0.0556, 0.2222, 0.2778, 0.1944 and 0.2222
 in the order (0,0), (0,1), (1,0), (1,1), (2,0), (2,1) of ¹³C and
 ¹⁵N counts. The response factors are experimental input, not
 estimated from the peak areas. An omitted factor means a response
 of one. Use that assumption only when the relative responses are
-comparable; do not infer common calibrations from independent spectra.
+comparable. Do not infer common calibrations from independent spectra.
 
 The numerical limits in this example are illustrative. Obtain the
 actual acquisition and integration limits for your instrument rather
@@ -675,8 +679,8 @@ table is active (Databases > Show active files), and load Settings.json.
 The tracer is pure ¹³C and its natural-abundance option is off.
 The natural abundance of the reagent carbon is nevertheless
 corrected. There are signals at M+3 of the precursor and M+2
-of the product, even though neither can incorporate three or
-two tracer-origin carbons, respectively.
+of the product, even though neither can contain three or
+two tracer-derived carbon atoms, respectively.
 
 After correction, the precursor tracer fractions are 0.1, 0.5
 and 0.4 (0 to 2 tracer atoms) and the fragment fractions are
@@ -705,10 +709,10 @@ and their natural abundances are corrected.
    uniquely. Open the metabolite entry and inspect the unresolved
    fractions. The reference report also displays feasible ranges
    (generated with the CLI --bounds option, or bounds=True in Python).
-   These ranges are not measurement uncertainty; routine single-file
+   These ranges are not experimental confidence intervals. Routine single-file
    GUI correction does not calculate the optional ranges.
 4. Glutamate in Labeling 2 has a deliberately inconsistent spectrum.
-   The corrected distribution is mathematically identified under the
+   The corrected distribution is mathematically identifiable under the
    model, but the measured and reconstructed signals differ substantially.
    Inspect the peak-level residuals. Changing the review threshold
    filters the report without changing the corrected results.

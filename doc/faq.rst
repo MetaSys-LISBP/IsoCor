@@ -9,10 +9,10 @@ Getting started
 What does IsoCor correct?
 -------------------------
 
-The measured isotope distribution includes both labeling from the
-isotopic tracer and the contributions of naturally occurring isotopes
-and impurities of the tracer. IsoCor estimates the distribution of
-incorporated tracer atoms from the integrated signals. It does not
+The measured mass fractions contain information on tracer
+incorporation, together with contributions from naturally occurring
+isotopes and tracer impurities. IsoCor corrects these contributions to
+calculate the tracer isotopologue distributions and mean enrichments. It does not
 correct for instrument drift, quantify the total concentration of
 metabolites, or infer metabolic fluxes. See :doc:`theory`.
 
@@ -115,7 +115,7 @@ Preparing measurements
 How do I know if I have MS or MS/MS data?
 -----------------------------------------
 
-In MS the isotope distribution of an intact ion is measured.
+In MS the mass fractions of an intact ion are measured.
 In MS/MS a precursor is fragmented and a product ion is measured.
 Ask the analytical platform whether all precursor masses were
 transmitted together, or a particular precursor mass (or isolation
@@ -139,7 +139,7 @@ Do I need to calculate the m/z of all isotopologues myself?
 No. IsoCor calculates monoisotopic and theoretical target masses
 from the ion formula, charge, isotope table and tracer(s).
 Select Correction > Generate measurements template to generate
-a list of masses or transitions; fill it with the integrated areas
+a list of masses or transitions. Fill it with the integrated areas
 for your samples. See :ref:`tutorial_templates`. The reference m/z
 of an Orbitrap or FT-ICR setting is an instrument parameter, not
 the calculated monoisotopic m/z of a particular ion.
@@ -151,8 +151,8 @@ For the general method-based format, leave the area blank or omit
 the row if it was not measured. Enter zero only if a zero area
 was measured. A missing measurement reduces the information available
 for correction and can leave some corrected fractions unresolved.
-The established single-tracer MS format requires a complete cluster;
-use the method-based format for incomplete clusters.
+The established single-tracer MS format requires a complete cluster.
+Use the method-based format for incomplete clusters.
 
 Why does IsoCor refuse my measurements file?
 --------------------------------------------
@@ -163,7 +163,7 @@ the method, and verify that areas are finite, nonnegative numbers.
 Reference population files and method files are not measurements,
 and Excel workbooks cannot be loaded directly. For a newly generated
 blank template, enter the sample names and measured areas first.
-The error message indicates the problem; see :doc:`input_files`.
+The error message indicates the problem. See :doc:`input_files`.
 
 How should I specify the mass resolution?
 -----------------------------------------
@@ -184,8 +184,8 @@ For method-based measurements, provide the integrated m/z and
 the resolving power if the species are resolved. IsoCor calculates
 theoretical target masses from the formula, charge and tracers.
 For overlapping peaks provide one integrated channel (e.g. a
-nominal index or explicit m/z limits). Do not assign the same
-peak to multiple tracer species.
+nominal index or explicit m/z limits). Do not duplicate the area of a peak that contains several
+isotopologues.
 
 Correction options
 ==================
@@ -231,10 +231,11 @@ Understanding the results
 What if a result is empty although there is a measured peak?
 ------------------------------------------------------------
 
-A measured area can contain several isotope species. A corrected
-fraction is empty when it cannot be uniquely identified according
-to the model and data. Inspect the identified aggregate quantities
-and optional bounds. See :doc:`identifiability`.
+A measured peak can contain contributions from several isotopic
+species. A corrected fraction is empty when the measurements and
+correction model do not determine it uniquely. Check whether sums
+of isotopologue fractions or mean enrichments can be quantified
+and, where available, inspect the compatible ranges. See :doc:`identifiability`.
 
 Why is the mean enrichment of my fragment different from the precursor?
 -----------------------------------------------------------------------
@@ -245,14 +246,27 @@ that element retained by the ion. If the precursor has three
 carbon atoms and a product has two, the two enrichments need not
 coincide.
 
-What is the difference between a joint fraction and a marginal fraction?
-------------------------------------------------------------------------
+What is the difference between a mass fraction and an isotopologue fraction?
+----------------------------------------------------------------------------
 
-In a ¹³C and ¹⁵N experiment, the fraction with one ¹³C and one ¹⁵N
-is a joint fraction. The fraction with one ¹³C regardless of the
-number of ¹⁵N atoms is a marginal fraction. Both may be useful,
-but only one complete distribution at a time should be summed.
-See :doc:`outputs`.
+Mass fractions are the measured peak areas (or their relative
+abundances). A peak can include contributions from several
+isotopologues because of natural isotope abundance, tracer impurities
+and insufficient mass resolution. Corrected tracer isotopologue fractions
+quantify tracer incorporation. For example, a ¹³C-labeled metabolite
+may have a measured M+1 peak containing naturally occurring ¹⁵N.
+Correction accounts for this contribution. See :doc:`definitions`.
+
+What are joint and individual-tracer isotopologue distributions?
+----------------------------------------------------------------
+
+In a ¹³C and ¹⁵N experiment, the fraction of molecules with one
+tracer-derived carbon and one tracer-derived nitrogen is a joint tracer
+isotopologue fraction. The fraction with one tracer-derived carbon,
+irrespective of nitrogen labeling, is a ¹³C isotopologue fraction
+(called marginal in the results). These answer different biological
+questions. A complete distribution sums to one, so do not sum fractions
+from different distributions. See :doc:`outputs`.
 
 What does unresolved or partial mean? Is my correction wrong?
 -------------------------------------------------------------
@@ -260,10 +274,11 @@ What does unresolved or partial mean? Is my correction wrong?
 These messages indicate that the measurements do not uniquely
 determine all isotope fractions. It is not necessarily a failure
 of the correction. As an example, a low-resolution M+1 peak in
-a dual-labeling experiment can correspond to either isotope.
+a ¹³C/¹⁵N labeling experiment can contain contributions from both
+singly labeled tracer isotopologues.
 Inspect the individual result quantities: sums or enrichments
 may still be determined. The Method editor displays feasible
-ranges; these are not experimental confidence intervals.
+ranges. These are not experimental confidence intervals.
 See :doc:`identifiability`.
 
 How can I speed up correction of a large dataset?
@@ -302,8 +317,8 @@ the relative abundances of precursors generally cannot be inferred.
 Do not place such spectra in a common calibrated group.
 See :ref:`independent_groups`.
 
-The corrected fractions are very different from the measured fractions.
-------------------------------------------------------------------------
+Why are the corrected isotopologue fractions very different from the measured mass fractions?
+---------------------------------------------------------------------------------------------
 
 Check the chemical formulas, tracer purity, tracer natural-abundance
 settings, channel assignments and instrument settings. Incorrect
@@ -371,14 +386,14 @@ I cannot start the graphical user interface
 Check the Python environment and type python -m tkinter.
 If this fails, install Tk in your Python environment.
 If the software raises an exception, keep the traceback.
-Contact us through the GitHub issue tracker with the IsoCor
+Report the issue through the GitHub issue tracker with the IsoCor
 version, operating system, settings and a small reproducible
 example of the problem.
 
 I would like to suggest a feature
 ---------------------------------
 
-Please get in touch with us via
+Please suggest it via
 https://github.com/MetaSys-LISBP/IsoCor/issues.
 
 Joint correction of several datasets
@@ -404,8 +419,8 @@ must still be comparable or known.
 Can I combine different adducts or derivatives of a metabolite?
 ---------------------------------------------------------------
 
-Yes, provided they represent the same labeling population and the
-same labelable tracer sites. Different ion definitions need the same
+Yes, provided they describe the same labeling distribution and the
+same labelable sites. Different ion definitions need the same
 ``molecule_id`` (Shared molecule ID in the Method editor), matching
 metabolite and sample names, and a consistent atom map. A common name
 or an ID does not verify chemical equivalence. Carefully review
@@ -414,8 +429,9 @@ or an ID does not verify chemical equivalence. Carefully review
 Can I combine data from different biological samples or labeling experiments?
 -----------------------------------------------------------------------------
 
-Only if the files contain measurements of the same labeling population
-for each matching sample and metabolite, with the same tracer settings.
+Only measurements of the same sample and metabolite should be
+combined. They must describe the same labeling distribution, with
+consistent tracer settings.
 Use separate sample names for biological replicates and different
 time points, or uncheck **Combine matching samples and metabolites**.
 Different tracer experiments generally require separate corrections.
@@ -465,10 +481,10 @@ Why are there areas in the Method editor before I enter my measurements?
 ========================================================================
 
 These are simulated peak areas generated from a simple illustrative
-population in which each tracer atom has a 50% independent probability
-of being labeled. They allow you to test what information the method
+labeling distribution in which each labelable atom has an independent
+50% probability of originating from the tracer. They allow you to test what information the method
 can determine immediately. You can replace them with your own peak
-areas. Exported measurements templates are always blank; simulated
+areas. Exported measurements templates are always blank. Simulated
 areas are never exported as measurements.
 
 How can I enter retained atoms in a large fragment?

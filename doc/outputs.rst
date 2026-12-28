@@ -26,7 +26,8 @@ applicable).
    * - quantity
      - Type of distribution or summary and the isotope count(s).
    * - fraction
-     - Corrected fraction (0 to 1), empty when the quantity cannot
+     - Corrected tracer isotopologue fraction or mean enrichment (0 to 1),
+       empty when the quantity cannot
        be uniquely determined.
    * - status
      - identified, ambiguous, constraint-limited, or if precursor present.
@@ -49,13 +50,15 @@ C2 fragment F in a simultaneous ¹³C and ¹⁵N experiment.
    * - Quantity
      - Meaning
    * - precursor/13C=1,15N=0
-     - Fraction of precursors containing exactly one incorporated
-       ¹³C and no incorporated ¹⁵N tracer.
+     - Joint precursor isotopologue fraction for one tracer-derived
+       carbon atom and no tracer-derived nitrogen atom.
    * - precursor/M+1
-     - Fraction of precursors with a nominal intended tracer increment
-       of 1, summed over possible tracer compositions.
+     - Sum of corrected precursor isotopologue fractions corresponding
+       to a nominal tracer-derived mass increment of 1. This is not
+       the measured M+1 mass fraction.
    * - precursor/13C=1 marginal
-     - Fraction of precursors with one ¹³C tracer, summing over ¹⁵N counts.
+     - The ¹³C isotopologue fraction for one tracer-derived carbon,
+       irrespective of ¹⁵N labeling (a marginal fraction).
    * - fragment/F/enrichment/13C
      - Mean fraction of fragment carbon atoms originating from the ¹³C tracer.
    * - transition/F/13C=1,15N=0 -> 13C=1,15N=0
@@ -72,9 +75,10 @@ single distribution. An intensity is expressed in the input scale
 (including arbitrary units for normalized data).
 
 See :doc:`identifiability` for the status values. In particular,
-an empty fraction is not zero. The same peak area may contain
-several isotopic species; an ambiguous species must not be assigned
-an arbitrary fraction. The Method editor shows the compatible
+an empty fraction is not zero. A measured mass fraction may contain
+contributions from several isotopic species. A tracer isotopologue
+whose fraction cannot be uniquely determined is not assigned an
+arbitrary value. The Method editor shows the compatible
 fraction ranges directly after a test. The GUI indicates
 which precursor/fragment **joint distributions** are complete,
 partial or unresolved, independently of whether additional
@@ -116,14 +120,14 @@ For example ``/a(C1+1),(C1+0),(N1+1)`` describes the count of
 ¹³C, ¹²C and ¹⁵N in a C2N ion. The isotope designation is relative
 to the rounded abundance-weighted atomic mass of the element.
 If no base InChI was provided, only the isotope-count layer is
-generated. The layer describes intended tracer isotopologues,
+generated. The layer describes tracer isotopologues,
 without natural isotope and impurity contributions.
 
 For joint transition fractions, the product and precursor
 identifiers are separate. A nominal sum or marginal fraction
 may correspond to several isotope compositions. The associated
 identifiers are separated by a vertical bar (|). The isotope
-composition is not a unique positional structure; the extended
+composition is not a unique positional structure. The extended
 layer does not specify the positions of the heavy atoms. An identifier
 can also be associated with an ambiguous candidate whose fraction is
 not determined. Use status and fraction to decide which quantities
@@ -140,11 +144,11 @@ The columns sample, metabolite, derivative, isotopologue and
 isotopic_inchi identify the ion and isotope count. The other
 columns are:
 
-* **area**, the measured peak area;
-* **corrected_area**, the corrected intensity;
+* **area**, the measured peak area,
+* **corrected_area**, the corrected intensity,
 * **isotopologue_fraction**, the relative abundance of the tracer
-  isotopologue;
-* **residuum**, the normalized residual of the correction;
+  isotopologue,
+* **residuum**, the normalized residual of the correction,
 * **mean_enrichment**, the mean fraction of atoms of the tracer
   element originating from the tracer.
 
@@ -167,15 +171,14 @@ the CLI, specify a new results directory. It contains:
    * - File
      - Contents
    * - Comparison.tsv
-     - Number of identified joint precursor fractions (identified out
+     - Number of identified joint precursor isotopologue fractions (identified out
        of total), which precursor mean tracer enrichments can be
        determined, fit type and maximum absolute residual relative
        to its spectrum total, for individual fits and joint fits.
    * - Results.tsv
      - Quantity-level fractions, statuses, bounds when requested
        and isotope-count identifiers. With joint correction, the
-       combined quantities are saved for matching samples and metabolites;
-       unmatched entries are retained individually. With independent
+       combined quantities are saved for matching samples and metabolites. Unmatched entries are retained individually. With independent
        correction, individual quantities are saved for every file.
    * - Channels.tsv
      - Areas, predictions and residuals using the reported fit, with
@@ -195,8 +198,8 @@ the CLI, specify a new results directory. It contains:
 In Results.tsv, the dataset column is Combined for a joint fit and
 D1, D2, etc. for individual fits. Fragment and transition names in
 a combined result are qualified by the acquisition, e.g.
-``fragment/D2/F/13C=1,15N=0``. Precursor fractions refer to the common
-labeling population. If ion forms have distinct InChIs, additional
+``fragment/D2/F/13C=1,15N=0``. Precursor fractions refer to the same
+labeling distribution. If ion forms have distinct InChIs, additional
 isotopic_inchi_Dn fields may identify the corresponding precursor
 species. Absolute intensities across independent scales cannot be
 interpreted as a shared absolute abundance.
@@ -285,7 +288,7 @@ infer peaks that were entirely omitted from the input file.
 Review flags in the context of your analytical method. In particular,
 check peak integration, interference, formula, charge, resolution,
 tracer purity and atom mapping. Before combining datasets, check
-that the ions describe the same molecular labeling population,
+that the ions describe the same labeling distribution,
 with consistent atom numbering (see :ref:`joint_consistency`).
 Even when all residuals are small and all quantities are identified,
 these assumptions must be validated independently.
@@ -293,8 +296,8 @@ these assumptions must be validated independently.
 A correction stopped during input validation will not produce a
 report. In the established MS workflow, individual failed
 corrections are included as uncorrected entries when the run
-continues. The legacy MS output table is unchanged; the HTML
-identifies any fractions that cannot be uniquely supported by
+continues. The single-tracer MS output table retains its established format.
+The HTML report identifies any fractions that cannot be uniquely supported by
 the measurements rather than presenting an arbitrary estimate as
 identified. Keep the numerical results, input files, associated
 method/database copies and report together.
@@ -335,7 +338,7 @@ response group. In the report, **Partial correction** remains a review
 flag even if the excluded spectra were reconstructed separately with
 small residuals. Changing the residual threshold does not hide this flag.
 
-The original classic MS result columns are preserved. For an invalid
+The established single-tracer MS result columns are preserved. For an invalid
 sample, the raw rows are retained with empty corrected values instead of
 assigning areas to the wrong mass increments. Read the log or HTML report
 for the reason.

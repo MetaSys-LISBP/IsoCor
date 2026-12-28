@@ -4,18 +4,18 @@ IsoCor
 .. rubric:: Isotope Correction for mass spectrometry labeling experiments
 
 **IsoCor corrects mass spectrometry (MS) and tandem mass spectrometry
-(MS/MS) data for naturally occurring isotopes and for the isotopic
-purity of the tracers.** It calculates isotopologue distributions and
-mean isotopic enrichments of metabolites and their fragments. It can be
-used in labeling experiments with one or several isotopic tracers (e.g.
-¹³C and ¹⁵N).
+(MS/MS) data for naturally occurring isotopes and, when appropriate,
+tracer impurities.** It can be used at any mass resolution in single-
+and multiple-isotope labeling experiments (e.g. ¹³C and ¹⁵N). It
+calculates tracer isotopologue distributions and mean enrichments of
+metabolites and their fragments.
 
-The isotopic information that can be obtained depends on the ions measured,
-which atoms of the molecule they contain, and the mass resolution of the
-analysers. IsoCor determines which isotopic quantities can be estimated
-from the data, and indicates when the data are insufficient to resolve a
-distribution. This is useful both for processing labeling data and for
-choosing what to measure when developing a new analytical method.
+The isotopic information obtained depends on the tracers, mass resolution
+and, in MS/MS, precursor selection and retained atoms. IsoCor identifies
+which isotopologue fractions and mean enrichments can be uniquely
+quantified, and can calculate compatible ranges for other quantities.
+This helps both to interpret labeling data and to choose what to measure
+when developing a new analytical method.
 
 IsoCor is one of the tools developed at the Toulouse Biotechnology
 Institute for quantitative studies of metabolism. It is open source
@@ -29,7 +29,7 @@ and available under the :doc:`license`.
   precursor masses selected, in single- and multiple-isotope labeling
   experiments.
 * Low- and high-resolution corrections, with independent precursor and
-  product analyser settings; support for resolution and isolation windows
+  product analyser settings, including resolution and isolation windows
   supplied with the measurements.
 * Account for ion charge, derivatization, and the atoms retained in measured
   fragments, including overlapping fragments from the same precursor.
@@ -42,9 +42,9 @@ and available under the :doc:`license`.
   display of identified fractions and compatible ranges.
 * Interactive HTML quality control reports, including fit residuals,
   missing measurements and information that can be uniquely identified.
-* Estimation of joint, marginal and conditional isotopic distributions,
-  mean enrichments and their identifiability; isotopically resolved InChI
-  layers where applicable.
+* Calculation of joint and individual-tracer isotopologue distributions,
+  conditional product distributions, mean enrichments and isotopically
+  resolved InChIs where applicable.
 * Graphical and command-line interfaces and a Python library.
 
 .. rubric:: Where to start?
@@ -86,8 +86,8 @@ and resolution settings before committing to an acquisition. See also
      - :ref:`Single tracer <tutorial_all_single>`
      - :ref:`Multiple tracers <tutorial_all_multiple>`
    * - MS/MS, selected precursors
-     - Joint distributions of precursor and product labels; conditional
-       distributions of product labels for a given precursor.
+     - Joint precursor and product isotopologue distributions, including
+       product distributions conditional on precursor selection.
      - :ref:`Single tracer <tutorial_selected_single>`
      - :ref:`Multiple tracers <tutorial_selected_multiple>`
 

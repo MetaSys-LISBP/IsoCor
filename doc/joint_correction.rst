@@ -17,7 +17,7 @@ The datasets need not have comparable areas. For instance, the signal
 of an intact ion may be much larger than that of its fragment. Each
 dataset has its own acquisition settings and intensity groups. All
 measurements of the same sample and metabolite constrain the same
-underlying tracer-origin population.
+labeling distribution.
 
 .. _joint_consistency:
 
@@ -50,7 +50,7 @@ Before correction, check the following:
   use the same nonempty ``molecule_id`` in the corresponding definitions
   in each method (the **Shared molecule ID** field of the Method editor).
   Retain the same measured metabolite name as well. This ID documents
-  the common molecular population and numbering convention. It does
+  the common molecule and atom numbering convention. It does
   not provide an atom map by itself. Use a separate file for each
   derivative of a given metabolite when combining them.
 
@@ -70,13 +70,13 @@ Example: combine nominal MS and MS/MS
 =====================================
 
 Consider the hypothetical C2N ion used in other tutorials, with two
-tracers (¹³C and ¹⁵N). Its six precursor fractions correspond to
-carbon counts 0, 1 or 2 and nitrogen counts 0 or 1. In MS at nominal
+tracers (¹³C and ¹⁵N). Its six joint precursor isotopologue fractions correspond to
+tracer-derived carbon counts 0, 1 or 2 and nitrogen counts 0 or 1. In MS at nominal
 resolution the M+1 signal contains both the singly ¹³C-labeled and
-singly ¹⁵N-labeled species. The C2 product contains both carbon atoms
+singly ¹⁵N-labeled tracer isotopologues. The C2 product contains both carbon atoms
 but loses nitrogen. If all precursor masses are transmitted, its
-nominal mass distribution provides the carbon count irrespective of
-the nitrogen count.
+mass fractions yield the ¹³C isotopologue distribution after correction,
+irrespective of nitrogen labeling.
 
 To see how these data complement each other, open the folder
 ``Joint_MS_MSMS`` in the :download:`example archive <_static/IsoCor_examples.zip>`.
@@ -141,15 +141,17 @@ spectra and, if requested, their combination. No files are written.
    :width: 100%
 
    Measurement comparison. Fractions gives the number of determined
-   joint precursor fractions out of the number of possible fractions.
+   joint precursor isotopologue fractions out of the number of possible
+   joint isotopologues.
    Enrichment lists the tracers for which precursor mean enrichment
    can be determined. Max. residual measures agreement with the data.
 
 Here nominal MS determines two of the six precursor isotopologue
 fractions (M+0 and M+3). The all-precursor C2 product spectrum alone
-determines none of the six joint precursor fractions, but gives the
-carbon count distribution and mean carbon enrichment. In combination
-all six joint fractions and both enrichments are determined.
+determines none of the six joint precursor isotopologue fractions, but
+gives the ¹³C isotopologue distribution irrespective of nitrogen
+labeling, and the mean ¹³C enrichment. In combination all six joint
+isotopologue fractions and both enrichments are determined.
 
 3. Process and interpret the results
 ------------------------------------
@@ -204,8 +206,8 @@ How does IsoCor use independently scaled signals?
 =================================================
 
 The correction matrix of each acquisition describes how the same
-tracer labeling population contributes to its measured channels.
-Let :math:`x` be the vector of tracer fractions (nonnegative, summing
+labeling distribution contributes to its measured channels.
+Let :math:`x` be the vector of labeling state fractions (nonnegative, summing
 to one), :math:`A_g` the correction matrix for group :math:`g`,
 :math:`y_g` its measured areas, and :math:`s_g` its unknown positive
 signal scale. For noiseless measurements,
@@ -225,7 +227,7 @@ equal). A common scale within the group cancels on normalization:
    p_g = \frac{y_g}{\mathbf{1}^{T}y_g}
        = \frac{A_g x}{\mathbf{1}^{T}A_g x}.
 
-Here :math:`p_g` denotes the vector of normalized signal proportions.
+Here :math:`p_g` denotes the vector of measured within-group proportions (normalized peak areas).
 This yields a set of linear constraints for each group,
 
 .. math::
@@ -233,8 +235,8 @@ This yields a set of linear constraints for each group,
    (A_g-p_g\mathbf{1}^{T}A_g)x=0.
 
 Joint correction stacks these constraints across all groups and files,
-using a common state space that accounts for all retained tracer
-sites. With imperfect experimental data, IsoCor can fit the
+using labeling states that account for the atoms retained by all
+measured fragments. With imperfect experimental data, IsoCor can fit the
 within-group proportions by constrained least squares (equal
 weight per group in the sum of squared proportion residuals).
 The optimization may reach a local optimum. Inspect the residuals
@@ -244,11 +246,12 @@ the total observed area of its group. Channels.tsv also reports
 residuals on the original intensity scale.
 
 When the spectra contain complementary information, more linear
-quantities of the common population can be determined. For the
-ideal C2N example, the MS spectrum gives the sums of fractions at
-each total label count. The C2 fragment gives the sums at each carbon
-count. Together with normalization, these sums distinguish the
-six precursor species. In a different fragment scheme there may
+isotopic quantities can be determined. For the ideal C2N example,
+the MS mass fractions give the sums of isotopologue fractions with
+the same nominal mass. The C2 fragment gives the ¹³C isotopologue
+distribution irrespective of ¹⁵N labeling. Together, these
+measurements determine the six joint precursor isotopologue
+fractions. In a different fragment scheme there may
 still be unresolved quantities. Additional acquisitions do not
 guarantee complete identification. Feasible limits refer to the
 fitted spectra and do not quantify uncertainty due to experimental
@@ -269,7 +272,7 @@ of the two separate files. The MS rows have an empty fragment field
 and the MS/MS rows name fragment F. The group column separates the
 intact-ion and product signals because their total areas are not
 comparable. Load the same Settings.json and process the single
-file. The six joint precursor fractions agree with the separate
+file. The six joint precursor isotopologue fractions agree with the separate
 MS and MS/MS file correction. In this case the ordinary single-file
 results and quality control report are produced.
 
@@ -283,8 +286,8 @@ In the second acquisition an additional non-labelable carbon is
 present (specified in derivative_formula), but the product F
 contains the same two labelable carbon atoms and loses the added
 carbon. The two method files share the same molecule_id,
-example_X. Both ions describe the same labelable population in
-this simulated example.
+example_X. Both ions describe the same labeling distribution in this simulated
+example.
 
 Select Intact/Measurements.tsv and add Fragment/Measurements.tsv.
 Check that each file uses its own adjacent Method.dat, then load the

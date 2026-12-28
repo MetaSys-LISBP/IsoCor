@@ -66,10 +66,11 @@ rename that text file to Measurements.tsv (do not simply rename an
 content in a text editor. Do not select the original wide table
 (Analytical_platform.tsv) in IsoCor.
 
-It is not necessary to normalize the areas to sum to one before
+IsoCor accepts the measured mass fractions as integrated peak areas.
+It is not necessary to normalize them to sum to one before
 correction. Keep the integrated signals in their original units
 within each comparable spectrum. For an unmeasured peak, leave its
-area blank or omit the row; enter zero only if a zero was measured.
+area blank or omit the row. Enter zero only if a zero was measured.
 For independent MS/MS spectra, the calibration groups must also
 be described (see :ref:`independent_groups`).
 
@@ -117,7 +118,7 @@ for a more complex MS/MS case.
    to 0.99. Check **Correct natural abundance** for this example.
    Other elements' natural abundances are corrected automatically.
    Choose **Low** resolution. The provided Settings.json contains
-   these settings; it can also be loaded through the Correction menu.
+   these settings. It can also be loaded through the Correction menu.
 3. Choose an output folder to keep the numerical results and report.
 4. Select **Correction > Check measurements**. If an error is reported,
    read the indicated sample, metabolite or input line and correct
@@ -151,7 +152,7 @@ of alanine carbon atoms originating from the tracer) is
    = 0.6667.
 
 For Labeled_2, all four fractions are 0.25 and the mean enrichment
-is 0.5. The simulated Control has no tracer-origin carbon and the
+is 0.5. The simulated Control has no tracer-derived carbon and the
 corrected enrichment is zero, within numerical precision. Its
 measured M+1 and higher areas are not zero because of naturally
 occurring isotopes.

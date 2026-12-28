@@ -4,9 +4,9 @@ Identifiability
 What information can we obtain from our measurements?
 =====================================================
 
-It is important to distinguish a theoretically possible species,
-a measured peak that can contain contributions of several species,
-and a tracer isotopologue fraction that can be uniquely estimated
+A measured peak (mass fraction) may contain contributions from
+several isotopologues. The fact that a tracer isotopologue is
+possible does not mean its fraction can be uniquely determined
 after correction. For example, a mass spectrometer may distinguish
 ¹³C from ¹⁵N, but it does not follow that all possible combinations
 of these tracers were actually measured. Conversely, several nominal
@@ -28,9 +28,10 @@ Examples
    * - Experiment (tutorial directory)
      - Accessible information
    * - MS/Multiple_13C_15N_low_resolution_ideal
-     - Four nominal sums for six possible precursor isotopologues.
-       The singly labeled ¹³C and ¹⁵N fractions cannot be separated
-       but their sum can.
+     - Four measured mass fractions for six possible joint precursor
+       tracer isotopologues. Only the unlabeled and fully labeled
+       fractions can be quantified individually. The two singly
+       labeled fractions can be quantified only as a sum.
    * - MS/Multiple_13C_15N_low_resolution
      - With different isotope backgrounds and purities, even
        nominal corrected sums may depend on the unknown composition.
@@ -89,13 +90,14 @@ The per-quantity status is more detailed:
   that precursor is present. If the denominator vanishes at the
   selected solution, no conditional ratio is returned.
 
-A partial distribution can have identifiable marginal fractions
-or enrichments even when joint fractions remain ambiguous.
+Individual-tracer isotopologue fractions (marginal fractions in the
+results) or mean enrichments may be identifiable even when the joint
+isotopologue distribution is not.
 Use the quantity-level results to determine what information
 is available.
 
-Rank and bounds
-===============
+Compatible ranges and matrix rank
+=================================
 
 The calibrated matrix rank describes the number of independent
 linear combinations of state intensities accessible from the
@@ -109,18 +111,17 @@ the rank of the proposed design. For example, for C2N at nominal
 resolution the matrix has rank four with six columns. High
 resolution can increase this to six. Matrix assessment with
 blank areas and a nonempty sample name describes the design.
-It assumes a common calibrated scale; it is not an assessment of
-independently normalized spectra. To compare several datasets with
+It assumes a common calibrated scale and does not assess independently
+normalized spectra. To compare several datasets with
 independent scales, supply nonzero measured or simulated areas and
 use the measurement check or joint correction (:doc:`joint_correction`).
 Missing measurements or
 independently normalized signals reduce the information
 available from the actual data.
 
-When requested, IsoCor computes feasible lower and upper bounds
-for unresolved linear fractions by minimizing and maximizing the
-quantity over nonnegative compositions compatible with the
-fitted proportions. For instance, in MSMS_all_precursors/Single_13C_low_resolution the
+When requested, IsoCor calculates the minimum and maximum values
+of a quantity compatible with the fitted measurements and
+nonnegative labeling state fractions. For instance, in MSMS_all_precursors/Single_13C_low_resolution the
 precursor ¹³C enrichment may be between 0.35 and 0.85. The :ref:`build_method` tutorial shows the graphical representation
 of these bounds in the Method editor. Bounds
 include limiting compositions at which a group's signal tends

@@ -37,7 +37,7 @@ before fitting areas. Enter a sample name in each template row
 (areas can be blank), then place template.tsv beside Method.dat or
 supply --method when assessing it. This diagnostic assumes a common
 calibrated signal scale. For a method correction the isotope and
-optional derivative tables can be placed beside the method; the
+optional derivative tables can be placed beside the method. The
 packaged tables are otherwise used. Select alternative isotope and derivative files with ``-I`` and ``-D``.
 
 Joint correction of multiple datasets
@@ -58,8 +58,8 @@ IsoCor fits the input areas and saves the comparison only (this is
 different from single-file design assessment with blank areas).
 
 The shared tracer options apply to all files. The command-line
-resolution and referencing options are defaults for all files;
-specify dataset-specific settings in the individual methods
+resolution and referencing options are defaults for all files.
+Specify dataset-specific settings in the individual methods
 or measurement tables. Supply ``--method`` for the first file
 if needed. Each added file must have its own adjacent Method.dat
 (which can be a copy of the same method). Use the GUI or Python

@@ -242,7 +242,7 @@ model and reference for exact targets as required. For a measured
 transmission curve, use for instance a precursor specification
 of {"mz": 120, "charge": 2, "profiles": {"gate": [[120, 0],
 [120.498, 1], [120.502, 0.75], [121, 0]]}}. Values are absolute
-m/z and transmission (0 to 1); the response is zero outside the
+m/z and transmission (0 to 1). The response is zero outside the
 specified range.
 
 Measured transmission profiles are specified directly in the Python
@@ -299,7 +299,7 @@ The threshold (a fraction, 0.01 for 1%) may also be adjusted in
 the HTML itself. This function accepts the dictionary returned
 by ``correct_file`` or ``correct_datasets``, or a single
 ``GeneralizedMetaboliteCorrector.correct`` result. An explicitly generated report
-from a returned joint result contains the final fits; use the
+from a returned joint result contains the final fits. Use the
 automatically saved joint report for the detailed individual
 comparison fits as well. See :ref:`quality_control_report`.
 
@@ -322,8 +322,7 @@ variant if one already exists. It returns the path of the new folder
 and does not overwrite existing files.
 
 The established low- and high-resolution corrector classes remain available.
-The name ``Experiment`` is also accepted as an alias of
-``GeneralizedMetaboliteCorrector``.
+
 
 
 For high-resolution MS, the correction matrix is calculated without a
@@ -336,8 +335,8 @@ memory is available. The limit is computational, not a threshold on
 isotope abundance. An error is raised if it is exceeded.
 
 The high-resolution corrector's ``get_isotopic_cluster()`` method remains
-available for users who need the full isotope cluster. This explicitly
-materializes the cluster and can require substantially more time and
+available for users who need the full isotopic cluster. This explicitly
+constructs the cluster and can require substantially more time and
 memory than calculating the correction matrix. The legacy
 ``threshold_p`` attribute is ``None`` by default. It should normally
 remain so. Explicitly assigning a numerical cutoff to this attribute

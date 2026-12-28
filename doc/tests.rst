@@ -3,11 +3,13 @@ Unit tests and validation
 
 Isotope correction involves many combinations of isotopic abundance,
 tracer purity, molecular formula, acquisition method and instrument
-resolution. The automated test suite covers both individual steps
-of the calculation and complete corrections. Analytical calculations,
-including enumeration of independent isotope assignments and
-binomial or multinomial probabilities, provide references for many
-of the tests.
+resolution. The correction algorithms are validated by more than 850 tests
+against analytical solutions and independent probability calculations.
+These include the construction of correction matrices, simulation
+of isotopic clusters, correction of measured mass fractions, and
+calculation of isotopologue fractions, mean enrichments and compatible
+ranges. The tests cover MS and MS/MS at different resolutions in
+single- and multiple-isotope labeling experiments.
 
 The suite covers nominal and exact-mass MS, precursor and product
 corrections, multiple tracer elements, retained and lost label
@@ -32,9 +34,9 @@ fractions by the automated tests. Simulated data verify the numerical
 method under its stated assumptions. They do not replace validation
 on experimental standards acquired with a particular instrument.
 
-All 320 original single-tracer MS cases are retained and extended by
-parameterized independent probability calculations, solver regressions,
-file-format and interface tests. Use ``python -m pytest --collect-only -q``
+The full suite includes 1866 tests, covering the correction algorithms
+as well as numerical robustness, input validation, file handling,
+interfaces and documented examples. Use ``python -m pytest --collect-only -q``
 from the source repository to list every case, including parameterizations.
 All tests are organized in ``isocor/tests/``. The native GUI workflows
 are included and run when a Tk display is available.
@@ -55,7 +57,7 @@ isotope signals, repeated samples and large template generation.
 Single-tracer exact-mass tests also calculate expected probabilities
 from independent atomic isotope assignments for all supported tracer
 elements and different resolution models, charges and derivatives.
-They verify weak contributions below the historical probability cutoff,
+They verify the treatment of very small isotope probabilities,
 closed mass-window boundaries (including custom high-precision masses),
 and the computational size limit.
 
@@ -83,8 +85,8 @@ active nonnegativity constraints, partially identifiable data, missing
 measurements and independent response groups. They compare feasible
 ranges to the direct linear programming formulation and verify that
 cached values are not reused after a change of state basis or measured
-channels. The tests also compare the historical and batched result
-table representations, including invalid measurements and row order.
+channels. The tests also verify consistent results for batches, including
+invalid measurements and row order.
 
 The full correction process, including input reading, matrix
 construction, fitting, requested ranges, and the numerical and HTML

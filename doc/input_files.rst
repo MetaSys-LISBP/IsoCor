@@ -158,7 +158,7 @@ of which only C1 can originate from the tracer. Incorporating all three
 carbons into the precursor formula instead would describe the wrong
 tracer labeling problem. These fields are columns of the method file,
 with one row for X and F. For named derivatives, the formula of the
-precursor derivative is obtained from Derivatives.dat instead; the
+precursor derivative is obtained from Derivatives.dat instead. The
 fragment derivative must still be defined.
 
 .. _atom_mapping:
@@ -166,8 +166,8 @@ fragment derivative must still be defined.
 Atoms retained in fragments
 ---------------------------
 
-For a single fragment, counts of retained tracer atoms are sufficient
-to describe its isotopologue distributions. If several fragments
+For a single fragment, the numbers of retained atoms of each tracer
+element are sufficient to describe its isotopologue distributions. If several fragments
 originate from a three-carbon metabolite, two fragments described
 by formula C2 may retain different carbons.
 
@@ -192,7 +192,8 @@ when their overlap is unknown.
 Measurements file
 =================
 
-This file contains the integrated peak areas. It is tab-separated,
+This file contains the integrated peak areas (measured mass fractions
+in MS, or product/transition areas in MS/MS). It is tab-separated,
 with one row for each measured channel in each sample. Use a decimal
 point, with no thousands separator.
 
@@ -217,7 +218,8 @@ point, with no thousands separator.
      - Nominal mass increment as an integer, e.g. 0 or 1. For a heavy
        tracer such as ³⁴S the increments are 0, 2, 4, etc.
        In the established single-tracer MS format (see below), the
-       index instead counts tracer atoms.
+       index instead denotes the number of tracer-derived atoms associated
+       with the target mass fraction.
    * - mz
      - Integrated peak m/z, as an alternative to the integer increment.
        Particularly useful for multiple tracers.
@@ -283,8 +285,8 @@ Otherwise the relative abundance of precursors would be inferred
 incorrectly from these normalized areas. A common group should only
 be used if the signals are on a common calibrated scale.
 
-For several independent groups, IsoCor fits one composition to the
-proportions of all groups. Small measurement errors can prevent exact
+For several independent groups, IsoCor fits one labeling distribution
+to the measured within-group proportions. Small measurement errors can prevent exact
 agreement, so by default (conditional_fit=least_squares) IsoCor
 reports the closest fit and labels it "conditional local least
 squares". Check the residuals and acquisition model before
@@ -309,7 +311,7 @@ or **Selected precursor masses**. If no method is loaded, select a
 Method.dat file when prompted.
 
 The template contains empty sample and area fields. Fill in the sample
-name and measured areas; copy the channels for each sample. Keep the
+name and measured areas and copy the channels for each sample. Keep the
 method beside the measurements, or select it explicitly.
 If a channel is not measured, delete its row or leave its area blank.
 Keep measured zeroes. If several theoretical targets are unresolved,
@@ -365,9 +367,9 @@ used, and **Reset file selections** to return to automatic lookup.
 If you work with a method that has a different filename, select it
 explicitly using **Select method…** or the main **Method…** button.
 
-For CLI and Python use, see :doc:`cli` and :doc:`library_doc`;
-the file-based interfaces can select the method explicitly and
-look beside it for the reference tables.
+For CLI and Python use, see :doc:`cli` and :doc:`library_doc`.
+You can select the method explicitly with either interface,
+and the reference tables can be placed beside the method.
 
 .. _Isotopes database:
 
@@ -402,9 +404,10 @@ for intact MS and can be named Method.dat or Metabolites.dat. An
 existing metabolite database can be selected as the method without
 conversion. The corresponding established single-tracer measurements
 format uses sample, metabolite, derivative (which can be empty),
-isotopologue and area. Here isotopologue is the number of tracer
-atoms, with consecutive indices from zero to the number of labelable
-atoms. If the resolution is provided in the measurements, it must be
+isotopologue and area. Here the isotopologue column identifies the
+measured mass fraction associated with each tracer count (consecutive
+indices from zero to the number of labelable atoms). It does not
+indicate that the measured peak contains only that tracer isotopologue. If the resolution is provided in the measurements, it must be
 identical for all peaks of a cluster. The GUI displays **From
 measurements** automatically for these data.
 
@@ -416,7 +419,7 @@ Practical advice
 
 Use a spreadsheet to prepare the files and export them as tab-separated
 text (TSV), not Excel workbooks or comma-separated tables. Keep the
-column names as specified; the names of metabolites and fragments must
+column names as specified. The names of metabolites and fragments must
 match exactly. The example files can be used as starting points. For
 large methods, generate the expected measurements template instead
 of writing channels by hand (:ref:`tutorial_templates`). If you want

@@ -46,9 +46,9 @@ with more than one file, follow the instructions in the relevant
 tutorial. Reference files are for comparison, not for loading as
 measurements.
 
-All examples use simulated signals with known or illustrative tracer
-populations. Some minimal formulas (e.g. C2N) are hypothetical ions
-designed to clarify the calculations; they do not represent proposed
+All examples use simulated signals with known or illustrative
+labeling distributions. Some minimal formulas (e.g. C2N) are hypothetical ions
+designed to clarify the calculations. They do not represent proposed
 analytical transitions.
 
 Choose an acquisition
@@ -56,7 +56,7 @@ Choose an acquisition
 
 The following folders (relative to the examples directory) cover the
 core acquisition combinations. In MS/MS with all precursors, Q1 does
-not isolate individual precursor isotopologues.
+not isolate individual precursor masses.
 
 .. list-table::
    :header-rows: 1
@@ -131,7 +131,7 @@ Other examples
 * **Correction quality control**: Quality_control, with an
   interactive reference HTML report and simulated cases of missing peaks
   and a poor reconstruction.
-* **Partial correction and invalid samples**: Quality_control_partial;
+* **Partial correction and invalid samples**: Quality_control_partial, with
   nominal MS and selected-precursor MS/MS, illustrating a compatible
   fit, an excluded spectrum and a sample with zero total signal.
 
