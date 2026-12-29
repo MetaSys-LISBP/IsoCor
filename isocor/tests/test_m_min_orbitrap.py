@@ -12,6 +12,7 @@ import pytest
 import isocor as hrcor
 import math
 
+@pytest.mark.parametrize("polarity", [1, -1])
 @pytest.mark.parametrize("data", [{"formula": "C20",
                                    "nC": 20,
                                    "resolution": 10000,
@@ -24,18 +25,18 @@ import math
                                    "nC": 20,
                                    "resolution": 100000,
                                    "charge": 2}])
-def test_m_min_orbitrap(data, data_iso):
+def test_m_min_orbitrap(data, data_iso, polarity):
     """Calculation of the minimal *mass* difference (m_min) required to resolve two isotopic species
     of a labeled chemical at different resolution (10000, 100000) & charge (1, 2) on an *Orbitrap*.
     m_min calculated by IsoCor is compared to the expected value (provided in the fixture) and to the
     theoretical value (equation provided in the code).
     This is checked for correctors instantiated through the Factory or directly as HighResMetaboliteCorrector. 
     """
-    charge = data["charge"]
+    charge = polarity * data["charge"]
     mw = data["nC"]*float(data_iso["C"]["mass"][0])
-    mz = mw/charge
-    # Theoretical mmin 
-    m_min_th = 1.66 * (mw/charge)**(3/2)/(data["resolution"]*math.sqrt(400))*charge
+    mz = (mw - charge * 0.000548579909065) / abs(charge)
+    # Theoretical mmin
+    m_min_th = 1.66 * mz**(3/2) / (data["resolution"] * math.sqrt(400)) * abs(charge)
     # Estimated mmin
     #    when metabolite is instantiated directly as HighResMetaboliteCorrector
     metabolite_hr = hrcor.HighResMetaboliteCorrector(data["formula"], "13C", data_isotopes=data_iso,

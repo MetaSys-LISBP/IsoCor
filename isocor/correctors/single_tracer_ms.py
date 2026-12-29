@@ -8,7 +8,7 @@ from decimal import Decimal as D
 from .._progress import checkpoint
 import numpy as np
 from scipy.optimize import fmin_l_bfgs_b
-from isocor.base import LabelledChemical, InterfaceMSCorrector
+from isocor.base import LabelledChemical, InterfaceMSCorrector, ion_mz
 from isocor.isotope_clusters import SingleTracerMassKernel
 from isocor.resolution import RES_FORMULAS
 from isocor.least_squares import direct_solution
@@ -299,8 +299,12 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
             raise NotImplementedError("No resolution formula registered for code '{}'. "
                                       "Please provide the formula as resolution_formula"
                                       "parameter.".format(resolution_formula_code))
-        # Check correction limit
-        self._correction_limit = resolution_formula(float(self.molecular_weight)/self.charge, resolution, mz_of_resolution) * self.charge
+        # Calculate the monoisotopic ion m/z accounting for the signed charge.
+        # Convert the resolution limit from m/z to a mass difference in Da.
+        mz = ion_mz(self._str_formula, self.signed_charge,
+                    self._str_derivative_formula, self.data_isotopes)
+        
+        self._correction_limit = resolution_formula(mz, resolution, mz_of_resolution) * self.charge
         # No mass-dependent probability cutoff. Retain the explicit legacy
         # attribute for callers who intentionally request a truncated cluster.
         self.threshold_p = None

@@ -213,3 +213,45 @@ def test_large_molecule_against_binomial_and_multinomial_solution(formula, nh, n
                 for a in range(min(i,j)+1)
                 for d in range(min(i-a,nc-j)+1))
     np.testing.assert_allclose(c.compute_correction_matrix(), expected, rtol=2e-12, atol=1e-100)
+
+@pytest.mark.parametrize("charge", [-2, 2])
+@pytest.mark.parametrize("model,power", [
+    ("constant", 0), ("orbitrap", 0.5),
+    ("ft-icr", 1), ("datafile", 0),
+])
+@pytest.mark.parametrize("formula,derivative", [
+    ("CN", ""), ("C", "N"),
+])
+def test_electron_mass_at_resolution_boundary(
+        charge, model, power, formula, derivative):
+    """The electron mass can change the inclusion of 15N in the 13C peak."""
+    data = LabelledChemical.DEFAULT_ISODATA
+    c0, c1 = data["C"]["mass"]
+    n0, n1 = data["N"]["mass"]
+
+    neutral_mz = float(c0 + n0) / abs(charge)
+    separation = float((c1 - c0) - (n1 - n0))
+
+    resolution = (
+        1.66 * neutral_mz / (separation / abs(charge))
+        * (neutral_mz / 200)**power * (1 - 1e-6)
+    )
+
+    c = HighResMetaboliteCorrector(
+        formula, "13C", resolution, 200, model, charge,
+        derivative_formula=derivative,
+        correct_NA_tracer=False,
+    )
+
+    p14N, p15N = data["N"]["abundance"]
+
+    # Cations have a smaller m/z and narrower window than anions.
+    expected = [
+        [p14N, 0.0],
+        [p15N if charge < 0 else 0.0, p14N],
+    ]
+
+    np.testing.assert_allclose(
+        c.compute_correction_matrix(), expected,
+        rtol=1e-13, atol=0,
+    )
