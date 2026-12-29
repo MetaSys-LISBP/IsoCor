@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 import isocor as hr
 import isocor.ui.isocordb
@@ -44,14 +45,19 @@ def process(args):
 
     # create environment
     baseenv = isocor.ui.isocordb.EnvComputing()
-    if hasattr(args, 'I'):
-        baseenv.registerIsopotes(Path(args.I))
-    else:
-        baseenv.registerIsopotes()
-    if hasattr(args, 'D'):
-        baseenv.registerDerivativesDB(Path(args.D))
-    else:
-        baseenv.registerDerivativesDB()
+    def reference(flag, name):
+        if hasattr(args, flag):
+            return Path(getattr(args, flag))
+        # Keep the original working-directory defaults. A method selected
+        # explicitly may also use adjacent or packaged reference tables.
+        path = Path(name)
+        if path.is_file() or not hasattr(args, "M"):
+            return path
+        adjacent = Path(args.M).parent / name
+        return adjacent if adjacent.is_file() else Path(hr.__file__).parent / "data" / name
+
+    baseenv.registerIsopotes(reference("I", "Isotopes.dat"))
+    baseenv.registerDerivativesDB(reference("D", "Derivatives.dat"))
     if hasattr(args, 'M'):
         baseenv.registerMetabolitesDB(Path(args.M))
     else:
@@ -259,7 +265,7 @@ def parseArgs():
         argument_default=argparse.SUPPRESS,
         description="Correct MS and MS/MS measurements for naturally occurring isotopes and tracer purity.")
     parser.add_argument("inputdata", help="Measurements file, or Method.dat with --template")
-    parser.add_argument("-M", help="Path to the metabolites or method database")
+    parser.add_argument("-M", help="Path to the classic metabolites database (or Method.dat; method-specific inputs select method-based correction)")
     parser.add_argument("-D", help="Path to the optional derivatives database")
     parser.add_argument("-I", help="Path to the isotopes database")
     parser.add_argument("--method", help="Path to Method.dat (otherwise located beside the measurements)")
@@ -400,13 +406,36 @@ def start_cli():
     parser = parseArgs()
     args = parser.parse_args()
     method = getattr(args, "method", None)
-    # An explicit original -M invocation stays on the published MS pipeline
-    # unless an additional option specifically requests method-based correction.
+    # Preserve the original output format for classic MS inputs. Method
+    # or measurement columns specific to other acquisitions must never be
+    # silently ignored, irrespective of the selected database's filename.
     new_options = ("method", "output", "template", "selected", "bounds", "assess",
                    "add", "separate", "exact", "natural", "ppm", "precursor_resolution",
                    "precursor_reference", "precursor_model")
     requested = any(hasattr(args, name) for name in new_options)
     requested = requested or len(getattr(args, "tracer", [])) > 1
+    if not requested:
+        from ..correction_method import METHOD
+        from ..measurements import COLUMNS
+
+        def header(path):
+            with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+                return set(next(csv.reader(stream, delimiter="\t"), []))
+
+        classic_method = {"name", "formula", "charge", "inchi"}
+        classic_data = {"sample", "metabolite", "derivative", "isotopologue", "area", "resolution"}
+        definitions = Path(getattr(args, "M", "Metabolites.dat"))
+        if definitions.is_file():
+            requested = bool(header(definitions) & (METHOD - classic_method))
+        measures = header(args.inputdata)
+        requested = requested or bool(measures & (COLUMNS - classic_data))
+        # A modern intact-ion table does not require the derivative column.
+        requested = requested or (
+            classic_data - {"derivative", "resolution"} <= measures
+            and "derivative" not in measures
+        )
+        if requested and not hasattr(args, "M"):
+            method = find_method(args.inputdata) or (definitions if definitions.is_file() else None)
     if getattr(args, "template", False):
         method = method or getattr(args, "M", None) or args.inputdata
     elif requested:

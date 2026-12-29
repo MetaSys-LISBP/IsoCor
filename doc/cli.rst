@@ -133,11 +133,14 @@ quality control report automatically. For example, with
 ``-o corrected.tsv``, open corrected_QC.html. A joint correction
 saves Quality_control.html in the results directory.
 
-The single-tracer MS command writes results to standard output as
-before. Add ``--report`` to request an HTML report independently
+The classic single-tracer MS command writes results to standard output as
+before. Use ``--method`` for method-based correction. If ``-M`` specifies
+a method containing acquisition-specific columns (e.g. fragments), or
+the measurements use the extended format, IsoCor selects the method-based
+workflow instead. Add ``--report`` to request an HTML report independently
 from the TSV output::
 
-    isocorcli measurements.tsv -M Method.dat -t 13C --report qc.html > corrected.tsv
+    isocorcli measurements.tsv -M Metabolites.dat -t 13C --report qc.html > corrected.tsv
 
 See :ref:`quality_control_report` for interpretation.
 

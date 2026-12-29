@@ -518,7 +518,10 @@ class MethodControls:
         self.q_auto = self.product_auto = False
         if path:
             with open(path, encoding="utf-8-sig") as fp:
-                data = list(csv.DictReader(fp, delimiter="\t"))
+                data = [r for r in csv.DictReader(fp, delimiter="\t")
+                        if any(str(value or "").strip()
+                               for cell in r.values()
+                               for value in (cell if isinstance(cell, list) else [cell]))]
             tandem = any(r.get("fragment") not in (None, "", "MS") for r in data)
             q = [
                 r

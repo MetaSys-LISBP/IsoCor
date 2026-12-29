@@ -19,7 +19,7 @@ def channel(**kw):
     "cfg",
     [
         dict(formula=x)
-        for x in ("", "0C", "C0", "c", "C1.5", "C-1", "C+", "C(OH)", "Cx", "C2 ", "13C")
+        for x in ("", "0C", "C0", "c", "C1.5", "C-1", "C+", "C(OH)", "Cx", "C1 2", "C(OH)2", "13C")
     ]
     + [
         dict(tracers=x)
@@ -248,3 +248,29 @@ def test_samples(config):
     for k,f in [("Étalon",0),("test 2",1)]:
         assert next(q["fraction"] for q in data[k]["quantities"]
                     if q["quantity"] == "precursor/13C=1") == pytest.approx(f)
+
+
+@pytest.mark.parametrize("formula", ["C4 H3 O4", "C4H3O4N0", " C4 H3 O4 ", "C4H3O4C0"])
+@pytest.mark.parametrize("mode", ["nominal", "high", "generalized"])
+def test_compatible_formula_syntax(formula, mode):
+    """Spaces and absent elements must not change any matrix coefficient."""
+    if mode == "generalized":
+        def matrix(f, d):
+            c = isocor.GeneralizedMetaboliteCorrector(f, C, derivative=d)
+            return c.matrix([dict(fragment="MS", product=f"M+{i}", precursor="all")
+                             for i in range(5)])
+    else:
+        def matrix(f, d):
+            kwargs = dict(resolution=60000, mz_of_resolution=200, charge=1) if mode == "high" else {}
+            return isocor.MetaboliteCorrectorFactory(
+                f, "13C", derivative_formula=d, **kwargs).correction_matrix
+    np.testing.assert_array_equal(matrix(formula, " H2 C0 N0 "), matrix("C4H3O4", "H2"))
+
+
+@pytest.mark.parametrize("generalized", [False, True])
+def test_missing_tracer_names_the_element(generalized):
+    with pytest.raises(ValueError, match="N.*C2H4"):
+        if generalized:
+            isocor.GeneralizedMetaboliteCorrector("C2H4", {"15N": {}})
+        else:
+            isocor.MetaboliteCorrectorFactory("C2H4", "15N")

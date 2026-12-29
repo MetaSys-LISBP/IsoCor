@@ -289,6 +289,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         self.log_level = 'INFO'
         self.createWidgets()
         self._thread = None
+        self.master.protocol("WM_DELETE_WINDOW", self.progress.request_close)
 
     def start_process(self, check=False):
         if self._thread is not None or not self.varInputPath.get():
@@ -912,7 +913,7 @@ def start_gui():
     filemenu.add_separator()
     filemenu.add_command(label="Open results folder",command=lambda:app.method_controls.open_folder("results"))
     filemenu.add_separator()
-    filemenu.add_command(label="Exit", command=root.quit)
+    filemenu.add_command(label="Exit", command=lambda: app.progress.request_close())
 
     databases = tk.Menu(menubar, tearoff=0)
     menubar.add_cascade(label="Databases", menu=databases)
@@ -945,7 +946,7 @@ def start_gui():
             if menu.type(i) == "separator":
                 continue
             label = menu.entrycget(i,"label")
-            enabled = app._thread is None
+            enabled = app._thread is None or label == "Exit"
             if label in ("Check measurements", "Process", "Close measurements"):
                 enabled = enabled and bool(app.varInputPath.get())
             menu.entryconfigure(i,state="normal" if enabled else "disabled")

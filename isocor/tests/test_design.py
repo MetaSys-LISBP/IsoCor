@@ -120,3 +120,15 @@ def test_suggest_restoring_channel():
     assert len(r["additions"][0]["gained"]) == 3
     assert r["additions"][0]["measurement"]["isotopologue"] == "0"
     assert not design_method(**p,budget=2)["additions"]
+
+
+def test_design_does_not_count_unmeasured_fragments():
+    p = example()
+    p["candidates"] = p["candidates"][:4]
+    p["combinations"] = [[2, 4]]
+    r = design_method(**p, goals=["fragment"], bounds=True)
+    for result, fragments in zip(r["results"], [set(), {"F"}, {"F"}, {"G"}, {"F", "G"}]):
+        assert all(q.split("/")[1] in fragments for q in result["quantities"])
+        assert all(d["quantity"].split("/")[1] in fragments for d in result["details"])
+        assert result["total"] == (3 * ("F" in fragments) + 4 * ("G" in fragments))
+    assert r["results"][0]["total"] == r["results"][0]["identified"] == 0

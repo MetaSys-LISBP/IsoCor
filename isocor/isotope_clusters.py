@@ -328,7 +328,7 @@ def merge_blocks(blocks, limit, support=False):
             try:
                 a = a.merge(block, limit, support)
             except ValueError:
-                raise ValueError("Isotope cluster exceeds max_peaks; narrow the method or increase max_peaks")
+                raise ValueError("Isotope cluster exceeds max_peaks; narrow the method or increase max_peaks in the Python API")
         else:
             a = a.merge(block, limit, support)
     return a, b
@@ -381,7 +381,7 @@ class SingleTracerMassKernel:
     def integrate(self, blocks, count):
         """Sum probabilities in windows centered at integer tracer increments."""
         if count > self.limit:
-            raise ValueError("Mass distribution exceeds max_peaks; increase max_peaks")
+            raise ValueError("Mass distribution exceeds max_peaks; increase max_peaks in the Python API")
         centers = np.asarray([i * self.step for i in range(count)], dtype=self.dtype)
         spectrum = Spectrum(*blocks, self.limit)
         # Factoring the distribution avoids expanding the full Cartesian
@@ -404,7 +404,7 @@ class SingleTracerMassKernel:
         natural = self.c.data_isotopes[el]["abundance"]
         base = natural if self.c.correct_NA_tracer else [1.] + [0.] * (len(natural) - 1)
         if self.count + 1 > self.limit:
-            raise ValueError("Mass distribution exceeds max_peaks; increase max_peaks")
+            raise ValueError("Mass distribution exceeds max_peaks; increase max_peaks in the Python API")
         result = np.zeros((self.count + 1, self.count + 1))
         for i in range(self.count + 1):
             checkpoint()

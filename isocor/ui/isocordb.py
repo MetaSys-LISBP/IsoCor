@@ -154,6 +154,14 @@ class EnvComputing(object):
         for i in tocheck:
             if i not in self.dfDatafile.columns:
                 raise ValueError("Column '{}' not found in the measurements file ('{}').".format(i, datafile))
+        # Ignore fully empty spreadsheet rows, including rows containing
+        # only tabs and whitespace. Keep partially populated rows for validation.
+        blank_sample = self.dfDatafile['sample'].astype(str).str.strip().eq("")
+        if blank_sample.any():
+            candidates = self.dfDatafile.loc[blank_sample]
+            empty = candidates.apply(
+                lambda column: column.astype(str).str.strip().eq("")).all(axis=1)
+            self.dfDatafile = self.dfDatafile.drop(index=empty.index[empty])
         # Keep raw indices and areas until the sample is checked. Casting
         # the entire column to int would silently truncate 1.5 to 1, and
         # rejecting a malformed value here would prevent processing good samples.
@@ -161,7 +169,7 @@ class EnvComputing(object):
         self.dfDatafile[['metabolite']] = self.dfDatafile[['metabolite']].astype(str)
         self.dfDatafile[['derivative']] = self.dfDatafile[['derivative']].astype(str)
         if not useformula:
-            for i, item in enumerate(self.dfDatafile['resolution']):
+            for i, item in self.dfDatafile['resolution'].items():
                 try:
                     int(item)
                 except:
@@ -173,6 +181,11 @@ class EnvComputing(object):
             raise ValueError("Measurements file ('{}') is empty.".format(datafile))
         self._stripColNames(self.dfDatafile)
 
+        for name in ("sample", "metabolite"):
+            missing = self.dfDatafile[name].str.strip().eq("")
+            if missing.any():
+                line = self.dfDatafile.index[missing][0] + 2
+                raise ValueError(f"Missing {name} in measurements file at line {line}.")
         if useformula:
             self._stripCol(self.dfDatafile, ['sample', 'derivative', 'metabolite'])
             self._groupbyDatafile = self.dfDatafile.groupby(

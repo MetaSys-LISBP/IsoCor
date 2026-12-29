@@ -53,3 +53,16 @@ def test_update_check():
 @pytest.mark.parametrize("rank", [1, 2])
 def test_design_message(rank):
     assert "rank" not in design_message(dict(rank=rank, states=2)).lower()
+
+def test_empty_spreadsheet_row_is_ignored(tmp_path):
+    import isocor
+    method = tmp_path / "Method.dat"
+    method.write_text("name\tformula\tcharge\nX\tC\t1\n")
+    file = tmp_path / "Measurements.tsv"
+    file.write_text("sample\tmetabolite\tisotopologue\tarea\n"
+                    "S\tX\t0\t70\nS\tX\t1\t30\n\t\t\t\n")
+    validate(file, method)
+    result = isocor.correct_file(file)
+    assert set(result["X"]) == {"S"}
+    q = {r["quantity"]: r["fraction"] for r in result["X"]["S"]["quantities"]}
+    assert q["precursor/13C=1"] == pytest.approx(.3)

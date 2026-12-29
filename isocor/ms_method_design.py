@@ -19,9 +19,9 @@ GOALS = {"joint": "Joint precursor fractions", "nominal": "Nominal precursor fra
 
 
 def _model(ion, fragments, tracers, isotopes):
-    # Keeping every candidate fragment in the basis makes even unmeasured
-    # fragment quantities comparable across designs with different atom maps.
     """Build a common labeling-state basis for all proposed acquisitions."""
+    # Keep every candidate fragment in the basis to compare acquisitions with
+    # different atom maps. Report only quantities of the measured fragments.
     require(ion.get("name") and ion["name"].strip()==ion["name"] and tracers, "Specify the metabolite and tracers.")
     rows = [dict(ion)]
     for f in fragments:
@@ -153,13 +153,21 @@ def _basis(matrix, groups, x):
     return space(np.vstack(H))[0]
 
 
+def _measured_objectives(objectives, fragments):
+    """Match the quantities reported by correction of the measured ions."""
+    return {key: value for key, value in objectives.items()
+            if key.startswith("precursor/") or key.split("/", 2)[1] in fragments}
+
+
 def _identified(A, rows, scenarios, ids):
     """Determine which requested quantities are identifiable for each simulated population."""
     groups = defaultdict(list)
     for i in ids:
         groups[rows[i]["group"]].append(i)
+    fragments = {rows[i]["fragment"] for i in ids}
     for x, objectives in scenarios:
         b = _basis(A, groups, x)
+        objectives = _measured_objectives(objectives, fragments)
         yield {key for key, (c, _) in objectives.items()
                if np.linalg.norm(c - b.T @ (b @ c)) < 1e-8 * max(1, np.linalg.norm(c))}
 
@@ -167,6 +175,8 @@ def _identified(A, rows, scenarios, ids):
 def _analyse(model, label, rows, A, scenarios, repeats, cv, seed, reduce, bounds):
     """Assess information content, optional channel reduction and sensitivity to area errors."""
     ids = list(range(len(rows)))
+    fragments = {r["fragment"] for r in rows}
+    scenarios = [(x, _measured_objectives(o, fragments)) for x, o in scenarios]
     found = list(_identified(A, rows, scenarios, ids))
     common = set.intersection(*found)
     kept = ids.copy()

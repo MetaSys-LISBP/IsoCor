@@ -80,3 +80,20 @@ def test_row_order_does_not_matter(tmp_path, monkeypatch, capsys):
     table, log = correct(rows_with_second_sample("shuffled"), tmp_path, monkeypatch, capsys)
     assert fractions(table, "Other") == pytest.approx(reference())
     assert "errors: 0" in log
+
+def test_blank_measurement_rows(tmp_path, monkeypatch, capsys):
+    rows = rows_with_second_sample("shuffled")
+    rows += [dict.fromkeys(rows[0], ""), dict.fromkeys(rows[0], " ")]
+    table, log = correct(rows, tmp_path, monkeypatch, capsys)
+    assert {r["sample"] for r in table} == {"Sample_1", "Other"}
+    assert fractions(table, "Sample_1") == pytest.approx(reference())
+    assert "errors: 0" in log
+
+
+def test_partially_empty_row_is_not_ignored(tmp_path):
+    from isocor.ui.isocordb import EnvComputing
+    p = tmp_path / "data.tsv"
+    p.write_text("sample\tmetabolite\tderivative\tisotopologue\tarea\n"
+                 "S\tX\t\t0\t1\n\tX\t\t1\t1\n")
+    with pytest.raises(ValueError, match="Missing sample"):
+        EnvComputing().registerDatafile(p)

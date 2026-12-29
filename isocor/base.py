@@ -126,7 +126,7 @@ class LabelledChemical(object):
             self.label = label if label is not None else "|".join(
                 [formula, self._str_derivative_formula, tracer])
             require(self._tracer_el in self.formula,
-                    "The isotopic tracer must be present in the metabolite.")
+                    f"The tracer element {self._tracer_el} is not present in the metabolite {self.label} ({formula}).")
             require(self._idx_tracer > 0, "Use a heavy tracer")
             prob(self.tracer_purity, len(self.data_isotopes[self._tracer_el]["mass"]))
             self.tracer_elements = {self._tracer_el: tracer}
@@ -143,8 +143,9 @@ class LabelledChemical(object):
                     and isinstance(cfg.get("natural", True), bool),
                     "Check tracer definition")
             number, element = match.groups()
-            require(element in self.formula and element not in specs,
-                    "Use one tracer per accessible element")
+            require(element in self.formula,
+                    f"The tracer element {element} is not present in the metabolite ({self._str_formula}).")
+            require(element not in specs, "Use one tracer per accessible element")
             masses = self.data_isotopes[element]["mass"]
             idx = [round(float(m)) for m in masses].index(int(number))
             require(idx > 0, "Use a heavy tracer")
@@ -491,11 +492,15 @@ def composition(s):
     and the composition of the loss are computed with Counter arithmetic.
     Check containment before subtraction, since Counter drops negative counts.
     """
-    require(re.fullmatch(r"([A-Z][a-z]*[0-9]*)*", s), "Invalid formula " + s)
+    # Accept whitespace between element counts and explicit zero counts,
+    # as in legacy databases. Do not join split symbols or numbers.
+    require(re.fullmatch(r"\s*(?:[A-Z][a-z]*[0-9]*\s*)*", s),
+            "Invalid formula " + s)
     c = Counter()
     for e, n in re.findall(r"([A-Z][a-z]*)([0-9]*)", s):
-        require(int(n or 1) > 0, "Zero atom count")
-        c[e] += int(n or 1)
+        count = int(n or 1)
+        if count:
+            c[e] += count
     return c
 
 
@@ -524,7 +529,7 @@ def prob(v, n):
     """Validate an isotope distribution against the number of database masses."""
     require(
         len(v) == n and all(0 <= p <= 1 for p in v) and abs(sum(v) - 1) < 1e-8,
-        "Invalid isotope probabilities",
+        "Invalid isotope probabilities: provide one value per isotope, between 0 and 1, summing to one.",
     )
     return tuple(v)
 

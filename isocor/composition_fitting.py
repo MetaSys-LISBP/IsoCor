@@ -139,20 +139,15 @@ def _best_composition(blocks, observed, n):
         method="bvls", tol=1e-14
     )
 
-    if initial.success:
+    # Compare residuals, not the distance between the solutions: very
+    # different compositions can reproduce an ill-conditioned spectrum.
+    original = _nnls(matrix, rhs, 100 * n)
+    if (initial.success and np.isfinite(initial.x).all()
+            and np.linalg.norm(matrix @ initial.x - rhs)
+            < np.linalg.norm(matrix @ original - rhs)):
         x = initial.x
-
-        # Preserve exact active constraints when both solutions agree
-        # to round-off precision and NNLS is at least as accurate.
-        original = _nnls(matrix, rhs, 100 * n)
-        if (
-            np.max(np.abs(x - original)) <= 64 * np.finfo(float).eps
-            and np.linalg.norm(matrix @ original - rhs)
-            <= np.linalg.norm(matrix @ x - rhs)
-        ):
-            x = original
     else:
-        x = _nnls(matrix, rhs, 100 * n)
+        x = original
 
     x = x / x.sum() if x.sum() > 0 else np.full(n, 1.0 / n)
     random = np.random.default_rng(0)  # The same data always give the same fit.

@@ -31,7 +31,7 @@ def save(path, rows):
         writer.writerows(rows)
 
 
-def records(path, allowed):
+def records(path, allowed, skip_empty=False):
     """Read a tab-separated table and retain line numbers for input errors.
 
     Check the header before consuming any data. DictReader would silently
@@ -53,6 +53,12 @@ def records(path, allowed):
             not unknown, f"{path.name} has unrecognized columns " + ", ".join(unknown)
         )
         for no, r in enumerate(reader, 2):
+            if skip_empty and all(
+                not str(value or "").strip()
+                for cell in r.values()
+                for value in (cell if isinstance(cell, list) else [cell])
+            ):
+                continue
             require(
                 None not in r and None not in r.values(),
                 f"{path.name} line {no} has the wrong number of fields",
@@ -202,7 +208,7 @@ def run_method(
             "Use TSV for a template or results and JSON for diagnostics.",
         )
     method_records = [r for _, r in records(method, METHOD)]
-    data = [r for _, r in records(source, COLUMNS)] if source else None
+    data = [r for _, r in records(source, COLUMNS, skip_empty=True)] if source else None
     sources = {"Method.dat": method.read_bytes()}
     payload, table = reference_table(method, "Isotopes.dat", database, database_files)
     sources["Isotopes.dat"] = payload

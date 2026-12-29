@@ -74,7 +74,7 @@ def validate(path, method):
         )
     ions = method_ions(method) if method else None
     candidates, invalid = set(), {}
-    for line, row in records(path, COLUMNS if method else set(headers)):
+    for line, row in records(path, COLUMNS if method else set(headers), skip_empty=True):
         require(row["sample"] and row["metabolite"],
                 f"{path.name}, line {line}: Enter a sample and metabolite name.")
         if ions:

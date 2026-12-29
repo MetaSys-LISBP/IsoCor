@@ -65,3 +65,50 @@ def test_invalid_tracer_selection(flags,tmp_path,monkeypatch):
     monkeypatch.setattr("sys.argv",["isocorcli",str(method),"--template"]+flags)
     with pytest.raises(ValueError,match="tracer"):
         start_cli()
+
+
+@pytest.mark.parametrize("name", ["Method.dat", "Custom.tsv", "Metabolites.dat"])
+@pytest.mark.parametrize("flag", ["-M", "--method"])
+def test_fragment_method_with_legacy_option(name, flag, tmp_path, monkeypatch, capsys):
+    """The measured C3H5 fragment, not its C3H6O3 precursor, determines correction."""
+    method = tmp_path / name
+    method.write_text("name\tformula\tcharge\tfragment\tfragment_formula\tfragment_charge\tatoms\n"
+                      "X\tC3H6O3\t1\tF\tC3H5\t1\tC1,C2,C3,H1,H2,H3,H4,H5\n")
+    data = tmp_path / "Measurements.tsv"
+    expected = [.1, .2, .3, .4]
+    corrector = isocor.MetaboliteCorrectorFactory("C3H5", "13C")
+    areas = corrector.correction_matrix @ expected
+    save(data, [dict(sample="S1", metabolite="X", derivative="", fragment="F",
+                     isotopologue=i, area=a) for i, a in enumerate(areas)])
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(data), flag, str(method), "-t", "13C"])
+    start_cli()
+    result = json.loads(capsys.readouterr().out)["X"]["S1"]
+    values = {q["quantity"]: q["fraction"] for q in result["quantities"]}
+    assert [values[f"fragment/F/13C={i}"] for i in range(4)] == pytest.approx(expected)
+
+
+def test_simple_method_without_local_databases(tmp_path, monkeypatch, capsys):
+    """An explicit classic-format method can use the packaged reference tables."""
+    monkeypatch.chdir(tmp_path)
+    method = tmp_path / "Method.dat"
+    method.write_text("name\tformula\tcharge\nX\tC\t1\n")
+    data = tmp_path / "Measurements.tsv"
+    save(data, [dict(sample="S", metabolite="X", derivative="", isotopologue=i, area=a)
+                for i, a in enumerate([70, 30])])
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(data), "-M", str(method), "-t", "13C"])
+    start_cli()
+    result = list(csv.DictReader(capsys.readouterr().out.splitlines(), delimiter="\t"))
+    assert [float(r["isotopologue_fraction"]) for r in result] == pytest.approx([.7, .3])
+
+
+def test_modern_intact_measurements_with_M(tmp_path, monkeypatch, capsys):
+    method = tmp_path / "Custom.dat"
+    method.write_text("name\tformula\tcharge\nX\tC\t1\n")
+    data = tmp_path / "Measurements.tsv"
+    save(data, [dict(sample="S", metabolite="X", isotopologue=i, area=a)
+                for i, a in enumerate([70, 30])])
+    monkeypatch.setattr("sys.argv", ["isocorcli", str(data), "-M", str(method), "-t", "13C"])
+    start_cli()
+    result = json.loads(capsys.readouterr().out)["X"]["S"]
+    q = {r["quantity"]: r["fraction"] for r in result["quantities"]}
+    assert q["precursor/13C=1"] == pytest.approx(.3)

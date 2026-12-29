@@ -124,9 +124,10 @@ def test_consistent_data_are_not_rejected():
 
 
 # B. Exact data: recovery of identified quantities and coverage by the bounds.
-def test_exact_data_are_recovered():
+@pytest.mark.parametrize("seeds", [range(450), range(1000, 1450)], ids=["original", "ill-conditioned"])
+def test_exact_data_are_recovered(seeds):
     cases = 0
-    for seed in range(450):
+    for seed in seeds:
         simulated = simulate(seed, 0)
         if simulated is None:
             continue
@@ -143,6 +144,16 @@ def test_exact_data_are_recovered():
             else:
                 assert q["fraction"] == pytest.approx(value, abs=1e-6), (seed, q)
     assert cases > 200
+
+
+def test_ill_conditioned_exact_composition():
+    """A small residual alone does not guarantee accurate composition."""
+    e, rows, x = simulate(1212, 0)
+    result = e.correct(rows, bounds=True)
+    truth = dict((name, float(c @ x)) for name, c in e.quantities())
+    q = next(q for q in result["quantities"]
+             if q["quantity"] == "precursor/13C=0 marginal")
+    assert q["lower"] - 1e-6 <= truth[q["quantity"]] <= q["upper"] + 1e-6
 
 
 # C. Noisy data: no failure, and a fit as good as an independent optimiser.
