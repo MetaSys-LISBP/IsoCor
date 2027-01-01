@@ -132,6 +132,30 @@ def _best_composition(blocks, observed, n):
     matrix = np.vstack([B, np.ones(n)])
     rhs = np.r_[np.zeros(len(B)), 1.0]
 
+    # For nearly singular systems, small residuals in the original equations
+    # can mask substantial errors in the weakly constrained directions.
+    # Solve the exact homogeneous constraints in an orthonormal row basis,
+    # retaining the same numerical rank criterion as identifiability analysis.
+    # Only use this candidate if it reproduces the measured proportions to
+    # floating-point precision. Inconsistent data still use least squares.
+    try:
+        basis, diagnostic = space(B)
+        if diagnostic["ill_conditioned"]:
+            exact_matrix = np.vstack([basis, np.ones(n)])
+            exact_rhs = np.r_[np.zeros(len(basis)), 1.0]
+            candidate = _nnls(exact_matrix, exact_rhs, 100 * n)
+            if candidate.sum() > 0:
+                candidate /= candidate.sum()
+                predictions = [Z @ candidate for Z in blocks]
+                if (min(v.sum() for v in predictions) > 1e-10
+                        and np.linalg.norm(exact_matrix @ candidate - exact_rhs) < 1e-12
+                        and sum(np.linalg.norm(v / v.sum() - p) ** 2
+                                for v, p in zip(predictions, observed)) < 1e-26):
+                    return candidate, True
+    except (FitError, np.linalg.LinAlgError):
+        # If preconditioning fails, retain the established fitting procedure.
+        pass
+
     # BVLS avoids the normal equations used by some versions of NNLS,
     # which square the condition number in this near-singular problem.
     initial = lsq_linear(
