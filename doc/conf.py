@@ -26,3 +26,8 @@ latex_elements={'papersize':'a4paper','classoptions':',openany,oneside','preambl
 \setcounter{secnumdepth}{2}
 \setlength{\emergencystretch}{3em}
 """}
+
+def setup(app):
+    # Highlight notebook cells without requiring IPython.
+    from pygments.lexers import PythonLexer
+    app.add_lexer("ipython3", PythonLexer)
