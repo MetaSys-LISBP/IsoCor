@@ -3,32 +3,25 @@
 import csv
 import math
 from pathlib import Path
-from isocor.correction_method import METHOD
-from isocor.measurements import COLUMNS
+from isocor.acquisition.correction_method import METHOD
+from isocor.acquisition.measurements import COLUMNS
 from isocor.file_io import records
 from isocor.base import require
-from isocor.measurements import peak_area, isotopologue_index
+from isocor.acquisition.measurements import peak_area, isotopologue_index
 
 
 def locate_method(path, default_db):
     """Automatic discovery is local first. Within a folder prefer Method.dat."""
-    for folder in dict.fromkeys((Path(path).parent, Path(default_db))):
-        if not folder.is_dir():
-            continue
-        for filename in ("method.dat", "metabolites.dat", "metabolite.dat"):
-            hits = [p for p in folder.iterdir() if p.is_file() and p.name.lower() == filename]
-            require(len(hits) <= 1, f"Multiple files named {filename}. Select one explicitly.")
-            if hits:
-                return hits[0]
-    raise ValueError("Select a method under Databases.")
+    from isocor.file_io import find_method
+    found = find_method(path, default_db, include_legacy=True)
+    require(found, "Select a method under Databases.")
+    return found
 
 
 def reference_file(kind, method, default_db, selected):
-    """Resolve each reference table independently, honoring explicit selections before automatic lookup."""
-    if kind in selected:
-        return Path(selected[kind])
-    folders = ([Path(method).parent] if method else []) + [Path(default_db), Path(__file__).parents[1] / "data"]
-    return next(folder / kind for folder in folders if (folder / kind).is_file())
+    """Resolve each reference table independently before loading it."""
+    from isocor.file_io import reference_path
+    return reference_path(method, kind, default_db, selected)
 
 
 def method_ions(path):

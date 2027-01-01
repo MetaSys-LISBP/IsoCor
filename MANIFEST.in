@@ -5,4 +5,4 @@ recursive-include examples *.tsv *.json *.dat *.md *.html
 recursive-include validation *.py
 prune doc/_build
 
-recursive-include isocor/tests *.py *.json
+recursive-include isocor/tests *.py *.json *.tsv *.dat *.csv

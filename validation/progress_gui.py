@@ -7,7 +7,8 @@ import time
 import tkinter as tk
 from unittest.mock import patch
 
-from isocor import datasets, file_io
+from isocor._progress import begin_save
+from isocor.workflows import datasets, single_tracer_ms
 from isocor.ui import isocorgui as gui
 
 root = tk.Tk()
@@ -72,7 +73,7 @@ def exercise(folder, module, joint=False):
 with patch.object(gui.messagebox, "showerror") as error, \
         patch.object(gui.messagebox, "askokcancel", return_value=True):
     for folder, module, joint in [
-        ("MS/Single_13C_fumarate_low_resolution", gui, False),
+        ("MS/Single_13C_fumarate_low_resolution", single_tracer_ms, False),
         ("MSMS_selected_precursors/Multiple_13C_15N_low_resolution", datasets, False),
         ("Joint_MS_MSMS", datasets, True),
     ]:
@@ -86,7 +87,7 @@ with patch.object(gui.messagebox, "showerror") as error, \
     entered, release = Event(), Event()
 
     def save():
-        file_io.begin_save()
+        begin_save()
         entered.set()
         assert release.wait(15)
         return "saved"

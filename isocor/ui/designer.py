@@ -7,12 +7,14 @@ from functools import wraps
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .method_controls import MethodControls
-from .method_editor import MODES, tree, peak, MethodEditor
-from .method_draft import MethodFile, name
-from .isocorgui import IsotopeControlsMixin
-from ..ms_method_design import GOALS, design_method, method_rows, require
-from ..file_io import read_ion, export_design
+from isocor.ui.method_controls import MethodControls
+from isocor.ui.method_editor import MODES, tree, peak, MethodEditor
+from isocor.workflows.method_editor import MethodFile, name
+from isocor.ui.widgets import IsotopeControlsMixin
+from isocor.workflows.ms_method_design import GOALS, design_method
+from isocor.acquisition.correction_method import method_rows
+from isocor.base import require
+from isocor.file_io import read_ion, export_design
 
 
 def action(fn):
@@ -344,7 +346,7 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             for k in ("mz","inchi","molecule_id"):
                 ion.pop(k,None)
         data = self.controls.settings()
-        from ..file_io import read, isotope_table
+        from isocor.file_io import read, isotope_table
         db = isotope_table(read(self.controls.isotope_path,","))
         plan = dict(ion=ion,isotopes=db,tracers=data["tracers"],fragments=deepcopy(self.parts),
             candidates=deepcopy(self.candidates), goals=[k for k,v in self.goals.items() if v.get()]+

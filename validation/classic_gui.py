@@ -11,7 +11,7 @@ import pandas as pd
 
 from isocor.ui import isocorgui as gui
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "isocor" / "tests"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "isocor" / "tests" / "workflows"))
 from test_partial_batches import method_files  # noqa: E402
 
 EXAMPLE = Path(__file__).parents[1] / "examples/MS/Single_13C_fumarate_low_resolution"

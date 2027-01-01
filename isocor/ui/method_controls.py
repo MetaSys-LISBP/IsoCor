@@ -10,7 +10,7 @@ import csv, json, os, subprocess, sys, math
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from isocor.file_io import run_method
+from isocor.workflows.file_correction import run_method
 from isocor.base import require
 
 MODELS = {
@@ -126,7 +126,7 @@ class MethodControls:
             self.ion.ref,
         )
         from tkinter.font import nametofont
-        from .isocorgui import Tooltip
+        from isocor.ui.widgets import Tooltip
 
         self.headings = []
         self.q.changed = self.ion.changed = self.show_headers
@@ -330,7 +330,7 @@ class MethodControls:
 
     def add_tracer(self):
         """Create one tracer row with fractions for every isotope in its database."""
-        from .isocorgui import Tooltip
+        from isocor.ui.widgets import Tooltip
 
         a = self.app
         db = a.cleanDfIsotopes
@@ -442,7 +442,7 @@ class MethodControls:
 
     def sync_isotopes(self, method):
         """Reload isotope data and preserve purities only when isotope lists agree."""
-        from .isocordb import EnvComputing
+        from isocor.ui.isocordb import EnvComputing
 
         a = self.app
         path = a.reference_file("Isotopes.dat", method)
@@ -849,7 +849,7 @@ class MethodControls:
                     a.logger.info(
                         "Saved %s and copies of the method and databases.", out
                     )
-                    from ..qc import report_path
+                    from isocor.reports.quality_control import report_path
                     if report_path(out).is_file():
                         a.logger.info("Quality control report: %s", report_path(out))
                     else:
@@ -911,7 +911,7 @@ class MethodControls:
             warnings.append(
                 f"Blank peak areas excluded from the fit — {self.blank_areas}. Measured zeroes were retained."
             )
-        from ..qc import fit_warnings
+        from isocor.reports.quality_control import fit_warnings
         warnings.extend(fit_warnings(result))
         for warning in warnings:
             log.warning(warning)

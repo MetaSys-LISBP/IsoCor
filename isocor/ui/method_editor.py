@@ -4,14 +4,14 @@ from tkinter import ttk, filedialog, messagebox
 from functools import wraps
 from copy import copy
 from pathlib import Path
-from ..file_io import save
-from .method_controls import MethodControls
-from .isocorgui import IsotopeControlsMixin
-from .fraction_ranges import FractionRanges
+from isocor.file_io import save
+from isocor.ui.method_controls import MethodControls
+from isocor.ui.widgets import IsotopeControlsMixin
+from isocor.ui.fraction_ranges import FractionRanges
 from concurrent.futures import ThreadPoolExecutor
 
 from isocor.base import require, composition
-from .method_draft import MethodFile, name, simulate, generate_draft
+from isocor.workflows.method_editor import MethodFile, name, simulate, generate_draft
 
 def channel_key(rows, options):
     """Tracer identity determines the targets. Purity and natural abundance affect only the fit."""
@@ -90,7 +90,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         top.columnconfigure(1, weight=1)
         self.file_path = tk.StringVar(self)
         self.file_label = ttk.Entry(top, width=30, state="readonly", textvariable=self.file_path)
-        from .isocorgui import Tooltip
+        from isocor.ui.widgets import Tooltip
         Tooltip(self.file_label, text=self.file_path.get)
         self.file_label.grid(row=0, column=1, sticky="ew", padx=5)
         ttk.Button(top, text="Load method…", command=self.load).grid(row=0, column=0)
@@ -558,7 +558,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
     @checked
     def export(self, whole):
         """Export blank measurements for the current draft or the saved database."""
-        from ..file_io import run_method
+        from isocor.workflows.file_correction import run_method
         if self.busy:
             return
         if whole:

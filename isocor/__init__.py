@@ -27,7 +27,7 @@ def correct_file(measurements, *, bounds=False, assess=False, method=None, outpu
             Method-based corrections also save the method, databases, log
             and a standalone HTML quality-control report.
         **options: Method-based settings (tracers, product, precursor,
-            database and ppm). See :func:`isocor.file_io.run_method`.
+            database and ppm). See :func:`isocor.workflows.file_correction.run_method`.
 
     Returns:
         A dictionary indexed by metabolite (and derivative, when present)
@@ -39,8 +39,9 @@ def correct_file(measurements, *, bounds=False, assess=False, method=None, outpu
     in-memory workflow, use correct_records().
     """
     # Keep optional file readers out of the import path of the v2 API.
-    from .file_io import find_method, run_method
-    selected_method=method or find_method(measurements,options.get("database"))
+    from isocor.file_io import find_method
+    from isocor.workflows.file_correction import run_method
+    selected_method=method or find_method(measurements,options.get("database"), include_legacy=True)
     if not selected_method:
         raise ValueError("Provide Method.dat or place it beside the measurements.")
     return run_method(measurements,selected_method,output,bounds=bounds,assess=assess,**options)
@@ -54,14 +55,14 @@ def measurements_template(method, output=None, **options):
     measurement records with empty sample and area fields. If output is
     provided, write these records as a tab-separated file.
     """
-    from .file_io import run_method
+    from isocor.workflows.file_correction import run_method
     return run_method(None,method,output,**options)
 
-from .file_io import correct_datasets
-from .datasets import correct_records, correct_record_datasets
+from isocor.workflows.file_correction import correct_datasets
+from isocor.workflows.datasets import correct_records, correct_record_datasets
 
-from .qc import write_qc_report
-from .ms_method_design import design_method
-from .file_io import export_design
+from isocor.reports.quality_control import write_qc_report
+from isocor.workflows.ms_method_design import design_method
+from isocor.file_io import export_design
 
-from .examples import save_examples
+from isocor.examples import save_examples

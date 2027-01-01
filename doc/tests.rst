@@ -36,11 +36,12 @@ on experimental standards acquired with a particular instrument. The
 :doc:`validation notebook <showcase_isocor>` complements these tests with comparisons
 against other correction tools and the correction of experimental data.
 
-The full suite includes 1919 tests, covering the correction algorithms
+The full suite includes more than 2,000 tests, covering the correction algorithms
 as well as numerical robustness, input validation, file handling,
 interfaces and documented examples. Use ``python -m pytest --collect-only -q``
 from the source repository to list every case, including parameterizations.
-All tests are organized in ``isocor/tests/``. The native GUI workflows
+Tests are grouped in ``isocor/tests/numerical/``,
+``isocor/tests/workflows/`` and ``isocor/tests/interfaces/``. The native GUI workflows
 are included and run when a Tk display is available.
 
 The repository includes continuous integration for Linux, Windows

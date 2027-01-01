@@ -9,10 +9,10 @@ increment is stored independently.
 """
 from collections import OrderedDict, defaultdict
 
-from .._progress import checkpoint
+from isocor._progress import checkpoint
 import numpy as np
-from ..isotope_clusters import Peaks, Spectrum, elemental_peaks, merge_blocks, power, WORK_ENTRIES
-from ..resolution import RES_FORMULAS
+from isocor.numerics.isotope_clusters import Peaks, Spectrum, elemental_peaks, merge_blocks, power, WORK_ENTRIES
+from isocor.acquisition.resolution import RES_FORMULAS
 
 # Bound transient Cartesian products and persistent matrix memory independently.
 CACHE_BYTES = 64 * 1024 * 1024

@@ -5,12 +5,12 @@ import functools
 import itertools as it
 import logging
 from decimal import Decimal as D
-from .._progress import checkpoint
+from isocor._progress import checkpoint
 import numpy as np
 from isocor.base import LabelledChemical, InterfaceMSCorrector, ion_mz
-from isocor.isotope_clusters import SingleTracerMassKernel, power
-from isocor.resolution import RES_FORMULAS
-from isocor.least_squares import direct_solution, poorly_conditioned, _nnls
+from isocor.numerics.isotope_clusters import SingleTracerMassKernel, power
+from isocor.acquisition.resolution import RES_FORMULAS
+from isocor.numerics.least_squares import direct_solution, poorly_conditioned, _nnls
 
 logger = logging.getLogger(__name__)
 
@@ -265,10 +265,10 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         except ValueError as msg:
             raise ValueError("Parameters 'resolution' and 'mz_of_resolution' "
                              "should be numeric: {}".format(msg))
-        if resolution <= 0.:
+        if not math.isfinite(resolution) or resolution <= 0.:
             raise ValueError(
                 "'resolution' parameter should be >0 ({})".format(resolution))
-        if mz_of_resolution <= 0.:
+        if not math.isfinite(mz_of_resolution) or mz_of_resolution <= 0.:
             raise ValueError(
                 "'mz_of_resolution' parameter should be >0 ({})".format(mz_of_resolution))
         try:
@@ -284,6 +284,8 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
                     self._str_derivative_formula, self.data_isotopes)
         
         self._correction_limit = resolution_formula(mz, resolution, mz_of_resolution) * self.charge
+        if not math.isfinite(self._correction_limit) or self._correction_limit <= 0:
+            raise ValueError("The resolution formula must return a positive finite limit.")
         # No mass-dependent probability cutoff. Retain the explicit legacy
         # attribute for callers who intentionally request a truncated cluster.
         self.threshold_p = None

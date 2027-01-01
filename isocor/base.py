@@ -5,7 +5,15 @@ from collections import Counter
 from collections.abc import Mapping
 from itertools import product
 import math
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext
+from copy import deepcopy
+
+
+def _decimal_mass(value):
+    """Preserve the exact value of a database mass, including binary floats."""
+    if hasattr(value, "item"):
+        value = value.item()
+    return D.from_float(value) if isinstance(value, float) else D(value)
 
 
 class LabelledChemical(object):
@@ -69,8 +77,17 @@ class LabelledChemical(object):
                  inchi=None, *, tracers=None):
         """Initialize a new LabelledChemical with its associated data."""
         # Load the isotope table before validating the chemical composition.
-        self._data_isotopes = self.DEFAULT_ISODATA if data_isotopes is None else data_isotopes
+        self._data_isotopes = deepcopy(self.DEFAULT_ISODATA if data_isotopes is None else data_isotopes)
         require(self._data_isotopes, "Empty isotope database")
+        # A Decimal made from a binary float retains its exact numeric value.
+        # Both algorithms therefore see the same isotope masses; caller data
+        # and the class-level defaults are never modified.
+        for data in self._data_isotopes.values():
+            if "mass" in data:
+                try:
+                    data["mass"] = [_decimal_mass(m) for m in data["mass"]]
+                except (TypeError, ValueError, ArithmeticError) as err:
+                    raise ValueError("Invalid isotope masses") from err
         generalized = tracers is not None
         if generalized:
             require(tracer is None and tracer_purity is None and not correct_NA_tracer,
@@ -79,7 +96,7 @@ class LabelledChemical(object):
             self._check_data_isotopes(self._data_isotopes)
         # Pseudo-private attributes (mostly to work with properties)
         self._molecular_weight = None
-        self._tracer_purity = tracer_purity
+        self._tracer_purity = deepcopy(tracer_purity)
         self._correct_NA_tracer = correct_NA_tracer
         self._formula = composition(formula)
         self._inchi = inchi if inchi is not None else ""
@@ -95,6 +112,9 @@ class LabelledChemical(object):
             if generalized and charge is not None:
                 require(isinstance(charge, (int, float)) and not isinstance(charge, bool)
                         and float(charge).is_integer(), "Invalid charge")
+            if charge is not None:
+                require(not isinstance(charge, bool) and D(str(charge)) == int(charge),
+                        "Invalid charge")
             self.signed_charge = None if charge is None else int(charge)
             self._charge = None if charge is None else abs(self.signed_charge)
             if self._charge == 0:
@@ -313,12 +333,14 @@ class LabelledChemical(object):
         Including the derivative and the tracer.
         """
         if self._molecular_weight is None:
-            tmp = [n*self.data_isotopes[el]["mass"][0]
-                   for el, n in self.formula.items()]
-            if self._str_derivative_formula is not None:
-                tmp += [n*self.data_isotopes[el]["mass"][0]
-                        for el, n in self.derivative_formula.items()]
-            self._molecular_weight = sum(tmp)
+            masses = [(_decimal_mass(self.data_isotopes[el]["mass"][0]), n)
+                      for el, n in (self.formula + self.derivative_formula).items()]
+            # A local precision sufficient to retain all supplied mass digits.
+            with localcontext() as ctx:
+                ctx.prec = max(28, max(m.adjusted() for m, n in masses)
+                               - min(m.as_tuple().exponent for m, n in masses)
+                               + len(str(sum(n for m, n in masses))) + 2)
+                self._molecular_weight = sum(m * n for m, n in masses)
         return self._molecular_weight
 
     @property
@@ -333,7 +355,11 @@ class LabelledChemical(object):
         if self._mzshift_tracer is None:
             tracer_mass = self.data_isotopes[self._tracer_el]["mass"][self._idx_tracer]
             m0_mass = self.data_isotopes[self._tracer_el]["mass"][0]
-            self._mzshift_tracer = tracer_mass - m0_mass
+            tracer_mass, m0_mass = _decimal_mass(tracer_mass), _decimal_mass(m0_mass)
+            with localcontext() as ctx:
+                ctx.prec = max(28, max(tracer_mass.adjusted(), m0_mass.adjusted())
+                               - min(tracer_mass.as_tuple().exponent, m0_mass.as_tuple().exponent) + 2)
+                self._mzshift_tracer = tracer_mass - m0_mass
             assert self._mzshift_tracer > 0, "Unexpected negative tracer mass shift: {}".format(
                 self._mzshift_tracer)
         return self._mzshift_tracer
@@ -519,7 +545,7 @@ def validate_isotope_element(element, data, consecutive=False):
     require(all(math.isfinite(x) and x > 0 for x in masses)
             and all(a < b for a, b in zip(masses, masses[1:])), "Invalid isotope masses")
     if consecutive:
-        require(all(b-a <= 1.2 for a, b in zip(masses, masses[1:])),
+        require(all(_decimal_mass(b)-_decimal_mass(a) <= D("1.2") for a, b in zip(masses, masses[1:])),
                 "Missing intermediate isotope masses for " + element)
         require(math.fsum(abundance) == 1., "Isotope abundances must sum to one")
     prob(abundance, len(masses))

@@ -3,7 +3,7 @@ import gc
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import ttk, messagebox
 
-from .._progress import Progress, Stopped
+from isocor._progress import Progress, Stopped
 
 
 class RunPanel(ttk.Frame):

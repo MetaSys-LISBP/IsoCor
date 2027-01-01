@@ -33,6 +33,7 @@ General MS and MS/MS correction
 
 .. autoclass:: isocor.correctors.generalized.GeneralizedMetaboliteCorrector
    :members:
+   :inherited-members:
 
 File-based workflows
 ====================
@@ -66,18 +67,31 @@ MS method design and reports
 Source code
 ===========
 
-The ``base.py`` module describes and validates the chemical system. The
-``correctors`` package contains the factory, the specialized single-tracer
-MS algorithms and the general MS and MS/MS algorithm. Isotope distributions
-and resolving power are implemented in ``isotope_clusters.py`` and
-``resolution.py``. The construction of the generalized correction matrix
-is in ``correctors/generalized_matrix.py``, while fitting and identifiability
-are implemented in ``composition_fitting.py``, ``least_squares.py`` and
-``identifiability.py``.
+The source is organized by responsibility. The public Python functions and
+the graphical and command-line interfaces use the same correction models.
 
-Analytical method definitions and peak assignment are in
-``correction_method.py`` and ``measurements.py``. The sample-level functions
-in ``datasets.py`` work with records in memory. Reading and exporting files
-are handled by ``file_io.py``, and the user interfaces call these same
-functions. The MS method designer uses the correction models to evaluate
-acquisitions before data are collected.
+* ``base.py``: chemical formulas, isotope databases, tracer definitions and
+  validation. ``LabelledChemical.DEFAULT_ISODATA`` provides the defaults for
+  direct Python use without reading a database file. The distributed
+  ``Isotopes.dat`` contains the same isotope data.
+* ``correctors/``: corrector factory, single-tracer MS algorithms,
+  generalized MS and MS/MS response matrices, and the shared isotope-count
+  state space and composition correction.
+* ``numerics/``: isotope-cluster simulation, least-squares fitting,
+  composition estimation and identifiability analysis.
+* ``acquisition/``: analytical method descriptions, resolution models and
+  assignment of measured peaks to theoretical channels.
+* ``workflows/``: correction of individual and complementary datasets,
+  file-based correction, and tools for editing correction methods and
+  designing acquisitions.
+* ``file_io.py``: reading, validating and writing tables and reference files.
+* ``reports/``: quality-control information and standalone HTML reports.
+* ``ui/``: the graphical and command-line interfaces, including common
+  graphical widgets.
+
+The numerical models do not rely on the user interfaces or require
+measurement files. The file-based and in-memory workflows therefore use
+the same correction and identifiability calculations. Sample-independent
+response operators and peak assignments can be reused for identical
+acquisitions, while the fitting and calculation of compatible ranges
+remain specific to each sample.

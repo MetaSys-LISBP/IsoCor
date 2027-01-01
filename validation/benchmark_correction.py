@@ -68,7 +68,10 @@ def classic(root, folder, samples, ions):
 
 
 def generalized(folder, case, samples, ions, bounds):
-    from isocor.file_io import run_method
+    try:
+        from isocor.workflows.file_correction import run_method
+    except ImportError:
+        from isocor.file_io import run_method
     tracers = {"13C":{"purity":[.01,.99],"natural":True},
                "15N":{"purity":[.005,.995],"natural":True}}
     settings = dict(resolution=1e6, model="constant", reference=200)

@@ -3,8 +3,6 @@ import csv
 import json
 import isocor as hr
 import isocor.ui.isocordb
-from isocor.ui.isocordb import legacy_results_frame
-import numpy as np
 import io
 import logging
 from pathlib import Path
@@ -57,7 +55,6 @@ def process(args):
         return adjacent if adjacent.is_file() else Path(hr.__file__).parent / "data" / name
 
     baseenv.registerIsopotes(reference("I", "Isotopes.dat"))
-    baseenv.registerDerivativesDB(reference("D", "Derivatives.dat"))
     if hasattr(args, 'M'):
         baseenv.registerMetabolitesDB(Path(args.M))
     else:
@@ -104,6 +101,8 @@ def process(args):
                     "mz at which resolution is measured '{}' should be a positive number.".format(mz_of_resolution))
 
         baseenv.registerDatafile(Path(args.inputdata), useformula)
+        if hasattr(args, "D") or any(baseenv.dfDatafile["derivative"]):
+            baseenv.registerDerivativesDB(reference("D", "Derivatives.dat"))
     except Exception as err:
         logger.error(
             "wrong parameters. Check for errors above. {}".format(err))
@@ -141,93 +140,15 @@ def process(args):
     logger.info("   {}".format(data_isotopes))
     logger.info("   IsoCor version: {}".format(hr.__version__))
 
-    # initialize error dict
-    errors = {'labels': [], 'measurements': []}
-
-    labels = baseenv.getLabelsList(useformula)
-    logger.info('------------------------------------------------')
-    logger.info('Constructing correctors for all (metabolite, derivative)...')
-    logger.info('------------------------------------------------')
-    dictMetabolites = {}
-    for label in labels:
-        try:
-            logger.debug("constructing {}...".format(label))
-            if HRmode:
-                if not useformula:
-                    resolution = label[2]
-                    resolution_formula_code = 'constant'
-                dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
-                    formula=baseenv.getMetaboliteFormula(label[0]), tracer=tracer, resolution=resolution, label=label[0],
-                    data_isotopes=data_isotopes, mz_of_resolution=mz_of_resolution,
-                    derivative_formula=baseenv.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
-                    correct_NA_tracer=correct_NA_tracer, resolution_formula_code=resolution_formula_code,
-                    charge=baseenv.getMetaboliteCharge(label[0]))
-            else:
-                dictMetabolites[label] = hr.MetaboliteCorrectorFactory(
-                    formula=baseenv.getMetaboliteFormula(label[0]), tracer=tracer, label=label[0],
-                    data_isotopes=data_isotopes,
-                    derivative_formula=baseenv.getDerivativeFormula(label[1]), tracer_purity=tracer_purity,
-                    correct_NA_tracer=correct_NA_tracer)
-            logger.info("{} successfully constructed.".format(label))
-        except Exception as err:
-            dictMetabolites[label] = None
-            errors['labels'] = errors['labels'] + [label]
-            logger.error("cannot construct {}: {}".format(label, err))
-
-    logger.info('------------------------------------------------')
-    logger.info('Correcting raw MS data...')
-    logger.info('------------------------------------------------')
-    from ..qc import legacy_record, write_qc_report
-    qc_records = []
+    from isocor.workflows.single_tracer_ms import correct_classic
+    from isocor.reports.quality_control import write_qc_report
     report = getattr(args, "report", None)
     if report and Path(report).resolve() == Path(args.inputdata).resolve():
         raise ValueError("Choose a new report filename.")
-    result_indices, result_values = [], []
-    for label in labels:
-        metabo = dictMetabolites[label]
-        matrix_diagnostics = {}
-        series, series_err = baseenv.getDataSerie(label, useformula)
-        for sample, error, raw in series_err:
-            if report:
-                qc_records.append(legacy_record(sample, label, tracer, error=error))
-            errors['measurements'].append(f"{sample} - {label}")
-            logger.error(f"{sample} - {label}: {error}")
-            for index, value in raw:
-                # Keep the original measured row, but no invented correction.
-                result_indices.append((sample, label[0], label[1], index, ''))
-                result_values.append((value, np.nan, np.nan, np.nan, np.nan))
-        for serie in series:
-            error = None
-            if metabo:
-                try:
-                    isotopic_inchi = metabo.isotopic_inchi
-                    valuesCorrected = metabo.correct(serie[1])
-                    logger.info("{} - {}: processed".format(serie[0], label))
-                except Exception as err:
-                    error = str(err) or type(err).__name__
-                    isotopic_inchi = ['']*len(serie[1])
-                    valuesCorrected = ([np.nan]*len(serie[1]), [np.nan]
-                                       * len(serie[1]), [np.nan]*len(serie[1]), np.nan)
-                    logger.error("{} - {}: {}".format(serie[0], label, err))
-                    errors['measurements'] = errors['measurements'] + \
-                        ["{} - {}".format(serie[0], label)]
-            else:
-                error = "Corrector could not be constructed."
-                isotopic_inchi = ['']*len(serie[1])
-                valuesCorrected = ([np.nan]*len(serie[1]), [np.nan]
-                                   * len(serie[1]), [np.nan]*len(serie[1]), np.nan)
-                errors['measurements'] = errors['measurements'] + \
-                    ["{} - {}".format(serie[0], label)]
-                logger.error(
-                    "{} - {}: (metabolite, derivative) corrector could not be constructed.".format(serie[0], label))
-            if report:
-                qc_records.append(legacy_record(serie[0], label, tracer, serie[1], valuesCorrected,
-                    metabo.correction_matrix if not error else None, error,
-                    matrix_diagnostics=matrix_diagnostics))
-            for i, line in enumerate(zip(*(serie[1], valuesCorrected[0], valuesCorrected[1], valuesCorrected[2], [valuesCorrected[3]]*len(valuesCorrected[0])))):
-                result_indices.append((serie[0], label[0], label[1], i, isotopic_inchi[i]))
-                result_values.append(line)
-    df = legacy_results_frame(result_indices, result_values)
+    labels, errors, _, df, qc_records = correct_classic(
+        baseenv, tracer, tracer_purity, correct_NA_tracer, HRmode, useformula,
+        resolution_formula_code, resolution, mz_of_resolution, logger,
+        report=bool(report))
 
     # summary results for logs
     logger.info('------------------------------------------------')
@@ -305,7 +226,7 @@ def parseArgs():
 
 def _method_options(args, parser):
     """Interpret identical tracer and resolution options for method-based correction."""
-    from ..base import require
+    from isocor.base import require
     tracers = getattr(args, "tracer", None) or ["13C"]
     natural = getattr(args, "natural", [])
     require(len(tracers) == len(set(tracers)) and set(natural) <= set(tracers),
@@ -347,8 +268,8 @@ def _method_options(args, parser):
 
 def _run_method_cli(args, parser, method):
     """Execute the same file-based correction and template API as the GUI."""
-    from ..file_io import run_method
-    from ..qc import fit_warnings
+    from isocor.workflows.file_correction import run_method
+    from isocor.reports.quality_control import fit_warnings
 
     path = Path(args.inputdata)
     output = getattr(args, "output", None)
@@ -367,7 +288,7 @@ def _run_method_cli(args, parser, method):
     if template and assess:
         parser.error("Choose either --template or --assess")
     if added:
-        from ..file_io import correct_datasets
+        from isocor.workflows.file_correction import correct_datasets
         if template:
             parser.error("--add requires measurement files")
         jobs = [dict(measurements=f, method=method if i == 0 else None, **options)
@@ -404,7 +325,7 @@ def _run_method_cli(args, parser, method):
 
 def start_cli():
     """Select the supported file workflow without changing the original MS syntax."""
-    from ..file_io import find_method
+    from isocor.file_io import find_method
     parser = parseArgs()
     args = parser.parse_args()
     method = getattr(args, "method", None)
@@ -417,8 +338,8 @@ def start_cli():
     requested = any(hasattr(args, name) for name in new_options)
     requested = requested or len(getattr(args, "tracer", [])) > 1
     if not requested:
-        from ..correction_method import METHOD
-        from ..measurements import COLUMNS
+        from isocor.acquisition.correction_method import METHOD
+        from isocor.acquisition.measurements import COLUMNS
 
         def header(path):
             with Path(path).open(encoding="utf-8-sig", newline="") as stream:

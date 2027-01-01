@@ -5,10 +5,10 @@ import csv
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from ..file_io import correct_datasets
-from ..qc import fit_warnings
-from ..base import require
-from .input_files import locate_method, validate
+from isocor.workflows.file_correction import correct_datasets
+from isocor.reports.quality_control import fit_warnings
+from isocor.base import require
+from isocor.ui.input_files import locate_method, validate
 
 
 class DatasetPanel:
@@ -147,7 +147,7 @@ class DatasetPanel:
         # Apply the same isotope table to all files, even when each folder
         # contains a local copy. Explicit selections remain global.
         if len(items) > 1:
-            from .input_files import reference_file
+            from isocor.ui.input_files import reference_file
 
             shared = shared or reference_file(
                 "Isotopes.dat",

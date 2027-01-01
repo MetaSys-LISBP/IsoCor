@@ -5,7 +5,7 @@ import time
 import tkinter as tk
 from unittest.mock import patch
 from isocor.ui import isocorgui as gui
-from isocor.ui.method_draft import MethodFile
+from isocor.workflows.method_editor import MethodFile
 
 
 def wait():

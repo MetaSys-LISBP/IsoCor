@@ -1,8 +1,8 @@
 """Select the corrector from the isotope and acquisition parameters."""
 import logging
-from ..base import InterfaceMSCorrector
-from .single_tracer_ms import LowResMetaboliteCorrector, HighResMetaboliteCorrector
-from .generalized import GeneralizedMetaboliteCorrector
+from isocor.base import InterfaceMSCorrector
+from isocor.correctors.single_tracer_ms import LowResMetaboliteCorrector, HighResMetaboliteCorrector
+from isocor.correctors.generalized import GeneralizedMetaboliteCorrector
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +82,7 @@ class MetaboliteCorrectorFactory(object):
                                                   derivative_formula=derivative_formula,
                                                   tracer_purity=tracer_purity,
                                                   correct_NA_tracer=correct_NA_tracer,
-                                                  inchi=inchi)
+                                                  inchi=inchi, charge=charge)
         elif resolution and mz_of_resolution and charge:
             logger.debug("MetaboliteCorrectorFactory chose to use a"
                          " HighResMetaboliteCorrector for %s.", formula)
@@ -107,7 +107,7 @@ class MetaboliteCorrectorFactory(object):
                                                       derivative_formula=derivative_formula,
                                                       tracer_purity=tracer_purity,
                                                       correct_NA_tracer=correct_NA_tracer,
-                                                      inchi=inchi)
+                                                      inchi=inchi, charge=charge)
         else:
             message = "MetaboliteCorrectorFactory was unable to select a" \
                       " correction strategy. Please check your inputs."
