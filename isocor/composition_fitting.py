@@ -4,7 +4,8 @@ The numerical routines work on response matrices and measured areas; they
 are independent of ion definitions, input files and user interfaces.
 """
 import numpy as np
-from scipy.optimize import nnls, linprog, lsq_linear
+from scipy.optimize import linprog, lsq_linear
+from .least_squares import FitError, require_fit, _nnls
 from .identifiability import space
 from ._progress import checkpoint
 
@@ -12,40 +13,11 @@ from ._progress import checkpoint
 STATIONARITY_TOLERANCE = 1e-6
 INTERNAL_FIT_TOLERANCE = 0.01
 
-class FitError(ValueError):
-    """The measurements of one sample cannot be fitted.
-
-    The method and the input file are valid, so other samples can be corrected.
-    """
-
-
-def require_fit(test, msg):
-    """Like require(), for conditions that depend on the measured areas."""
-    if not test:
-        raise FitError(msg)
-
-
 def require_some_corrected(records):
     """Raise when no sample at all could be fitted: there is nothing to report."""
     records = list(records)
     if records and all(r.get("fit") == "not corrected" for r in records):
         raise FitError(records[0]["error"])
-
-
-def _nnls(A, b, maxiter):
-    """Non-negative least squares that always returns a solution.
-
-    The active-set method can exhaust its iterations on degenerate problems.
-    A bounded-variable solver then takes over.
-    """
-    try:
-        x = nnls(A, b, maxiter=maxiter)[0]
-    except (RuntimeError, ValueError, np.linalg.LinAlgError):
-        result = lsq_linear(A, b, bounds=(0, np.inf), method="bvls")
-        require_fit(result.success, "Numerical least-squares solver did not converge")
-        x = result.x
-    require_fit(np.isfinite(x).all(), "Numerical least-squares solver returned invalid values")
-    return np.maximum(x, 0)
 
 
 def informative(Z):

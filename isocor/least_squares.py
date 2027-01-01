@@ -1,16 +1,74 @@
-"""Conservative direct solutions of nonnegative least-squares problems.
+"""Numerical solutions of nonnegative least-squares problems.
 
 An unconstrained minimizer strictly inside the nonnegative orthant is also
 the constrained minimizer. Rank-deficient, poorly conditioned, boundary
 and infeasible solutions are left to the existing constrained solvers.
 """
 import numpy as np
+from scipy.optimize import nnls, lsq_linear
 from scipy.linalg import lu_factor, lu_solve, qr, solve_triangular, LinAlgError
 
 # Limit persistent factorization memory per corrector. Large operators
 # continue to use the established numerical solver.
 MAX_FACTOR_ENTRIES = 65536
 MAX_CONDITION = 1e4
+
+
+class FitError(ValueError):
+    """The measurements of one sample cannot be fitted."""
+
+
+def require_fit(test, msg):
+    """Check a condition that depends on the measured areas."""
+    if not test:
+        raise FitError(msg)
+
+
+def _optimal(A, b, x):
+    """Check nonnegativity and the first-order conditions of the convex fit."""
+    if not np.isfinite(x).all() or np.any(x < 0):
+        return False
+    predicted = A @ x
+    gradient = A.T @ (predicted - b)
+    # A positive component requires a zero gradient; at zero it must
+    # be nonnegative. Scale the numerical tolerance to the problem.
+    reference = max(np.max(np.abs(A.T @ b)), np.max(np.abs(A.T @ predicted)),
+                    np.finfo(float).tiny)
+    tolerance = 1e-9 * reference
+    return (np.isfinite(gradient).all() and np.all(gradient >= -tolerance)
+            and np.all(np.abs(gradient[x > 0]) <= tolerance))
+
+
+def _nnls(A, b, maxiter, prefer_bvls=False, check_optimality=False):
+    """Solve nonnegative least squares, with a checked BVLS fallback.
+
+    BVLS avoids the normal equations used by some NNLS implementations.
+    Use it directly when a previously computed factorization indicates
+    poor conditioning, or if NNLS fails. For a final single-spectrum fit
+    also check optimality independently. The linearized steps of a
+    multi-spectrum fit are checked by the outer iteration instead.
+    """
+    if not prefer_bvls:
+        try:
+            x = nnls(A, b, maxiter=maxiter)[0]
+            if np.isfinite(x).all() and (not check_optimality or _optimal(A, b, x)):
+                return np.maximum(x, 0)
+        except (RuntimeError, ValueError, np.linalg.LinAlgError):
+            pass
+    result = lsq_linear(A, b, bounds=(0, np.inf), method="bvls",
+                        tol=1e-13 if check_optimality else 1e-10)
+    # lsq_linear can report success on a feasible unconstrained solution
+    # or after reaching its convergence tolerance; verify either result.
+    require_fit(result.success and np.isfinite(result.x).all()
+                and (not check_optimality or _optimal(A, b, result.x)),
+                "Numerical least-squares solver did not converge")
+    return np.maximum(result.x, 0)
+
+
+def poorly_conditioned(owner):
+    """Use conditioning information already available from the direct solver."""
+    prepared = getattr(owner, "_prepared_least_squares", None)
+    return prepared is not None and getattr(prepared, "condition", 0) > 1e6
 
 
 class PreparedLeastSquares:
@@ -27,6 +85,7 @@ class PreparedLeastSquares:
         try:
             singular = np.linalg.svd(A, compute_uv=False)
             if not singular[-1] > 0:
+                self.condition = np.inf
                 return
             self.condition = singular[0] / singular[-1]
             if self.condition > MAX_CONDITION:
@@ -98,6 +157,7 @@ def direct_solution(owner, matrix, rhs):
     """Reuse a factorization only while every matrix entry remains unchanged."""
     A = np.asarray(matrix)
     if A.ndim != 2 or A.size > MAX_FACTOR_ENTRIES or A.shape[0] < A.shape[1]:
+        owner._prepared_least_squares = None
         return None
     prepared = getattr(owner, "_prepared_least_squares", None)
     if prepared is None or not np.array_equal(prepared.matrix, A):

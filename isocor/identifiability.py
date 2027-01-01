@@ -3,6 +3,14 @@ from collections import OrderedDict
 import numpy as np
 from scipy.optimize import linprog
 
+# HiGHS defaults can treat a weak but informative constraint as zero.
+# Use its tighter supported feasibility tolerances for both exact and
+# relaxed problems, and check the returned primal solution independently.
+LP_TOLERANCE = 1e-10
+LP_OPTIONS = {"primal_feasibility_tolerance": LP_TOLERANCE,
+              "dual_feasibility_tolerance": LP_TOLERANCE}
+
+
 class PreparedBounds:
     """One sample's feasible polytope, with reusable LP constraints.
 
@@ -27,6 +35,18 @@ class PreparedBounds:
         self.results = OrderedDict()
         self.bytes = 0
 
+    def _valid(self, lp, c, margin=0.):
+        if not lp.success or not np.isfinite(lp.fun):
+            return False
+        x = lp.x
+        if not np.isfinite(x).all() or np.any(x < -LP_TOLERANCE):
+            return False
+        # Allow roundoff in the independently calculated constraints,
+        # but not a violation larger than the requested LP tolerance.
+        residual = self.A @ x - self.b
+        return (np.all(np.abs(residual) <= margin + 2 * LP_TOLERANCE)
+                and abs(lp.fun - c @ x) <= LP_TOLERANCE * max(1., abs(lp.fun)))
+
     def minimum(self, c, details=False):
         c = np.asarray(c, dtype=float)
         # For c >= 0 and x >= 0 the objective cannot be negative. If
@@ -43,18 +63,20 @@ class PreparedBounds:
             self.results.move_to_end(key)
             value, quality = self.results[key]
         else:
-            lp = linprog(c, A_eq=self.A, b_eq=self.b, method="highs")
+            lp = linprog(c, A_eq=self.A, b_eq=self.b, method="highs", options=LP_OPTIONS)
+            valid = self._valid(lp, c)
             quality = "computed"
             for margin in (1e-9, 1e-8, 1e-7, 1e-6):
-                if lp.success:
+                if valid:
                     break
                 quality = "relaxed"
                 if self.relaxed is None:
                     self.relaxed = np.vstack([self.A, -self.A])
                 lp = linprog(c, A_ub=self.relaxed,
                              b_ub=np.r_[self.b + margin, margin - self.b],
-                             method="highs")
-            value = lp.fun if lp.success and np.isfinite(lp.fun) else None
+                             method="highs", options=LP_OPTIONS)
+                valid = self._valid(lp, c, margin)
+            value = lp.fun if valid else None
             if value is None:
                 quality = "conservative"
             # Bound memory per sample even when many transitions are reported.

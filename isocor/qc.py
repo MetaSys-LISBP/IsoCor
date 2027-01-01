@@ -143,11 +143,13 @@ def fit_warnings(results, threshold=0.01):
     return messages
 
 
-def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, error=None):
+def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, error=None, matrix_diagnostics=None):
     """Adapt established MS outputs, reconstructing areas with the actual operator.
 
     The legacy solver returns one estimate even if the composition is not
     uniquely determined. Report only identified fractions in that situation.
+    An optional per-metabolite dictionary reuses the diagnostics of the
+    unchanged correction matrix, not the sample-specific composition.
     """
     from .identifiability import space
     record = dict(sample=sample, metabolite=label[0], derivative=label[1],
@@ -166,13 +168,20 @@ def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, 
         return dict(record, error="No valid reconstructed signal.")
     basis, diag = space(np.vstack([np.ones(len(x)), A - np.outer(p/p.sum(), A.sum(axis=0))]))
     def quantity(name, c):
-        fixed = np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(1, np.linalg.norm(c))
+        fixed = diag["rank"] == len(x) or (
+            np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(1, np.linalg.norm(c)))
         return dict(quantity=name, fraction=float(c @ x / x.sum()) if fixed else None,
                     status="identified" if fixed else "ambiguous")
     quantities = [quantity(f"precursor/{tracer}={i}", c) for i, c in enumerate(np.eye(len(x)))]
     if len(x)>1:
         quantities.append(quantity(f"precursor/enrichment/{tracer}", np.arange(len(x))/(len(x)-1)))
-    return dict(record, fit="Legacy MS (nonnegative least squares)", matrix=space(A)[1],
+    if matrix_diagnostics is None:
+        matrix_diagnostics = space(A)[1]
+    elif not matrix_diagnostics:
+        matrix_diagnostics.update(space(A)[1])
+    # Each returned record owns its diagnostic values.
+    rawdiag = dict(matrix_diagnostics, singular_values=list(matrix_diagnostics["singular_values"]))
+    return dict(record, fit="Legacy MS (nonnegative least squares)", matrix=rawdiag,
                 composition=diag, quantities=quantities,
                 channels=[dict(fragment="MS", precursor="all", product=f"Label count {i}",
                                area=float(v), predicted=float(w), residual=float(v-w))

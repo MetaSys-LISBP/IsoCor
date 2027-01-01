@@ -438,6 +438,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
             for label in labels:
                 checkpoint("", processed, total)
                 metabo = dictMetabolites[label]
+                matrix_diagnostics = {}
                 series, series_err = env.getDataSerie(label, useformula)
                 for sample, error, raw in series_err:
                     checkpoint("", processed, total)
@@ -482,7 +483,8 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
                     if check:
                         continue
                     qc_records.append(legacy_record(serie[0], label, tracer, serie[1], valuesCorrected,
-                        metabo.correction_matrix if not error else None, error))
+                        metabo.correction_matrix if not error else None, error,
+                        matrix_diagnostics=matrix_diagnostics))
                     for i, line in enumerate(zip(*(serie[1], valuesCorrected[0], valuesCorrected[1], valuesCorrected[2],
                                                    [valuesCorrected[3]] * len(valuesCorrected[0])))):
                         result_indices.append((serie[0], label[0], label[1], i, isotopic_inchi[i]))

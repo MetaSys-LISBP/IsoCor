@@ -22,9 +22,9 @@ from scipy.stats import binom
 from ..base import LabelledChemical, require, composition, atoms, positive, ion_mz
 from ..resolution import RES_FORMULAS, mz, response
 from ..identifiability import PreparedBounds, space
-from ..composition_fitting import FitError, require_fit, require_some_corrected, _nnls, informative, fit_groups, fit_within
+from ..composition_fitting import FitError, require_fit, require_some_corrected, informative, fit_groups, fit_within
 from ..measurements import peak_area
-from ..least_squares import direct_solution, MAX_FACTOR_ENTRIES
+from ..least_squares import _nnls, poorly_conditioned, direct_solution, MAX_FACTOR_ENTRIES
 from .generalized_matrix import MatrixBuilder, MatrixCache, MATRIX_ENTRIES
 
 
@@ -515,14 +515,17 @@ class GeneralizedMetaboliteCorrector:
         Conservative overlap checks avoid subdividing an unresolved peak.
         """
         spec = self.q if f is None else self.fragments[f]
-        shifts = sorted(
-            {
-                sum(i * m for i, m in zip(self.counts(s, f), self.delta.values())) / 1e9
-                for s in self.states
-            }
-        )
         if "resolution" not in spec:
-            return ["M+" + str(k) for k in sorted(set(map(round, shifts)))]
+            # Nominal isotope increments are additive. Rounding the sum
+            # of exact shifts would give incorrect channels for large ions.
+            increments = [round(m / 1e9) for m in self.delta.values()]
+            shifts = {sum(i * m for i, m in zip(self.counts(s, f), increments))
+                      for s in self.states}
+            return ["M+" + str(k) for k in sorted(shifts)]
+        shifts = sorted(
+            {sum(i * m for i, m in zip(self.counts(s, f), self.delta.values())) / 1e9
+             for s in self.states}
+        )
         m, z = mz(spec)
         # Avoid automatic assignment when resolution neighbourhoods overlap.
         labels = ["@%.10f" % (m + x / z) for x in shifts]
@@ -547,9 +550,11 @@ class GeneralizedMetaboliteCorrector:
         the Cartesian product of precursor and product channels. File writers
         discard combinations whose response vanishes for every state.
         """
+        precursors = self.targets() if selected else ["all"]
         for f in self.fragments:
-            for q in self.targets() if selected else ["all"]:
-                for p in self.targets(f):
+            products = self.targets(f)
+            for q in precursors:
+                for p in products:
                     yield dict(
                         sample="S1",
                         fragment=f,
@@ -755,8 +760,8 @@ class GeneralizedMetaboliteCorrector:
         # reporting it. A sum may be unique even if its components are not.
         for name, c in self.quantities():
             checkpoint()
-            identifiable = np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(
-                1, np.linalg.norm(c)
+            identifiable = diag["rank"] == n or (
+                np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(1, np.linalg.norm(c))
             )
             out = {
                 "quantity": name,
@@ -766,7 +771,8 @@ class GeneralizedMetaboliteCorrector:
             if (
                 identifiable
                 and len(groups) == 1
-                and np.linalg.norm(c - absolute.T @ (absolute @ c)) < 1e-8
+                and (rawdiag["rank"] == n or
+                     np.linalg.norm(c - absolute.T @ (absolute @ c)) < 1e-8)
             ):
                 out["intensity"] = float(c @ x * multiplier)
             # Optimise over nonnegative compositions giving the same fitted
@@ -793,7 +799,7 @@ class GeneralizedMetaboliteCorrector:
         # corresponding unconditional precursor abundance varies.
         for quantity, ratio, c, _ in self._conditionals(x):
             checkpoint()
-            if np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8:
+            if diag["rank"] == n or np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8:
                 quantities.append(
                     dict(
                         quantity=quantity,
@@ -924,7 +930,8 @@ class GeneralizedMetaboliteCorrector:
         if len(groups) == 1:
             raw = direct_solution(self, A, y / y.max())
             if raw is None:
-                raw = _nnls(A, y / y.max(), maxiter=100 * n)
+                raw = _nnls(A, y / y.max(), maxiter=100 * n,
+                            prefer_bvls=poorly_conditioned(self), check_optimality=True)
             x = raw / positive(raw.sum())
             pred = A @ raw * y.max()
             multiplier = raw.sum() * y.max() / unit

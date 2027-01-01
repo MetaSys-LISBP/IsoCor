@@ -87,8 +87,8 @@ def test_single_tracer_interior_uses_direct_solution(resolution,natural,monkeypa
     population = np.array([.1,.2,.3,.25,.15])
     y = c.correction_matrix @ population
     def forbidden(*args):
-        pytest.fail("A safely interior solution should not need L-BFGS-B")
-    monkeypatch.setattr(c,"_correct_with_bfgs",forbidden)
+        pytest.fail("A safely interior solution should not need NNLS")
+    monkeypatch.setattr(c,"_correct_with_nnls",forbidden)
     areas, fractions, residual, enrichment = c.correct(y)
     np.testing.assert_allclose(areas,population,rtol=1e-12)
     np.testing.assert_allclose(fractions,population,rtol=1e-12)
@@ -96,16 +96,16 @@ def test_single_tracer_interior_uses_direct_solution(resolution,natural,monkeypa
     assert enrichment == pytest.approx(population@np.arange(5)/4,abs=1e-14)
 
 
-def test_single_tracer_negative_unconstrained_uses_existing_solver(monkeypatch):
+def test_single_tracer_negative_unconstrained_uses_constrained_solver(monkeypatch):
     c = MetaboliteCorrectorFactory("C3","13C",correct_NA_tracer=True)
     y = np.array([.3,0.,.5,.2])
-    expected = c._correct_with_bfgs(y)
+    expected = c._correct_with_nnls(y)
     calls = []
-    original = c._correct_with_bfgs
+    original = c._correct_with_nnls
     def solve(v):
         calls.append(True)
         return original(v)
-    monkeypatch.setattr(c,"_correct_with_bfgs",solve)
+    monkeypatch.setattr(c,"_correct_with_nnls",solve)
     actual = c.correct(y)
     assert calls == [True]
     for v,w in zip(actual,expected):
@@ -114,15 +114,26 @@ def test_single_tracer_negative_unconstrained_uses_existing_solver(monkeypatch):
 
 def dense_minimum(c, A, b):
     """Independent form of the original LP sequence, with dense constraints."""
-    lp = reference_linprog(c,A_eq=A,b_eq=b,method="highs")
-    quality = "computed"
+    options = {"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10}
+
+    def accepted(result, margin):
+        # Independently verify the returned primal point before using its
+        # objective as the reference bound.
+        if not result.success or not np.isfinite(result.fun):
+            return False
+        return (np.all(np.isfinite(result.x)) and min(result.x) >= -1e-10
+                and max(abs(A @ result.x - b)) <= margin + 2e-10
+                and abs(result.fun - c @ result.x) <= 1e-10 * max(1., abs(result.fun)))
+
+    lp = reference_linprog(c,A_eq=A,b_eq=b,method="highs",options=options)
+    if accepted(lp,0.):
+        return lp.fun, "computed"
     for margin in (1e-9,1e-8,1e-7,1e-6):
-        if lp.success:
-            break
-        quality = "relaxed"
-        lp = reference_linprog(c,A_ub=np.vstack([A,-A]),b_ub=np.r_[b+margin,margin-b],method="highs")
-    value = lp.fun if lp.success and np.isfinite(lp.fun) else None
-    return value, quality if value is not None else "conservative"
+        lp = reference_linprog(c,A_ub=np.vstack([A,-A]),b_ub=np.r_[b+margin,margin-b],
+                               method="highs",options=options)
+        if accepted(lp,margin):
+            return lp.fun, "relaxed"
+    return None, "conservative"
 
 
 @pytest.mark.parametrize("p", [.01,.37,.9])

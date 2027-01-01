@@ -436,7 +436,7 @@ def test_solver_iteration_limits_are_not_fatal(monkeypatch):
 
     e, rows, x = simulate(24, 0)
     expected = e.correct(rows)
-    monkeypatch.setattr("isocor.composition_fitting.nnls", exhausted)
+    monkeypatch.setattr("isocor.least_squares.nnls", exhausted)
     result = e.correct(rows)
     for a, b in zip(expected["quantities"], result["quantities"]):
         if a["fraction"] is not None:

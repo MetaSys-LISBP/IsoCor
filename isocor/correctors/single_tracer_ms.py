@@ -7,11 +7,10 @@ import logging
 from decimal import Decimal as D
 from .._progress import checkpoint
 import numpy as np
-from scipy.optimize import fmin_l_bfgs_b
 from isocor.base import LabelledChemical, InterfaceMSCorrector, ion_mz
-from isocor.isotope_clusters import SingleTracerMassKernel
+from isocor.isotope_clusters import SingleTracerMassKernel, power
 from isocor.resolution import RES_FORMULAS
-from isocor.least_squares import direct_solution
+from isocor.least_squares import direct_solution, poorly_conditioned, _nnls
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +91,7 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         # solution if it is safely interior and passes the numerical checks.
         corrected = direct_solution(self, self.correction_matrix, measurement)
         if corrected is None:
-            corrected_area, iso_fraction, residuum, enrichment = self._correct_with_bfgs(measurement)
+            corrected_area, iso_fraction, residuum, enrichment = self._correct_with_nnls(measurement)
         else:
             corrected_area, iso_fraction, residuum, enrichment = self._summarize_correction(
                 measurement, corrected)
@@ -100,43 +99,22 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
             "Finished correction. Residuum (normalized to 1): %s", residuum)
         return corrected_area, iso_fraction, residuum, enrichment
 
-    @staticmethod
-    def _get_cost_function(mid, v_mes, mat_cor):
-        """Cost function used for optimization.
+    def _correct_with_nnls(self, measurement):
+        """Correct peak areas by nonnegative least squares.
 
-        See also scipy.optimize.fmin_l_bfgs_b().
-
-        Args:
-            mid: isotopologue_fraction
-            v_mes (array): measurement vector
-            mat_cor (array): correction matrix
-
-        Returns:
-            float: (sum(v_mes - mat_cor * mid)^2, gradient)
+        Scaling the data before optimization avoids an absolute stopping
+        tolerance that depends on the units or magnitude of the areas.
         """
-        x = v_mes - np.dot(mat_cor, mid)
-        # calculate sum of square differences and gradient
-        return (np.dot(x, x), np.dot(mat_cor.transpose(), x)*-2)
-
-    def _correct_with_bfgs(self, measurement):
-        """Perform the correction of the measurement vector using a L-BFGS-B algorithm.
-
-        Args:
-            measurement (list): measurement vector
-        """
-        # perform correction and calculate residuum
-        v_mes = np.array(measurement).transpose()
-        length_result = self.formula[self._tracer_el] + 1
-        corrected_area, _, _ = fmin_l_bfgs_b(self._get_cost_function,
-                                             np.zeros(length_result),
-                                             fprime=None,
-                                             approx_grad=0,
-                                             args=(
-                                                 v_mes, self.correction_matrix),
-                                             factr=1000,
-                                             pgtol=1e-10,
-                                             bounds=[(0., float('inf'))] * length_result)
-        return self._summarize_correction(measurement, corrected_area)
+        y = np.asarray(measurement, dtype=float)
+        if y.ndim != 1 or not np.isfinite(y).all():
+            raise ValueError("Check peak areas. Supply finite intensities.")
+        scale = np.max(np.abs(y))
+        if scale == 0:
+            corrected = np.zeros(len(y))
+        else:
+            corrected = _nnls(self.correction_matrix, y / scale, 100 * len(y),
+                              prefer_bvls=poorly_conditioned(self), check_optimality=True) * scale
+        return self._summarize_correction(measurement, corrected)
 
     def _summarize_correction(self, measurement, corrected_area):
         """Normalize the same corrected areas for either numerical solver."""
@@ -172,9 +150,8 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         """
         result = [1.]  # mass are normalized to 1; also default value if no correction_formula
         for el, n in self.correction_formula.items():
-            for _ in range(n):
-                result = np.convolve(
-                    result, self.data_isotopes[el]["abundance"])
+            checkpoint()
+            result = np.convolve(result, power(self.data_isotopes[el]["abundance"], n))
         logger.debug("Done computing mass distribution vector for non-tracers "
                      "elements of %s (convolution method): %s", self.label, result)
         return list(result)
@@ -189,26 +166,28 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         """
         correction_vector = self.get_mass_distribution_vector()
         n_isotopologues = self.formula[self._tracer_el] + 1
-        # create correction matrix
         correction_matrix = np.zeros((n_isotopologues, n_isotopologues))
-        # Peaks to keep after convolution
-        mask = [n * self._idx_tracer for n in range(n_isotopologues)]
-        # For each atom with the same element as the tracer
+        mask = np.arange(n_isotopologues) * self._idx_tracer
+
+        # Reuse powers of the elemental isotope distribution for the
+        # non-labelled tracer atoms. Advance the labelled distribution
+        # by a single convolution per column instead of starting anew.
+        natural = [np.array([1.])]
+        if self.correct_NA_tracer:
+            kernel = self.data_isotopes[self._tracer_el]["abundance"]
+            for _ in range(1, n_isotopologues):
+                checkpoint()
+                natural.append(np.convolve(natural[-1], kernel))
+        labelled = np.array([1.])
         for i in range(n_isotopologues):
             checkpoint()
-            column = correction_vector
-            # Correction of tracer purity
-            for _ in range(i):
-                column = np.convolve(column, self.tracer_purity)
-            # Correct natural abundance of tracer element (if relevant)
+            column = np.convolve(correction_vector, labelled)
             if self.correct_NA_tracer:
-                for _ in range(n_isotopologues-i-1):
-                    column = np.convolve(
-                        column, self.data_isotopes[self._tracer_el]["abundance"])
-            if len(column) < max(mask)+1:
-                column = list(column) + [0.]*(max(mask)-len(column)+1)
-            column = [column[j] for j in mask]
-            correction_matrix[:, i] = column
+                column = np.convolve(column, natural[n_isotopologues - i - 1])
+            keep = mask < len(column)
+            correction_matrix[keep, i] = column[mask[keep]]
+            if i + 1 < n_isotopologues:
+                labelled = np.convolve(labelled, self.tracer_purity)
         logger.debug("Done computing correction matrix (convolution) for %s: %s",
                      self.label, correction_matrix.tolist())
         return correction_matrix

@@ -77,8 +77,8 @@ non-labelable atoms, its isotopic cluster is calculated as
    \prod_e P_e^{h_e} B_e^{a_e-h_e} N_e^{b_e}.
 
 The product corresponds to convolution of the isotope distributions.
-For nominal acquisition only the nominal shifts are retained. For
-exact-mass acquisition both the nominal and exact shifts are retained.
+For nominal acquisition the nominal isotope shifts are added, rather
+than rounding the total exact mass shift. For exact-mass acquisition both the nominal and exact shifts are retained.
 High-resolution correction preserves exact-mass information and no
 probability cutoff is applied by default, including for large molecules.
 Numerical precision and computational size limits still apply.
@@ -89,8 +89,10 @@ Efficient matrix construction
 One mathematical model is used for all acquisitions, but the
 calculation is adapted to the measured channels. For nominal mass
 data the coefficients of the probability polynomials are evaluated
-by array convolution. Isotope distributions are reused for all
-states with the same number of retained and lost tracer atoms.
+by array convolution. Reusing the powers of elemental isotope
+distributions avoids repeating the same convolutions. Isotope
+distributions are reused for states with the same number of retained
+and lost tracer atoms.
 For exact-mass acquisitions isotope distributions are first built
 by elemental blocks, including the fixed background of non-tracer
 and derivative atoms. Two-isotope blocks also use convolution.
@@ -433,9 +435,11 @@ optimality checks, it is also the solution of the nonnegative
 least-squares problem. The factorization can be reused for another
 sample with the same correction matrix. For ill-conditioned, singular
 or underdetermined matrices and for solutions on or close to a
-nonnegativity constraint, IsoCor uses its constrained solver instead.
-This changes how the numerical problem is solved, not the correction
-model or objective. The calculation does not clip negative fractions
+nonnegativity constraint, IsoCor uses nonnegative least squares instead.
+Peak areas are scaled before optimization to make the correction
+independent of signal units. A bounded least-squares solver is used
+when needed for numerical stability. This changes how the numerical
+problem is solved, not the correction model or objective. The calculation does not clip negative fractions
 to accept a direct solution.
 
 When groups have unknown separate scales, their measured peak
@@ -503,8 +507,10 @@ normalization constraint in a matrix :math:`H`. A linear quantity
 :math:`c` lies in the row space of :math:`H`. IsoCor evaluates this condition
 numerically. For quantities that cannot be uniquely determined,
 linear programming can calculate the minimum and maximum compatible
-values subject to nonnegativity and the fitted constraints. These
-ranges describe information accessible from the measurements, not
+values subject to nonnegativity and the fitted constraints. Numerical
+feasibility checks are used to verify the computed limits. If the
+constraints must be relaxed or a conservative limit reported, this is
+indicated in the results. These ranges describe information accessible from the measurements, not
 experimental confidence intervals. See :doc:`identifiability`.
 
 For a conditional fraction :math:`r=(a^Tx)/(b^Tx)`, invariance of
