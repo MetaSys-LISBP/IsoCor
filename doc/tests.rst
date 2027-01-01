@@ -3,7 +3,7 @@ Unit tests and validation
 
 Isotope correction involves many combinations of isotopic abundance,
 tracer purity, molecular formula, acquisition method and instrument
-resolution. The correction algorithms are validated by more than 850 tests
+resolution. The correction algorithms are validated by at least 886 tests
 against analytical solutions and independent probability calculations.
 These include the construction of correction matrices, simulation
 of isotopic clusters, correction of measured mass fractions, and
@@ -32,9 +32,11 @@ of atomic isotope assignments using::
 The correction results are checked against the analytical population
 fractions by the automated tests. Simulated data verify the numerical
 method under its stated assumptions. They do not replace validation
-on experimental standards acquired with a particular instrument.
+on experimental standards acquired with a particular instrument. The
+:doc:`validation notebook <showcase_isocor>` complements these tests with comparisons
+against other correction tools and the correction of experimental data.
 
-The full suite includes 1866 tests, covering the correction algorithms
+The full suite includes 1919 tests, covering the correction algorithms
 as well as numerical robustness, input validation, file handling,
 interfaces and documented examples. Use ``python -m pytest --collect-only -q``
 from the source repository to list every case, including parameterizations.

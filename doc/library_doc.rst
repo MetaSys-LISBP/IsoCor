@@ -6,8 +6,10 @@ Python library
 IsoCor can be imported in Python scripts, for example to correct
 data within an automated metabolomics workflow.
 
-The following notebook illustrates the use of IsoCor through numerical
-examples and reproduces the analyses in the accompanying publication.
+The following notebook illustrates the use of IsoCor through analytical
+examples, comparisons with other correction tools and the correction of
+experimental MS and MS/MS data. It reproduces the analyses in the
+accompanying publication.
 Its code, figures and results can be consulted directly here. To execute
 the notebook, use the complete supplementary information archive
 accompanying the publication, which contains the associated data and scripts.

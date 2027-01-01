@@ -1,8 +1,8 @@
 include LICENSE.md README.md requirements-docs.txt readthedocs.yaml
 recursive-include isocor/data *.dat *.tsv *.zip
-recursive-include doc *.rst *.py *.png *.zip *.html Makefile make.bat
-recursive-include examples *.tsv *.json *.dat *.md *.py *.html
-recursive-include validation *.py *.json *.csv
+recursive-include doc *.rst *.py *.png *.zip *.html *.ipynb Makefile make.bat
+recursive-include examples *.tsv *.json *.dat *.md *.html
+recursive-include validation *.py
 prune doc/_build
 
-recursive-include isocor/tests *.py *.tsv *.dat *.json *.csv *.md *.txt
+recursive-include isocor/tests *.py *.json

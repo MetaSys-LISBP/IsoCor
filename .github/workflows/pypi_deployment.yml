@@ -3,24 +3,23 @@ name: Publish Python 🐍 distributions 📦 to PyPI
 on:
   release:
     types: [published]
-    tags:
-      - v*
 
 jobs:
   build-n-publish:
     name: Build and publish Python 🐍 distributions 📦 to PyPI
-    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://https://pypi.org/project/IsoCor/
+      url: https://pypi.org/project/IsoCor/
     permissions:
       id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
     steps:
-      - uses: actions/checkout@master
-      - name: Set up Python 3.10
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - name: Install pypi/build
         run: >-
           python -m

@@ -46,7 +46,7 @@ isocor
 
 Load a measurements file and set the correction parameters. For MS and MS/MS experiments, Method.dat describes the analytical method. It can contain several measured ions and their fragment formulas and atom maps. The interface adapts automatically to the loaded measurements.
 
-To combine measurements of the same sample and metabolite, load additional files and check their individual acquisition settings. Verify the common labeling population and consistent atom mappings, especially for different ion forms. See the [joint correction tutorial](doc/joint_correction.rst).
+To combine measurements of the same sample and metabolite, load additional files and check their individual acquisition settings. Verify that the measurements describe the same labeling distribution and that atom mappings are consistent, especially for different ion forms. See the [joint correction tutorial](doc/joint_correction.rst).
 
 After correction, open the HTML quality control report saved with the numerical results to review measurement consistency and isotope-distribution identifiability. See [interpretation of the report](doc/outputs.rst#quality-control-report).
 
@@ -54,7 +54,7 @@ Use `isocorcli --help` for command-line correction, including MS/MS, multiple tr
 
 ## Documentation and examples
 
-The documentation is available at [Read the Docs](https://isocor.readthedocs.io/). The [documentation source](doc/index.rst) contains the guide to input files, correction settings, MS and MS/MS tutorials, interpretation of the results, scientific principles and the API.
+The documentation is available at [Read the Docs](https://isocor.readthedocs.io/). The [documentation source](doc/index.rst) contains the guide to input files, correction settings, MS and MS/MS tutorials, interpretation of the results, scientific principles and the API. The [Jupyter notebook](https://isocor.readthedocs.io/en/latest/showcase_isocor.html) illustrates the correction algorithms, comparisons with existing tools, and correction of experimental MS and MS/MS data.
 
 The [examples](examples/README.md) cover each acquisition type (intact MS, MS/MS with all precursor masses, MS/MS with selected precursors), with single- and multiple-isotope labeling at different resolutions, as well as joint correction, missing peaks, derivative atoms, explicit isolation/integration windows, and quality control. The collection includes measurements, methods, correction settings and reference results. The example files are included in the installed package and can be copied to a writable folder using **Help → Save example files…** or `isocor-examples .` (no network connection required).
 
@@ -89,7 +89,7 @@ The source code separates chemical definitions, scientific calculations and file
 
 - `base.py` defines and validates labeled chemicals and fragment compositions.
 - `correctors/` groups the corrector factory, specialized low- and high-resolution single-tracer MS correctors, and the generalized MS/MS and multiple-tracer corrector with its matrix builder.
-- `isotope_clusters.py` and `resolution.py` describe isotope mass distributions and instrumental resolution. The inverse calculation and uncertainty due to unresolved isotopic compositions are handled by `least_squares.py`, `composition_fitting.py` and `identifiability.py`.
+- `isotope_clusters.py` and `resolution.py` describe isotope mass distributions and instrumental resolution. The inverse calculation and compatible ranges for unresolved isotopic compositions are handled by `least_squares.py`, `composition_fitting.py` and `identifiability.py`.
 - `correction_method.py`, `measurements.py` and `datasets.py` define analytical methods, measured channels and sample-level correction, including joint acquisitions. `file_io.py` handles importing and exporting the associated files.
 - `ms_method_design.py` evaluates candidate acquisitions, and `qc.py` prepares quality-control reports. The desktop and command-line interfaces are in `ui/`.
 
