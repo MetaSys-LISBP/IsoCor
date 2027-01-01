@@ -299,6 +299,8 @@ class _Joint(GeneralizedMetaboliteCorrector):
     def __init__(self, blocks, fit):
         first = blocks[0][3]
         self.parent, self.tr, self.delta = first.parent, first.tr, first.delta
+        self.mass_scale = first.mass_scale
+        self.nominal_delta = first.nominal_delta
         self.db, self.nat = first.db, first.nat
         self.fragments, self.parts, self.kept = {}, {}, {}
         self.conditional_fit = fit

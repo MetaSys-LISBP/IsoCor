@@ -78,10 +78,13 @@ non-labelable atoms, its isotopic cluster is calculated as
 
 The product corresponds to convolution of the isotope distributions.
 For nominal acquisition the nominal isotope shifts are added, rather
-than rounding the total exact mass shift. For exact-mass acquisition both the nominal and exact shifts are retained.
-High-resolution correction preserves exact-mass information and no
-probability cutoff is applied by default, including for large molecules.
-Numerical precision and computational size limits still apply.
+than rounding the total exact mass shift. For exact-mass acquisitions,
+both shifts are retained. Exact mass shifts are calculated on an integer
+grid derived from the isotope masses, preserving the precision of the
+isotope database in all correctors. Measured m/z and instrumental settings
+are represented by floating-point numbers. No probability cutoff is
+applied by default, including for large molecules. Numerical precision
+and computational size limits still apply.
 
 Efficient matrix construction
 -----------------------------
@@ -91,8 +94,8 @@ calculation is adapted to the measured channels. For nominal mass
 data the coefficients of the probability polynomials are evaluated
 by array convolution. Reusing the powers of elemental isotope
 distributions avoids repeating the same convolutions. Isotope
-distributions are reused for states with the same number of retained
-and lost tracer atoms.
+distributions of non-tracer and derivative atoms are reused, as are
+distributions for states with the same number of retained and lost tracer atoms.
 For exact-mass acquisitions isotope distributions are first built
 by elemental blocks, including the fixed background of non-tracer
 and derivative atoms. Two-isotope blocks also use convolution.

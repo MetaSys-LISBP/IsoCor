@@ -1,5 +1,6 @@
 """Plan measurements on a common set of tracer positions before acquiring data."""
 from collections import defaultdict
+from decimal import Decimal
 from copy import copy
 from pathlib import Path
 import json
@@ -58,7 +59,7 @@ def _interferences(m, f, label):
     for e in a+b:
         for i, shift in enumerate(m.mass[e]):
             if shift and (a[e]*m.base[e][i]+b[e]*m.nat[e][i]) and response(
-                    label,shift/1e9,round(shift/1e9),spec):
+                    label,shift/m.mass_scale,m.nominal_mass[e][i],spec):
                 hits.append(str(round(float(m.db[e]["mass"][i])))+e)
     return ", ".join(hits)
 
@@ -249,12 +250,12 @@ def design_method(ion, tracers, candidates, fragments=(), goals=("joint",), comb
     require(all(not any(c in str(v) for c in "\r\n\t") for d in [ion,*fragments] for v in d.values()),
             "Remove tabs and line breaks from ion fields.")
     if isotopes is None:
-        from .file_io import read
-        isotopes = {}
-        for r in sorted(read(Path(__file__).parent/"data"/"Isotopes.dat",","),key=lambda r:float(r["mass"])):
-            d = isotopes.setdefault(r["element"],dict(mass=[],abundance=[]))
-            for k in d:
-                d[k].append(float(r[k]))
+        from .file_io import read, isotope_table
+        isotopes = isotope_table(read(Path(__file__).parent/"data"/"Isotopes.dat",","))
+    # JSON plans can preserve decimal masses as text; older numeric plans
+    # remain readable without changing the user-facing interface.
+    isotopes = {e: dict(mass=[Decimal(m) if isinstance(m, str) else m for m in d["mass"]],
+                        abundance=list(d["abundance"])) for e, d in isotopes.items()}
     base = _model(ion, fragments, tracers, isotopes)
     for element,t in base.tr.items():
         tracers[t].setdefault("purity",list(base.pure[element]))
@@ -333,7 +334,10 @@ def design_method(ion, tracers, candidates, fragments=(), goals=("joint",), comb
                     if gain:
                         suggestions.append(dict(start=i, combination=r["name"], gained=gain))
     plan = dict(ion=ion, tracers=tracers, candidates=candidates, fragments=fragments, goals=goals,
-                combinations=combinations, isotopes=isotopes, repeats=repeats, cv=cv, seed=seed,
+                combinations=combinations,
+                isotopes={e: dict(mass=[str(m) if isinstance(m, Decimal) else m for m in d["mass"]],
+                                   abundance=d["abundance"]) for e, d in isotopes.items()},
+                repeats=repeats, cv=cv, seed=seed,
                 reduce=reduce, bounds=bounds, suggest=suggest, budget=budget)
     report = dict(plan=plan, additions=additions, background=notes, results=results, measurements=blanks, scans=scans, suggestions=suggestions)
     if output:

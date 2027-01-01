@@ -95,7 +95,7 @@ def test_exact_window_boundary(charge):
     including an exact isotope peak at the floating-point boundary."""
     e=GeneralizedMetaboliteCorrector("C2",{"13C":{"purity":[.03,.97]}},
                                   precursor=detector(100,charge))
-    x=100+e.delta["C"]/1e9/abs(charge)
+    x=100+e.delta["C"]/e.mass_scale/abs(charge)
     rows=[label("MS","all",f"99:{x}"),
           label("MS","all",f"{x}:{np.nextafter(x,math.inf)}"),
           label("MS","all",f"{np.nextafter(x,math.inf)}:105"),

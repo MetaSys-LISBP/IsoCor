@@ -140,7 +140,9 @@ its to_dict("records") method.
 
 The standard isotope data are used by default. To supply an isotope
 database in memory, use isotopes (a mapping of each element to its mass
-and abundance vectors). For a named derivative, pass derivatives (a
+and abundance vectors). Use ``decimal.Decimal`` masses to preserve their
+original decimal precision (for example, when importing a custom isotope
+database). For a named derivative, pass derivatives (a
 mapping of derivative names to formulas). Neither the measurements nor
 the reference files are read implicitly.
 

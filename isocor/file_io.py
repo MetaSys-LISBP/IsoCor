@@ -4,6 +4,7 @@ import io
 import json
 import re
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from ._progress import begin_save
 from .base import require
@@ -109,10 +110,14 @@ def reference_table(method, name, database=None, database_files=None):
 def isotope_table(rows):
     """Convert isotope table rows to per-element, mass-ordered vectors."""
     data = {}
-    for r in sorted(rows, key=lambda r: float(r["mass"])):
-        entry = data.setdefault(r["element"], dict(mass=[], abundance=[]))
-        for k in entry:
-            entry[k].append(float(r[k]))
+    try:
+        # Keep every digit supplied in the database, as for classical MS.
+        for r in sorted(rows, key=lambda r: Decimal(r["mass"])):
+            entry = data.setdefault(r["element"], dict(mass=[], abundance=[]))
+            entry["mass"].append(Decimal(r["mass"]))
+            entry["abundance"].append(float(r["abundance"]))
+    except (InvalidOperation, ValueError, TypeError) as err:
+        raise ValueError("Invalid isotope database") from err
     return data
 
 

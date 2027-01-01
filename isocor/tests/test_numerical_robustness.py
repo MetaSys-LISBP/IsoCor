@@ -107,9 +107,9 @@ def test_report_reuses_only_matrix_diagnostics(monkeypatch):
     A = np.array([[.9,0.],[.1,1.]])
     original = identifiability.space
     calls = []
-    def track(matrix):
+    def track(matrix, **kwargs):
         calls.append(matrix.shape)
-        return original(matrix)
+        return original(matrix, **kwargs)
     monkeypatch.setattr(identifiability, "space", track)
     cache = {}
     records = []
@@ -117,7 +117,34 @@ def test_report_reuses_only_matrix_diagnostics(monkeypatch):
         records.append(legacy_record("S", ("X",""), "13C", A @ x,
                        (x,x,None,x[1]), A, matrix_diagnostics=cache))
         assert records[-1]["quantities"][0]["fraction"] == pytest.approx(x[0])
-    assert calls == [(3,2), (2,2), (3,2)]
+    assert calls == [(2,2), (3,2), (3,2)]
     assert records[0]["matrix"] == records[1]["matrix"]
     records[0]["matrix"]["singular_values"][0] = 0.
     assert records[1]["matrix"]["singular_values"][0] > 0.
+
+
+@pytest.mark.parametrize("smallest,expected_calls", [
+    (1., [False]),
+    (1e-4, [False]),
+    (1e-7, [False, True]),
+    (1e-12, [False, True]),
+    (0., [False, True]),
+])
+def test_full_rank_hint_uses_singular_values_only_when_safe(smallest, expected_calls, monkeypatch):
+    """The hint never bypasses the sample's actual rank/conditioning check."""
+    A = np.vstack([np.diag([1., .5, smallest]), [.0, .0, .0]])
+    basis, diagnostic = identifiability.space(A)
+    calls = []
+    svd = np.linalg.svd
+
+    def track(*args, **kwargs):
+        calls.append(kwargs.get("compute_uv", True))
+        return svd(*args, **kwargs)
+
+    monkeypatch.setattr(np.linalg, "svd", track)
+    actual, info = identifiability.space(A, full_rank_hint=True)
+    assert calls == expected_calls
+    assert info["rank"] == diagnostic["rank"]
+    assert info["warning"] == diagnostic["warning"]
+    np.testing.assert_allclose(info["singular_values"], diagnostic["singular_values"])
+    np.testing.assert_allclose(actual.T @ actual, basis.T @ basis, atol=1e-13)

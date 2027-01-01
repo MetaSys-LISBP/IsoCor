@@ -77,8 +77,8 @@ def targets(e, f, base):
     for state in e.states:
         v = e.counts(state, f)
         exact = sum(n * m for n, m in zip(v, e.delta.values()))
-        nominal = sum(n * round(m / 1e9) for n, m in zip(v, e.delta.values()))
-        x = spec["mz"] + exact / 1e9 / abs(spec["charge"])
+        nominal = sum(n * k for n, k in zip(v, e.nominal_delta.values()))
+        x = spec["mz"] + exact / e.mass_scale / abs(spec["charge"])
         peaks[nominal, x].add(identifier(e, base, f, v))
     return [(n, x, " | ".join(sorted(ids))) for (n, x), ids in sorted(peaks.items())]
 
@@ -90,6 +90,8 @@ def groups(peaks, spec):
     This conservative grouping avoids assigning the same mass to multiple
     automatically generated observations. Explicit integration limits can
     describe other acquisition conventions."""
+    if spec.get("resolution"):
+        peaks = sorted(peaks, key=lambda peak: peak[1])
     result = []
     for n, x, ids in peaks:
         if spec.get("resolution"):
@@ -104,6 +106,7 @@ def groups(peaks, spec):
             lo = hi = x
             merge = result and result[-1][2] == n
         if merge:
+            result[-1][0] = min(result[-1][0], lo)
             result[-1][1] = max(result[-1][1], hi)
             result[-1][3].append(x)
             result[-1][4].append(ids)

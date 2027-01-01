@@ -378,6 +378,7 @@ Isotopes.dat
 
 Comma-separated text with columns ``element``, ``mass`` and
 ``abundance`` (exact isotope mass in Da and fraction of the element).
+Isotope masses are read at the precision given in this file.
 Abundances for each element must sum to one. The order used for
 purity fractions is increasing isotope mass. See the
 :download:`default database <../isocor/data/Isotopes.dat>`.

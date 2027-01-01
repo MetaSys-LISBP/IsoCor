@@ -93,14 +93,30 @@ class PreparedBounds:
         return (value, quality) if details else value
 
 
-def space(A):
+def space(A, *, full_rank_hint=False):
     """Return an orthonormal basis for the row space and rank diagnostics.
 
     A linear quantity can be recovered uniquely if its weight vector
     belongs to this space. Rank is evaluated relative to the largest
     singular value so a change of intensity units has no effect.
+
+    When full column rank is expected, calculate only the singular values
+    first. For a safely full-rank matrix the identity is already an
+    orthonormal basis of its row space. Otherwise use the complete SVD,
+    including for near-singular matrices and ambiguous compositions.
     """
-    _, s, V = np.linalg.svd(A, full_matrices=False)
+    V = None
+    if full_rank_hint and 0 < A.shape[1] <= A.shape[0]:
+        try:
+            s = np.linalg.svd(A, compute_uv=False)
+            # Stay comfortably away from both the rank and the numerical
+            # sensitivity thresholds. Do not infer rank from the hint.
+            if s[-1] > 1e-5 * s[0]:
+                V = np.eye(A.shape[1])
+        except np.linalg.LinAlgError:
+            pass
+    if V is None:
+        _, s, V = np.linalg.svd(A, full_matrices=False)
     rank = int((s > s[0] * 1e-10).sum()) if len(s) else 0
     effective_condition = float(s[0] / s[rank - 1]) if rank else None
     ill_conditioned = effective_condition is not None and effective_condition > 1e6

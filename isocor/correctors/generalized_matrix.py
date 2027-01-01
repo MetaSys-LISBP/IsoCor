@@ -3,12 +3,11 @@
 The physical model is defined by GeneralizedMetaboliteCorrector. This module
 only evaluates its forward operator. Nominal masses use dense polynomial
 convolutions; exact masses use elemental blocks and positive range sums.
-No probability threshold is applied. Generalized acquisitions use integer
-nanodaltons; the single-tracer MS kernel uses the exact isotope database grid.
-The nominal neutron increment is stored independently.
+No probability threshold is applied. Exact mass shifts use a common
+integer grid derived from the isotope database. The nominal neutron
+increment is stored independently.
 """
 from collections import OrderedDict, defaultdict
-from functools import lru_cache
 
 from .._progress import checkpoint
 import numpy as np
@@ -96,7 +95,9 @@ def _integer_boundary(maximum, predicate):
 class Channel:
     """Precompute the exact support of a physical acquisition channel."""
 
-    def __init__(self, label, spec, maximum):
+    def __init__(self, label, spec, maximum, scale):
+        self.scale = scale
+        self.wide = max(maximum, scale) > 2**53
         self.label = label
         self.nominal = nominal(label)
         self.all = label == "all"
@@ -110,7 +111,7 @@ class Channel:
         # Binary search over integer masses avoids a rounded m/z boundary
         # incorrectly including or excluding a peak on that boundary.
         def x(m):
-            return self.mz + (m / 1e9) / self.z
+            return self.mz + (m / self.scale) / self.z
 
         if label.startswith("@"):
             center = float(label[1:])
@@ -134,7 +135,10 @@ class Channel:
         """Interpolate calibrated transmission, with zero outside the measured support."""
         if self.profile is None:
             return np.ones(len(mass))
-        return np.interp(self.mz + (mass / 1e9) / self.z,
+        # Python integer division avoids intermediate rounding on unusually fine grids.
+        values = mass.astype(object, copy=False) if self.wide else mass
+        mz = self.mz + np.asarray(values / self.scale, dtype=float) / self.z
+        return np.interp(mz,
                          self.profile[:, 0], self.profile[:, 1], left=0, right=0)
 
 
@@ -145,12 +149,16 @@ class MatrixBuilder:
         self.e = experiment
         self.support = support
         self.limit = experiment.limit
+        maximum = sum(max(experiment.mass[el]) * n
+                      for el, n in (experiment.parent + experiment.deriv).items())
+        self.mass_dtype = object if 2 * maximum >= np.iinfo(np.int64).max else np.int64
         self.states = np.asarray(experiment.states, dtype=np.int64)
         self.total = self.states @ np.asarray(
             [[int(el == t) for t in experiment.tr] for el, _ in experiment.blocks],
             dtype=np.int64)
-        self._nominal_power = lru_cache(maxsize=512)(self._nominal_power)
-        self._nominal_cluster = lru_cache(maxsize=256)(self._nominal_cluster)
+        self._nominal_power = _cached_blocks(self._nominal_power, CACHE_BYTES//4)
+        self._nominal_cluster = _cached_blocks(self._nominal_cluster, CACHE_BYTES//4)
+        self._nominal_fixed = _cached_blocks(self._nominal_fixed, CACHE_BYTES//4)
         self._element = _cached_blocks(self._element, CACHE_BYTES//4)
         self._fixed = _cached_blocks(self._fixed, CACHE_BYTES//4)
         self._spectra = OrderedDict()
@@ -170,7 +178,7 @@ class MatrixBuilder:
         """Calculate one elemental nominal isotope distribution on the neutron-shift grid."""
         if not n:
             return np.array([1.])
-        shifts = [round(m / 1e9) for m in self.e.mass[el]]
+        shifts = self.e.nominal_mass[el]
         if max(shifts)*n > 1000000:
             raise OverflowError("Sparse nominal mass support")
         v = np.zeros(max(shifts) + 1)
@@ -181,30 +189,41 @@ class MatrixBuilder:
             raise ValueError("Isotope cluster exceeds max_peaks")
         return d
 
-    def _nominal_cluster(self, fragment, loss, counts):
-        """Convolve intended labels, unlabelled atoms and background for one ion or loss."""
+    def _nominal_merge(self, d, other):
+        """Convolve two nominal distributions with the same size checks."""
+        if len(d) + len(other) > 1000001:
+            raise OverflowError("Sparse nominal mass support")
+        d = np.convolve(d, other)
+        if self.support:
+            d = (d>0).astype(float)
+        if np.count_nonzero(d) > self.limit:
+            raise ValueError("Isotope cluster exceeds max_peaks")
+        return d
+
+    def _nominal_fixed(self, fragment, loss):
+        """Reuse the non-tracer and derivative background once per ion."""
         a, b = self._parts(fragment, loss)
-        heavy = dict(zip(self.e.tr, counts))
         d = np.array([1.])
         for el in a+b:
-            h = heavy.get(el, 0)
-            for n, p in ((h, self.e.pure.get(el)), (a[el]-h, self.e.base[el]),
-                         (b[el], self.e.nat[el])):
+            n = a[el]+b[el] if el not in self.e.tr else b[el]
+            if n:
+                d = self._nominal_merge(d, self._nominal_power(el, self.e.nat[el], n))
+        return d
+
+    def _nominal_cluster(self, fragment, loss, counts):
+        """Convolve the background with the labelled and unlabelled tracer atoms."""
+        a, _ = self._parts(fragment, loss)
+        d = self._nominal_fixed(fragment, loss)
+        for el, h in zip(self.e.tr, counts):
+            for n, p in ((h, self.e.pure[el]), (a[el]-h, self.e.base[el])):
                 if n:
-                    other = self._nominal_power(el, p, n)
-                    if len(d) + len(other) > 1000001:
-                        raise OverflowError("Sparse nominal mass support")
-                    d = np.convolve(d, other)
-                    if self.support:
-                        d = (d>0).astype(float)
-                    if np.count_nonzero(d) > self.limit:
-                        raise ValueError("Isotope cluster exceeds max_peaks")
+                    d = self._nominal_merge(d, self._nominal_power(el, p, n))
         return d
 
     def _element(self, el, probs, count):
         """One elemental block on the generalized acquisition mass grid."""
-        masses = self.e.mass[el]
-        neutrons = [round(m/1e9) for m in masses]
+        masses = np.asarray(self.e.mass[el], dtype=self.mass_dtype)
+        neutrons = self.e.nominal_mass[el]
         return elemental_peaks(masses, neutrons, probs, count, self.limit, self.support)
 
     def _merge_blocks(self, blocks):
@@ -244,7 +263,8 @@ class MatrixBuilder:
                 v = np.convolve(power(pur,h[el],self.support),
                                 power(base,n-h[el],self.support))
                 m = self.e.mass[el][1]; k = np.arange(n+1, dtype=np.int64)
-                block = Peaks.aggregate(k*m, k*round(m/1e9), v, self.support)
+                block = Peaks.aggregate(k.astype(self.mass_dtype, copy=False)*m,
+                                        k*self.e.nominal_mass[el][1], v, self.support)
                 if len(block)>self.limit:
                     raise ValueError("Isotope cluster exceeds max_peaks")
             else:
@@ -298,17 +318,11 @@ class MatrixBuilder:
                     v *= np.array([self._lookup(d,q-p) for d in L])[il]
                 A[i] = v
 
-    def _exact_rows(self, f, rows, indices, A, retained, lost):
+    def _exact_rows(self, f, rows, indices, A, retained, lost, channel):
         """Evaluate exact or mixed gates without enumerating every precursor isotope assignment."""
         e = self.e
-        fmax = self._max_mass(*self._parts(f,False))
-        qmax = fmax + self._max_mass(*self._parts(f,True))
-        if qmax >= np.iinfo(np.int64).max//2:
-            raise OverflowError("Exact shifts exceed integer range")
-        pp = {rows[i]["product"]:Channel(rows[i]["product"],e.fragments[f],fmax)
-              for i in indices}
-        qq = {rows[i]["precursor"]:Channel(rows[i]["precursor"],e.q,qmax)
-              for i in indices}
+        pp = {p: channel(p, "p") for p in dict.fromkeys(rows[i]["product"] for i in indices)}
+        qq = {q: channel(q, "q") for q in dict.fromkeys(rows[i]["precursor"] for i in indices)}
         all_indices = [i for i in indices if rows[i]["precursor"]=="all"]
         selected = [i for i in indices if rows[i]["precursor"]!="all"]
         # If every product is transmitted, the signal is just that of the
@@ -430,14 +444,14 @@ class MatrixBuilder:
             lmax = self._max_mass(*self._parts(f,True))
             qmax = fmax+lmax
             la,lb=self._parts(f,True)
-            lnom = sum(max(round(m/1e9) for m in self.e.mass[el])*n
+            lnom = sum(max(self.e.nominal_mass[el])*n
                        for el,n in (la+lb).items())
             channels = {}
             def channel(label, stage):
                 key=label,stage
                 if key not in channels:
                     channels[key]=Channel(label,self.e.q if stage=="q" else self.e.fragments[f],
-                                          qmax if stage=="q" else fmax)
+                                          qmax if stage=="q" else fmax,self.e.mass_scale)
                 return channels[key]
             for i in indices:
                 row=rows[i]
@@ -456,7 +470,7 @@ class MatrixBuilder:
                 else:
                     hi.append(i)
             if lo:self._nominal_rows(f,rows,lo,A,kept,lost)
-            if hi:self._exact_rows(f,rows,hi,A,kept,lost)
+            if hi:self._exact_rows(f,rows,hi,A,kept,lost,channel)
         factors = np.array([float(1 if r.get("response") in ("",None) else r["response"])
                             for r in rows])
         if not self.support:

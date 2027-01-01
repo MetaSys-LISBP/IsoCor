@@ -7,6 +7,7 @@ All positive probabilities are retained; memory limits raise explicit errors.
 """
 from fractions import Fraction
 import math
+import sys
 from ._progress import checkpoint
 import numpy as np
 from scipy.special import gammaln
@@ -28,6 +29,20 @@ def power(vector, n, support=False):
             if support:
                 vector = (vector>0).astype(float)
     return out
+
+
+def exact_mass_grid(elements, database):
+    """Integer mass shifts on the coarsest grid that represents the database exactly."""
+    shifts = {}
+    scale = 1
+    for element in elements:
+        masses = [Fraction(m.item() if isinstance(m, np.generic) else m)
+                  for m in database[element]["mass"]]
+        shifts[element] = [m - masses[0] for m in masses]
+        for m in shifts[element]:
+            scale = scale * m.denominator // math.gcd(scale, m.denominator)
+    return scale, {e: tuple(int(m * scale) for m in values)
+                   for e, values in shifts.items()}
 
 
 class Peaks:
@@ -72,7 +87,9 @@ class Peaks:
 
     @property
     def nbytes(self):
-        return self.mass.nbytes + self.neutron.nbytes + self.prob.nbytes
+        # Object arrays store pointers, not the memory of the Python integers.
+        integers = len(self) * sys.getsizeof(self.max_mass) if self.mass.dtype == object else 0
+        return self.mass.nbytes + self.neutron.nbytes + self.prob.nbytes + integers
 
     def merge(self, other, limit, support=False):
         """Convolve two sparse blocks, coalescing exact and nominal mass pairs."""
@@ -85,7 +102,7 @@ class Peaks:
             raise OverflowError("Exact shifts exceed integer range")
         if len(self) == 1:
             mass = other.mass.astype(object) if self.mass.dtype == object else other.mass
-            return Peaks(mass + self.mass[0],
+            return Peaks(mass + int(self.mass[0]),
                          other.neutron + self.neutron[0],
                          other.prob * self.prob[0])
         result = Peaks([], [], [])
@@ -112,6 +129,19 @@ class Peaks:
         two cumulative probabilities near one, this never cancels a real,
         very small peak into zero.
         """
+        lo, hi = intervals
+        mass = self.mass
+        if lo.dtype == object and mass.dtype != object:
+            mass = mass.astype(object)
+        a = np.searchsorted(mass, lo, side="left")
+        b = np.maximum(np.searchsorted(mass, hi, side="right"), a)
+        # Exact-mass windows often contain at most one peak per block.
+        # Avoid building or traversing a sum tree in that common case.
+        if np.all(b - a <= 1):
+            out = np.zeros(a.shape, dtype=float)
+            nonempty = a < b
+            out[nonempty] = self.prob[a[nonempty]]
+            return out
         if not hasattr(self, "_tree"):
             width = 1 << (max(1, len(self)) - 1).bit_length()
             tree = np.zeros(2 * width, dtype=float)
@@ -121,13 +151,7 @@ class Peaks:
                 tree[k // 2:k] = tree[k:2*k].reshape(-1, 2).sum(axis=1)
                 k //= 2
             self._tree, self._width = tree, width
-        lo, hi = intervals
-        mass = self.mass
-        if lo.dtype == object and mass.dtype != object:
-            mass = mass.astype(object)
-        a = np.searchsorted(mass, lo, side="left") + self._width
-        b = np.searchsorted(mass, hi, side="right") + self._width
-        b = np.maximum(b, a)
+        a, b = a + self._width, b + self._width
         out = np.zeros(a.shape, dtype=float)
         while np.any(a < b):
             active = a < b
@@ -171,6 +195,8 @@ class Spectrum:
         """Return only exact product peaks in this channel, weighted by response."""
         a, b = self.a, self.b
         masses, neutrons, probs = [], [], []
+        dtype = object if a.mass.dtype == object or b.mass.dtype == object else np.int64
+        mass = a.mass.astype(dtype, copy=False)
         size = 0
         for m, n, p in zip(b.mass, b.neutron, b.prob):
             if ch.nominal is not None:
@@ -178,10 +204,10 @@ class Spectrum:
             elif ch.all:
                 idx = slice(None)
             else:
-                start = np.searchsorted(a.mass, ch.lo - m, side="left")
-                end = np.searchsorted(a.mass, ch.hi - m, side="right")
+                start = np.searchsorted(mass, ch.lo - int(m), side="left")
+                end = np.searchsorted(mass, ch.hi - int(m), side="right")
                 idx = slice(start, end)
-            mm = a.mass[idx] + m
+            mm = mass[idx] + int(m)
             pp = a.prob[idx] * p
             if ch.profile is not None:
                 w = ch.weights(mm)
@@ -241,7 +267,8 @@ class Spectrum:
     def transmit(self, ch, shift):
         """Probability of transmission at each supplied complementary mass shift."""
         a, b = self.a, self.b
-        shift = np.asarray(shift, dtype=np.int64)
+        dtype = object if any(v.dtype == object for v in (a.mass, b.mass, np.asarray(shift))) else np.int64
+        shift = np.asarray(shift, dtype=dtype)
         answer = np.zeros(shift.shape, dtype=float)
         if ch.hi < ch.lo or not len(a) or not len(b):
             return answer
@@ -254,13 +281,14 @@ class Spectrum:
         # weights. Evaluate only peaks in its physical support, without making
         # a rectangular-window assumption or truncating low probabilities.
         flat, dest = shift.ravel(), answer.ravel()
+        mass = a.mass.astype(dtype, copy=False)
         for i, d in enumerate(flat):
             total = 0.
             for m, p in zip(b.mass, b.prob):
-                delta = d + m
-                lo = np.searchsorted(a.mass, ch.lo - delta, side="left")
-                hi = np.searchsorted(a.mass, ch.hi - delta, side="right")
-                w = ch.weights(a.mass[lo:hi] + delta)
+                delta = int(d) + int(m)
+                lo = np.searchsorted(mass, ch.lo - delta, side="left")
+                hi = np.searchsorted(mass, ch.hi - delta, side="right")
+                w = ch.weights(mass[lo:hi] + delta)
                 total += p * np.dot(a.prob[lo:hi], (w>0) if self.support else w)
             dest[i] = total
         return answer
@@ -345,15 +373,8 @@ class SingleTracerMassKernel:
         # Convert the actual database masses to a common exact integer grid.
         # This preserves the precision of custom Decimal masses, as well as
         # the 10 decimal places of the default isotope database.
-        shifts = {}
-        scale = 1
-        for element in set(corrector.correction_formula) | {el}:
-            masses = [Fraction(m) for m in corrector.data_isotopes[element]["mass"]]
-            shifts[element] = [m - masses[0] for m in masses]
-            for m in shifts[element]:
-                scale = scale * m.denominator // math.gcd(scale, m.denominator)
-        grid = {element: [int(m * scale) for m in values]
-                for element, values in shifts.items()}
+        scale, grid = exact_mass_grid(set(corrector.correction_formula) | {el},
+                                      corrector.data_isotopes)
         self.step = grid[el][corrector._idx_tracer]
         if self.step <= 0:
             raise ValueError("The tracer must be heavier than the lightest isotope")

@@ -132,7 +132,7 @@ def _build_annotations(e, inchis):
             a, b = e.counts(state), e.counts(state, f)
             ion = identifier(e, inchis[f], f, b)
             add(title + "/" + name(b), ion)
-            k = sum(n * round(m / 1e9) for n, m in zip(b, e.delta.values()))
+            k = sum(n * k for n, k in zip(b, e.nominal_delta.values()))
             nominal[k].add(ion)
             for t, n in zip(e.tr.values(), b):
                 marginal[t, n].add(ion)

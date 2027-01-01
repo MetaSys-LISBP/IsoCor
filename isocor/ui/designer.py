@@ -344,12 +344,8 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             for k in ("mz","inchi","molecule_id"):
                 ion.pop(k,None)
         data = self.controls.settings()
-        db = {}
-        from ..file_io import read
-        for r in sorted(read(self.controls.isotope_path,","),key=lambda r:float(r["mass"])):
-            d = db.setdefault(r["element"],dict(mass=[],abundance=[]))
-            for k in d:
-                d[k].append(float(r[k]))
+        from ..file_io import read, isotope_table
+        db = isotope_table(read(self.controls.isotope_path,","))
         plan = dict(ion=ion,isotopes=db,tracers=data["tracers"],fragments=deepcopy(self.parts),
             candidates=deepcopy(self.candidates), goals=[k for k,v in self.goals.items() if v.get()]+
             [s.strip() for s in self.custom.get().split("|") if s.strip()],

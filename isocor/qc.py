@@ -166,7 +166,13 @@ def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, 
     p = A @ x
     if not np.isfinite(p).all() or p.sum() <= 0:
         return dict(record, error="No valid reconstructed signal.")
-    basis, diag = space(np.vstack([np.ones(len(x)), A - np.outer(p/p.sum(), A.sum(axis=0))]))
+    if matrix_diagnostics is None:
+        matrix_diagnostics = space(A)[1]
+    elif not matrix_diagnostics:
+        matrix_diagnostics.update(space(A)[1])
+    H = np.vstack([np.ones(len(x)), A - np.outer(p/p.sum(), A.sum(axis=0))])
+    basis, diag = space(H, full_rank_hint=(
+        matrix_diagnostics["rank"] == len(x) and not matrix_diagnostics["ill_conditioned"]))
     def quantity(name, c):
         fixed = diag["rank"] == len(x) or (
             np.linalg.norm(c - basis.T @ (basis @ c)) < 1e-8 * max(1, np.linalg.norm(c)))
@@ -175,10 +181,6 @@ def legacy_record(sample, label, tracer, areas=(), corrected=None, matrix=None, 
     quantities = [quantity(f"precursor/{tracer}={i}", c) for i, c in enumerate(np.eye(len(x)))]
     if len(x)>1:
         quantities.append(quantity(f"precursor/enrichment/{tracer}", np.arange(len(x))/(len(x)-1)))
-    if matrix_diagnostics is None:
-        matrix_diagnostics = space(A)[1]
-    elif not matrix_diagnostics:
-        matrix_diagnostics.update(space(A)[1])
     # Each returned record owns its diagnostic values.
     rawdiag = dict(matrix_diagnostics, singular_values=list(matrix_diagnostics["singular_values"]))
     return dict(record, fit="Legacy MS (nonnegative least squares)", matrix=rawdiag,

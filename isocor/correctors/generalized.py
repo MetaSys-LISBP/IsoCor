@@ -5,7 +5,7 @@ positions into label-count states. The matrix() method defines the forward
 model and correct() estimates the isotope composition. Both accept
 in-memory records independently of the user interface and file formats.
 
-Mass shifts are stored as integer nanodaltons. Channel centres and settings
+Mass shifts are stored on an exact integer grid. Channel centres and settings
 are expressed in m/z, resolving powers are dimensionless and probabilities
 are fractions. All correctors use the chemical description and instrument
 resolution functions shared by the package.
@@ -15,6 +15,7 @@ import re
 from collections import Counter, defaultdict
 from copy import copy
 from functools import lru_cache
+from fractions import Fraction
 from itertools import product
 from .._progress import checkpoint
 import numpy as np
@@ -24,6 +25,7 @@ from ..resolution import RES_FORMULAS, mz, response
 from ..identifiability import PreparedBounds, space
 from ..composition_fitting import FitError, require_fit, require_some_corrected, informative, fit_groups, fit_within
 from ..measurements import peak_area
+from ..isotope_clusters import exact_mass_grid
 from ..least_squares import _nnls, poorly_conditioned, direct_solution, MAX_FACTOR_ENTRIES
 from .generalized_matrix import MatrixBuilder, MatrixCache, MATRIX_ENTRIES
 
@@ -135,21 +137,20 @@ class GeneralizedMetaboliteCorrector:
         self.db = self.chemical.data_isotopes
         self.q = precursor or {}
         self.limit = max_peaks
-        # The integer nanodalton grid belongs to the matrix algorithm, not
-        # the chemical description. Preserve the isotope database order.
-        self.mass = {}
-        self.nat = {}
-        for element in self.parent + self.deriv:
-            m = list(map(float, self.db[element]["mass"]))
-            self.mass[element] = tuple(round((x - m[0]) * 1e9) for x in m)
-            self.nat[element] = tuple(self.db[element]["abundance"])
+        # Exact integer shifts preserve the precision of the isotope database.
+        self.mass_scale, self.mass = exact_mass_grid(self.parent + self.deriv, self.db)
+        self.nominal_mass = {el: tuple(round(Fraction(m, self.mass_scale)) for m in shifts)
+                             for el, shifts in self.mass.items()}
+        self.nat = {element: tuple(self.db[element]["abundance"])
+                    for element in self.parent + self.deriv}
         self.tr = self.chemical.tracer_elements
         self.base = self.nat.copy()
-        self.pure, self.delta = {}, {}
+        self.pure, self.delta, self.nominal_delta = {}, {}, {}
         for element, spec in self.chemical.tracer_specs.items():
             size = len(self.mass[element])
             self.pure[element] = spec["purity"]
             self.delta[element] = self.mass[element][spec["index"]]
+            self.nominal_delta[element] = self.nominal_mass[element][spec["index"]]
             if not spec["natural"]:
                 self.base[element] = (1.0,) + (0.0,) * (size - 1)
         require(fragments is None or fragments, "Missing fragment definitions")
@@ -233,7 +234,7 @@ class GeneralizedMetaboliteCorrector:
             f: Product name.
             loss: If True, use all precursor atoms absent from the product.
             counts: Intended tracer counts in the chosen moiety.
-            exact: Retain mass defects as integer nanodaltons when True.
+            exact: Retain mass defects as integer mass shifts when True.
 
         Returns:
             A mapping from (exact shift, nominal shift) to probability.
@@ -264,11 +265,11 @@ class GeneralizedMetaboliteCorrector:
                 for _ in range(num):
                     out = defaultdict(float)
                     for (k, t), p in dist.items():
-                        for m, q in zip(self.mass[e], probs):
+                        for m, increment, q in zip(self.mass[e], self.nominal_mass[e], probs):
                             if q:
                                 # Track nominal shift separately. Rounding a sum of exact
                                 # masses need not equal summing nominal isotope shifts.
-                                out[(k + m if exact else 0, t + round(m / 1e9))] += (
+                                out[(k + m if exact else 0, t + increment)] += (
                                     p * q
                                 )
                     require(len(out) <= self.limit, "Isotope cluster exceeds max_peaks")
@@ -307,7 +308,7 @@ class GeneralizedMetaboliteCorrector:
         )
         # The state basis matters for joint fits: a shallow copy can have a
         # different set of positional blocks even with identical channels.
-        physics = _freeze((self.q, self.fragments, self.parts, self.mass,
+        physics = _freeze((self.q, self.fragments, self.parts, self.mass_scale, self.mass,
                            self.tr, self.nat, self.pure, self.base, self.limit))
         key = (self._matrix_token, tuple(self.blocks), tuple(self.states), physics, signature)
         cached = self._matrix_cache.get(key)
@@ -317,7 +318,7 @@ class GeneralizedMetaboliteCorrector:
             A = MatrixBuilder(self).build(rows)
         except OverflowError:
             # Very unusual custom isotope tables can exceed the range of
-            # dense nominal arrays or integer nanodalton shifts. Retain the
+            # dense nominal arrays or integer mass shifts. Retain the
             # general reference evaluator for these cases, rather than
             # imposing an undocumented mass or isotope-spacing restriction.
             A = self._matrix_reference(rows)
@@ -427,7 +428,7 @@ class GeneralizedMetaboliteCorrector:
             label != "all" and not label.startswith("M+")
             for label in (product, precursor)
         )
-        scale = 1e9 if exact else 1
+        scale = self.mass_scale if exact else 1
         ions = self.cluster(fragment, False, retained, exact)
         losses = (
             {(0, 0): 1}
@@ -518,17 +519,17 @@ class GeneralizedMetaboliteCorrector:
         if "resolution" not in spec:
             # Nominal isotope increments are additive. Rounding the sum
             # of exact shifts would give incorrect channels for large ions.
-            increments = [round(m / 1e9) for m in self.delta.values()]
+            increments = self.nominal_delta.values()
             shifts = {sum(i * m for i, m in zip(self.counts(s, f), increments))
                       for s in self.states}
             return ["M+" + str(k) for k in sorted(shifts)]
         shifts = sorted(
-            {sum(i * m for i, m in zip(self.counts(s, f), self.delta.values())) / 1e9
+            {sum(i * m for i, m in zip(self.counts(s, f), self.delta.values())) / self.mass_scale
              for s in self.states}
         )
         m, z = mz(spec)
         # Avoid automatic assignment when resolution neighbourhoods overlap.
-        labels = ["@%.10f" % (m + x / z) for x in shifts]
+        labels = ["@" + repr(float(m + x / z)) for x in shifts]
         for x, y in zip(shifts, shifts[1:]):
             middle = m + (x + y) / (2 * z)
             limit = RES_FORMULAS[spec.get("model", "constant")](
@@ -568,7 +569,7 @@ class GeneralizedMetaboliteCorrector:
     def _geometry_key(self):
         """Snapshot the state basis, ordering, and isotope-count definitions."""
         return (tuple(map(tuple, self.states)), _freeze(self.blocks),
-                tuple(self.tr.items()), tuple(self.delta.items()), tuple(self.fragments))
+                tuple(self.tr.items()), self.mass_scale, tuple(self.delta.items()), tuple(self.fragments))
 
     def _cached_vectors(self, attr, generator):
         """Reuse only sample-independent vectors, with bounded persistent memory.
@@ -623,7 +624,7 @@ class GeneralizedMetaboliteCorrector:
 
             for v in sorted(set(map(tuple, c))):
                 yield title + "/" + labels(v), np.all(c == v, axis=1).astype(float)
-            nominal = c @ np.rint(np.array(list(self.delta.values())) / 1e9)
+            nominal = c @ np.array(list(self.nominal_delta.values()))
             for k in sorted(set(nominal)):
                 yield title + "/M+%d" % k, (nominal == k).astype(float)
             for j, name in enumerate(self.tr.values()):
@@ -749,8 +750,12 @@ class GeneralizedMetaboliteCorrector:
                 if name not in set_aside and name not in internal and pred[g].sum() > 0
             ]
         )
-        basis, diag = space(H)
         absolute, rawdiag = self._absolute_space(original)
+        # One well-conditioned, full-column-rank response matrix indicates
+        # that the composition may have full rank too. The sample-specific
+        # singular values still decide whether the shortcut is valid.
+        basis, diag = space(H, full_rank_hint=(
+            len(groups) == 1 and rawdiag["rank"] == n and not rawdiag["ill_conditioned"]))
         # The equivalent composition constraints depend on this sample.
         # Only the absolute space, not H, may be reused across samples.
         limits = None

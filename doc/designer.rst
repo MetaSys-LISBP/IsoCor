@@ -224,6 +224,8 @@ directory. The example also includes G and high-resolution MS.
 
 An exported Design.json can be used in the same way. Results.json contains
 the numerical results, including the grouped targets at each scan setting.
+Isotope masses in saved design plans may be represented as decimal strings
+to preserve their precision. Plans containing numerical masses can also be loaded.
 In Python the noise CV is a fraction. The GUI expresses it as a percentage.
 
 .. code-block:: python
