@@ -404,25 +404,30 @@ class _Joint(CompositionCorrector):
 
 
 def _fit(blocks, bounds, fit, cache=None):
+    # Reuse prepared geometry for individual acquisitions as well as joint
+    # fits. Measured channels are checked by the model for every sample.
+    signature = (fit, tuple((b.dataset, b.derivative, id(b.ion)) for b in blocks))
+    model = cache.get(signature) if cache is not None else None
+    if model is None:
+        if len(blocks) == 1:
+            model = copy(blocks[0].ion.model)
+            model.conditional_fit = fit
+        else:
+            model = _Joint(blocks, fit)
+        if cache is not None:
+            # Retain the prepared ions so their identities cannot be reused.
+            model._prepared_ions = tuple(b.ion for b in blocks)
+            cache[signature] = model
+            if len(cache) > 16:
+                cache.popitem(last=False)
+    elif cache is not None:
+        cache.move_to_end(signature)
+
     if len(blocks) == 1:
         block = blocks[0]
-        model, channels, inchis, key = block.ion.model, block.channels, block.ion.inchis, block.dataset
-        model = copy(model)
-        model.conditional_fit = fit
-        channels = [dict(r, dataset=key) for r in channels]
+        inchis = block.ion.inchis
+        channels = [dict(r, dataset=block.dataset) for r in block.channels]
     else:
-        signature = tuple((b.dataset, b.derivative, id(b.ion)) for b in blocks)
-        model = cache.get(signature) if cache is not None else None
-        if model is None:
-            model = _Joint(blocks, fit)
-            if cache is not None:
-                # Retain the prepared ions with the operator; identities cannot be reused.
-                model._prepared_ions = tuple(b.ion for b in blocks)
-                cache[signature] = model
-                if len(cache) > 8:
-                    cache.popitem(last=False)
-        elif cache is not None:
-            cache.move_to_end(signature)
         inchis = model.inchis
         channels = [
             dict(r, dataset=b.dataset, group=b.dataset + "/" + (r["group"] or r["fragment"]))
@@ -499,14 +504,14 @@ def fit_acquisitions(jobs, qc_records, *, combine, bounds, fit):
     """Correct each acquisition and, when requested, their common composition."""
     require(jobs, "No measured areas.")
     results, table, comparisons, channels = [], [], [], []
-    joint_cache = OrderedDict()
+    model_cache = OrderedDict()
     for index, ((name, sample), blocks) in enumerate(jobs.items()):
         checkpoint("", index, len(jobs))
         try:
             parts = []
             for b in blocks:
                 res = _fit(
-                    [b], bounds if not combine or len(blocks) == 1 else False, fit
+                    [b], bounds if not combine or len(blocks) == 1 else False, fit, model_cache
                 )
                 parts.append((b.dataset, b.derivative, res))
             if combine and len(parts) > 1:
@@ -514,7 +519,7 @@ def fit_acquisitions(jobs, qc_records, *, combine, bounds, fit):
                     len({b.dataset for b in blocks}) == len(blocks),
                     "Put each derivative of this metabolite in its own measurements file.",
                 )
-                parts.append(("Combined", "", _fit(blocks, bounds, fit, joint_cache)))
+                parts.append(("Combined", "", _fit(blocks, bounds, fit, model_cache)))
             for key, derivative, res in parts:
                 meta = dict(
                     sample=sample, metabolite=name, derivative=derivative, dataset=key

@@ -395,6 +395,7 @@ class GeneralizedMetaboliteCorrector(CompositionCorrector):
         """
         # Distinct @ channels should represent distinct resolution regions.
         regions = defaultdict(set)
+        checked = set()
         for row in rows:
             require(row.get("fragment") in self.fragments, "Unknown fragment")
             for label, f in [
@@ -403,6 +404,11 @@ class GeneralizedMetaboliteCorrector(CompositionCorrector):
             ]:
                 spec = self.q if f is None else self.fragments[f]
                 require(isinstance(label, str) and label, "Missing channel")
+                # Selected-precursor spectra often repeat each Q1 and product
+                # channel many times. Validate each distinct region only once.
+                if (f, label) in checked:
+                    continue
+                checked.add((f, label))
                 if label != "all" and not re.fullmatch(r"M\+\d+", label):
                     require("mz" in spec, "Missing monoisotopic m/z")
                     if label.startswith("~"):

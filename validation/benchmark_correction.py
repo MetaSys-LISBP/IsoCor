@@ -8,6 +8,7 @@ Examples:
     python validation/benchmark_correction.py --case classic --samples 100 --ions 10
     python validation/benchmark_correction.py --case ms-high --samples 100
     python validation/benchmark_correction.py --case msms-selected --samples 10 --bounds
+    python validation/benchmark_correction.py --case joint --samples 100 --bounds
 
 The results describe these synthetic cases, not a particular analytical method.
 """
@@ -102,9 +103,39 @@ def generalized(folder, case, samples, ions, bounds):
     return elapsed,len(rows),sum(len(r["quantities"]) for r in corrected)
 
 
+def joint(root, folder, samples, ions, bounds):
+    """Time the combined and individual corrections of complementary MS/MS data."""
+    from isocor import correct_datasets
+    example = root / "examples/Joint_MS_MSMS"
+    with (example / "Method.dat").open(newline="", encoding="utf-8") as handle:
+        method_rows = list(csv.DictReader(handle, delimiter="\t"))
+    method = folder / "Method.dat"
+    write_table(method, [dict(r, name=f"Ion{j:04d}")
+                         for j in range(ions) for r in method_rows])
+    acquisitions, count = [], 0
+    for filename in ("MS.tsv", "MSMS.tsv"):
+        with (example / filename).open(newline="", encoding="utf-8") as handle:
+            source = list(csv.DictReader(handle, delimiter="\t"))
+        rows = [dict(r, sample=f"S{i:05d}", metabolite=f"Ion{j:04d}",
+                     area=float(r["area"])*(1+i/1000))
+                for j in range(ions) for i in range(samples) for r in source]
+        path = folder / filename
+        write_table(path, rows)
+        acquisitions.append(dict(measurements=path, method=method))
+        count += len(rows)
+    start = time.perf_counter()
+    report = correct_datasets(acquisitions, tracers=["13C", "15N"],
+                              bounds=bounds, output=folder/"Results")
+    elapsed = time.perf_counter()-start
+    corrected = report["results"]
+    if len(corrected) != ions*samples or any(r["fit"] == "not corrected" for r in corrected):
+        raise RuntimeError("The benchmark did not correct every sample")
+    return elapsed, count, sum(len(r["quantities"]) for r in corrected)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case",choices=("classic","ms-nominal","ms-high","msms-selected"),default="classic")
+    parser.add_argument("--case",choices=("classic","ms-nominal","ms-high","msms-selected","joint"),default="classic")
     parser.add_argument("--samples",type=int,default=10)
     parser.add_argument("--ions",type=int,default=1)
     parser.add_argument("--bounds",action="store_true")
@@ -123,6 +154,8 @@ def main():
             folder.mkdir(parents=True,exist_ok=False)
         if args.case=="classic":
             elapsed,rows,quantities=classic(root,folder,args.samples,args.ions)
+        elif args.case=="joint":
+            elapsed,rows,quantities=joint(root,folder,args.samples,args.ions,args.bounds)
         else:
             elapsed,rows,quantities=generalized(folder,args.case,args.samples,args.ions,args.bounds)
         # ru_maxrss includes interpreter and template preparation. On Windows

@@ -151,3 +151,42 @@ def test_output_publication_failure_restores_previous_files(tmp_path, monkeypatc
             monkeypatch.setattr(file_io.os, "replace", fail_second)
     assert first.read_text() == "original table"
     assert second.read_text() == "original JSON"
+
+
+@pytest.mark.parametrize("combine", [False, True])
+@pytest.mark.parametrize("bounds", [False, True])
+def test_prepared_models_are_reused_without_reusing_results(monkeypatch, combine, bounds):
+    """Compare every result against independent fits, including incomplete channels."""
+    from isocor.correctors.composition import CompositionCorrector
+
+    jobs = acquisitions("x")
+    # Change one sample's areas and omit a channel in only one acquisition.
+    for job, areas in zip(jobs, ([1, 5, 9, 6], [3, 7, 11])):
+        for row in job["measurements"]:
+            if row["sample"] == "B":
+                row["area"] = str(areas[int(row["isotopologue"])])
+    for row in jobs[1]["measurements"]:
+        if row["sample"] == "B" and row["isotopologue"] == "1":
+            row["area"] = ""
+    original_fit = datasets._fit
+    def independent(blocks, bounds, fit, cache=None):
+        return original_fit(blocks, bounds, fit)
+    with monkeypatch.context() as temporary:
+        temporary.setattr(datasets, "_fit", independent)
+        expected = isocor.correct_record_datasets(
+            jobs, tracers=["13C", "15N"], bounds=bounds, combine=combine)
+
+    models = []
+    original = CompositionCorrector.correct_or_report
+    def tracked(self, *args, **kwargs):
+        models.append(self)
+        return original(self, *args, **kwargs)
+    monkeypatch.setattr(CompositionCorrector, "correct_or_report", tracked)
+    actual = isocor.correct_record_datasets(
+        jobs, tracers=["13C", "15N"], bounds=bounds, combine=combine)
+    assert actual == expected
+    # X, Y, X; each dataset's copy (and optionally the joint model) is reused.
+    n = 3 if combine else 2
+    assert len(models) == n * 3
+    assert models[:n] == models[-n:]
+    assert all(a is not b for a, b in zip(models[:n], models[n:2*n]))

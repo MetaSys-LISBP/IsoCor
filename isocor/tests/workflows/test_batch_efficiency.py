@@ -340,3 +340,73 @@ def test_exact_zero_bound_requires_a_feasible_witness(monkeypatch):
     x=np.array([.4,.6-1e-14,1e-14])
     assert gc.PreparedBounds(A,A@x,feasible=x).minimum(c)==0.
     assert len(calls)==3
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("tracer_order", [["13C", "15N"], ["15N", "13C"]])
+@pytest.mark.parametrize("large", [False, True])
+def test_transition_and_conditional_weights_against_enumeration(reverse, tracer_order, large):
+    """Compare every reported coefficient with explicit state-count enumeration."""
+    formula = "C20H35N4O8" if large else "C4H8N2O"
+    fragments = ({"F": {"formula": "C10H18N2O4", "atoms": "C1-10,N1-2"}}
+                 if large else {"F": {"formula": "C2H4N", "atoms": "C1-2,N1"},
+                                "G": {"formula": "C2H4N", "atoms": "C2-3,N2"}})
+    e = GeneralizedMetaboliteCorrector(formula, {t: {} for t in tracer_order},
+                                       fragments=fragments)
+    if reverse:
+        e.states = list(reversed(e.states))
+
+    def label(counts):
+        return ",".join("%s=%d" % (t, n) for t, n in zip(tracer_order, counts))
+
+    def count(state, fragment):
+        return tuple(sum(n for n, (el, members) in zip(state, e.blocks)
+                         if el == t.lstrip("0123456789")
+                         and (fragment is None or fragment in members))
+                     for t in tracer_order)
+
+    actual = dict(e.quantities())
+    conditionals = {name: (num, den) for name, num, den in e._conditional_masks()}
+    names = []
+    for fragment in fragments:
+        parents = [count(s, None) for s in e.states]
+        products = [count(s, fragment) for s in e.states]
+        pairs = list(zip(parents, products))
+        for a, b in sorted(set(pairs)):
+            numerator = np.array([int(p == (a, b)) for p in pairs])
+            denominator = np.array([int(p == a) for p in parents])
+            name = "transition/" + fragment + "/" + label(a) + " -> " + label(b)
+            names.append(name)
+            np.testing.assert_array_equal(actual[name], numerator)
+            num, den = conditionals[f"conditional/{fragment}/{b} given {a}"]
+            np.testing.assert_array_equal(num, numerator)
+            np.testing.assert_array_equal(den, denominator)
+    assert names == [name for name in actual if name.startswith("transition/")]
+
+
+def test_repeated_channels_preserve_validation(monkeypatch):
+    """Each distinct stage/channel is validated, including invalid regions."""
+    from isocor.correctors import generalized
+    settings = dict(charge=1, resolution=1e6, model="constant", reference=200)
+    model = GeneralizedMetaboliteCorrector(
+        "C3H6N2O", {"13C": {}, "15N": {}}, precursor=settings,
+        fragments={"F": dict(formula="C2H4N", atoms="C1-2,N1", **settings)})
+    rows = list(model.template(True))
+    calls = []
+    original = generalized.response
+
+    def track(label, mass, nominal, spec):
+        calls.append((label, id(spec)))
+        return original(label, mass, nominal, spec)
+
+    monkeypatch.setattr(generalized, "response", track)
+    model._validate_channels(rows + rows)
+    expected = {(r["precursor"], id(model.q)) for r in rows}
+    expected.update((r["product"], id(model.fragments[r["fragment"]])) for r in rows)
+    assert set(calls) == expected
+    assert len(calls) == len(expected)
+    with pytest.raises(ValueError, match="Unknown transmission profile"):
+        model._validate_channels(rows + [dict(rows[-1], product="~missing")])
+    with pytest.raises(ValueError, match="Overlapping @ regions"):
+        label = "@" + repr(float(rows[0]["product"][1:]) + 1e-8)
+        model._validate_channels(rows + [dict(rows[0], product=label)])

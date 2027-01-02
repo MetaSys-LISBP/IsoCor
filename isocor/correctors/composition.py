@@ -109,9 +109,10 @@ class CompositionCorrector:
         fraction of accessible sites occupied by the tracer. A transition
         constrains both precursor and product counts simultaneously.
         """
+        parent = [self.counts(s) for s in self.states]
         for f in [None] + [k for k in self.fragments if k != "MS"]:
             title = "precursor" if f is None else "fragment/" + f
-            c = np.array([self.counts(s, f) for s in self.states])
+            c = np.array(parent if f is None else [self.counts(s, f) for s in self.states])
 
             def labels(v):
                 return ",".join("%s=%d" % t for t in zip(self.tr.values(), v))
@@ -129,22 +130,39 @@ class CompositionCorrector:
                             c[:, j] == k
                         ).astype(float)
             if f is not None and f != "MS":
-                pairs = [(self.counts(s), tuple(v)) for s, v in zip(self.states, c)]
-                for v in sorted(set(pairs)):
-                    yield "transition/" + f + "/" + labels(v[0]) + " -> " + labels(
-                        v[1]
-                    ), np.array([float(t == v) for t in pairs])
+                pairs = self._transition_indices(parent, map(tuple, c))
+                for (a, b), indices in sorted(pairs.items()):
+                    yield "transition/" + f + "/" + labels(a) + " -> " + labels(
+                        b
+                    ), self._mask(indices)
+
+    @staticmethod
+    def _transition_indices(parent, product):
+        """Group column indices once by precursor and product isotope counts."""
+        pairs = defaultdict(list)
+        for i, pair in enumerate(zip(parent, product)):
+            pairs[pair].append(i)
+        return pairs
+
+    def _mask(self, indices):
+        """Construct an independent weight vector for a group of columns."""
+        mask = np.zeros(len(self.states))
+        mask[indices] = 1.
+        return mask
 
     def _conditional_masks(self):
         """Calculate numerator and denominator masks independently of samples."""
+        parent = [self.counts(s) for s in self.states]
+        precursor_indices = defaultdict(list)
+        for i, counts in enumerate(parent):
+            precursor_indices[counts].append(i)
         for f in self.fragments:
             if f == "MS":
                 continue
-            pairs = [(self.counts(s), self.counts(s, f)) for s in self.states]
-            for a, b in sorted(set(pairs)):
-                den = np.array([float(i == a) for i, j in pairs])
-                num = np.array([float(t == (a, b)) for t in pairs])
-                yield f"conditional/{f}/{b} given {a}", num, den
+            pairs = self._transition_indices(parent, (self.counts(s, f) for s in self.states))
+            for (a, b), indices in sorted(pairs.items()):
+                yield f"conditional/{f}/{b} given {a}", self._mask(indices), self._mask(
+                    precursor_indices[a])
 
     def _conditionals(self, x):
         """Yield sample-specific ratios and vectors for their identifiability."""

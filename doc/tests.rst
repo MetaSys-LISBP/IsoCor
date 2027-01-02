@@ -89,7 +89,9 @@ measurements and independent response groups. They compare feasible
 ranges to the direct linear programming formulation and verify that
 cached values are not reused after a change of state basis or measured
 channels. The tests also verify consistent results for batches, including
-invalid measurements and row order.
+invalid measurements and row order. For joint correction, the tests verify
+that the individual and combined acquisition models are reused across
+samples without reusing the fitted isotopologue fractions or their ranges.
 
 The full correction process, including input reading, matrix
 construction, fitting, requested ranges, and the numerical and HTML
@@ -98,6 +100,7 @@ outputs, can be timed with::
     python validation/benchmark_correction.py --case classic --samples 100 --ions 10
     python validation/benchmark_correction.py --case ms-high --samples 100
     python validation/benchmark_correction.py --case msms-selected --samples 10 --bounds
+    python validation/benchmark_correction.py --case joint --samples 100 --bounds
 
 Each invocation prepares synthetic measurements and writes the outputs
 to a temporary directory. The preparation itself is not timed.
