@@ -129,6 +129,15 @@ class MethodControls:
         from tkinter.font import nametofont
         from isocor.ui.widgets import Tooltip
 
+        # The editors show both analyser stages side by side with tracer
+        # settings. Use their full captions rather than a fixed character width.
+        if editor:
+            for stage in (self.q, self.ion):
+                stage.title.configure(width=0)
+                stage.value.configure(width=7)
+                stage.reference.configure(width=7)
+                for widget in (stage.title, stage.toggle, stage.model, stage.value, stage.reference):
+                    widget.grid_configure(padx=2)
         self.headings = []
         self.q.changed = self.ion.changed = self.show_headers
         head = ttk.Frame(self.res)
@@ -147,10 +156,16 @@ class MethodControls:
         ):
             label = ttk.Label(head, text=text)
             self.headings.append(label)
-            label.grid(row=0, column=i, padx=4, sticky="w" if not i else "")
+            # A little less padding in the two-column editor layout leaves
+            # room for the complete analyser captions and both numeric fields.
+            pad = 2 if editor else 4
+            label.grid(row=0, column=i, padx=pad, sticky="w" if not i else "")
             width = (
-                max(w.winfo_reqwidth(), nametofont("TkDefaultFont").measure(text)) + 9
+                max(w.winfo_reqwidth(), nametofont("TkDefaultFont").measure(text)) + 2*pad + 1
             )
+            if editor and i == 0:
+                width = max(width, self.q.title.winfo_reqwidth() + 2*pad + 1,
+                            nametofont("TkDefaultFont").measure("MS / product") + 2*pad + 1)
             for panel in [head, self.q, self.ion]:
                 panel.columnconfigure(i, minsize=width)
             if i == 1:
@@ -204,7 +219,10 @@ class MethodControls:
         if editor:
             self.res.grid(row=0, column=1, sticky="new", padx=(8,0), pady=0)
             self.tracers.grid(sticky="new")
-            options.columnconfigure(0, weight=1)
+            # Equal-width panels, without changing the stacked layout in
+            # the main correction window.
+            for column in (0, 1):
+                options.columnconfigure(column, weight=1, uniform="correction")
             self.ion.model.configure(values=list(MODELS.values())[:3])
             for stage in (self.ion, self.q):
                 for variable in (stage.high, stage.power, stage.ref):
@@ -396,7 +414,9 @@ class MethodControls:
                 + nametofont("TkDefaultFont").measure("0000000")
                 + 23
             )
-            per_line = max(1, min(3, available // cell))
+            # In the editors the tracer panel occupies half the window.
+            # Wrap larger isotope tables so all purity fields remain accessible.
+            per_line = max(1, min(2 if self.editor else 3, available // cell))
             for j, r in enumerate(
                 a.baseenv.dfIsotopes[
                     a.baseenv.dfIsotopes.element == element

@@ -47,6 +47,12 @@ with TemporaryDirectory() as folder, patch.object(gui.messagebox, "showerror") a
     root.update()
     assert [editor.tabs.tab(i, "text") for i in range(3)] == ["Results", "Fraction ranges", "Method.dat preview"]
     assert editor.controls.snapshot() == app.method_controls.snapshot()
+    # The main window keeps its stacked correction settings.
+    assert app.method_controls.res.grid_info()["column"] == 0
+    assert editor.controls.res.grid_info()["column"] == 1
+    assert abs(editor.controls.res.winfo_width() - editor.controls.tracers.winfo_width()) <= 12
+    assert not editor.fields["fragment"].winfo_ismapped()
+    assert editor.fields["formula"].bind("<F1>")
     editor.controls.add_tracer()
     root.update()
     assert len(editor.controls.extra) == 1 and not app.method_controls.extra
@@ -80,6 +86,28 @@ with TemporaryDirectory() as folder, patch.object(gui.messagebox, "showerror") a
     v["name"].set("X")
     v["formula"].set("C3")
     v["mode"].set("MS/MS · selected precursors")
+    root.update()
+    # Both rows use exactly the same columns, even with variable font metrics.
+    for a,b in (("name","fragment"),("formula","fragment_formula"),("charge","fragment_charge")):
+        first,second = editor.fields[a],editor.fields[b]
+        assert second.winfo_ismapped()
+        assert first.winfo_rootx() == second.winfo_rootx()
+        assert first.winfo_width() == second.winfo_width()
+    controls = editor.controls
+    assert controls.q.title.winfo_ismapped()
+    assert controls.q.title.winfo_width() >= controls.q.title.winfo_reqwidth()
+    # Check the widest analyser layout too, then restore nominal correction.
+    saved = controls.snapshot()
+    for stage in (controls.q, controls.ion):
+        stage.model.set("orbitrap")
+        stage.high.set(1)
+    controls.refresh()
+    root.update()
+    assert controls.q.reference.winfo_ismapped()
+    if controls.res.winfo_width() >= controls.res.winfo_reqwidth():
+        assert (controls.q.reference.winfo_rootx() + controls.q.reference.winfo_width()
+                <= controls.res.winfo_rootx() + controls.res.winfo_width())
+    controls.restore(saved)
     for i, atoms in enumerate(["C1,C2","C2,C3"]):
         if i:
             editor.add_part()

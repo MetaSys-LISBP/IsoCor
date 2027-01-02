@@ -66,6 +66,9 @@ rows and clears the combination field.
 
 Under **Objectives and simulations**, keep **Joint precursor fractions**
 and enter ``1+2`` in the combination field. Click **Evaluate acquisitions**.
+The button becomes available once the ion, at least one candidate
+acquisition and at least one objective are defined. Hover over the
+settings for help, including explanations of the isotopic quantities.
 While the calculation runs, inputs are locked and the button becomes **Stop**.
 Click it to interrupt the evaluation immediately. The ion definition and
 candidate acquisitions are retained, so you can change them and evaluate again.

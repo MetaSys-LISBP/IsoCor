@@ -21,6 +21,7 @@ It is accessible via **Correction > Correction method editor…** in the
 main window. The editor uses the same correction algorithms and analyser
 and tracer controls as the main window. It does not replace routine
 correction of a file containing several metabolites and samples.
+Hover over a field or button for help with its use.
 
 The method describes ion formulas and atom retention. The tracer identities, ion definitions and acquisition settings
 determine the theoretical measurement channels. Tracer purity and

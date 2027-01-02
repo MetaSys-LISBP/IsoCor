@@ -12,10 +12,10 @@ from pathlib import Path
 from isocor.ui.method_controls import MethodControls
 from isocor.ui.method_editor import MODES, tree, peak, MethodEditor
 from isocor.workflows.method_editor import MethodFile, name
-from isocor.ui.widgets import IsotopeControlsMixin
+from isocor.ui.widgets import IsotopeControlsMixin, Tooltip
 from isocor.workflows.ms_method_design import GOALS
 from isocor.acquisition.correction_method import method_rows
-from isocor.base import require
+from isocor.base import require, composition
 from isocor.file_io import read_ion, export_design
 
 
@@ -44,10 +44,15 @@ def button(parent, label, command):
     return w
 
 
-def entry(parent,label,width=12,value=""):
-    ttk.Label(parent,text=label).pack(side="left",padx=(6,3))
+def entry(parent,label,width=12,value="",tip=None):
+    caption = ttk.Label(parent,text=label)
+    caption.pack(side="left",padx=(6,3))
     v = tk.StringVar(parent,value)
-    ttk.Entry(parent,width=width,textvariable=v).pack(side="left")
+    widget = ttk.Entry(parent,width=width,textvariable=v)
+    widget.pack(side="left")
+    if tip:
+        for w in (caption, widget):
+            Tooltip(w, text=tip)
     return v
 
 
@@ -98,14 +103,19 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         self.metabolite.bind("<<ComboboxSelected>>",self.select_ion)
         ttk.Label(bar,text="Only ion definitions are imported. Set resolution in Acquisitions.").pack(side="left")
         bar = line(molecule)
-        self.ion = {k:entry(bar,title,w,default) for k,title,w,default in (
-            ("name","Metabolite",18,""),("formula","Ion formula",17,""),("charge","Charge",5,"1"),
-            ("derivative_formula","Derivative formula",16,""))}
+        self.ion = {k:entry(bar,title,w,default,tip) for k,title,w,default,tip in (
+            ("name","Metabolite",18,"","Name identifying the metabolite. You may define an ion without loading Method.dat."),
+            ("formula","Ion formula",17,"","Elemental formula of the ion, excluding any separately specified derivative."),
+            ("charge","Charge",5,"1","Signed integer ion charge, e.g. +1 or -2."),
+            ("derivative_formula","Derivative formula",16,"","Optional formula of the non-labelable derivative. Leave blank if absent."))}
         ttk.Label(molecule,text="Candidate products · use the same precursor numbering for every fragment").pack(anchor="w",pady=(15,4))
         bar = line(molecule)
-        self.fragment = {k:entry(bar,title,w,default) for k,title,w,default in (
-            ("fragment","Name",10,""),("fragment_formula","Formula",12,""),("fragment_charge","Charge",4,"1"),
-            ("atoms","Retained atoms",18,""),("fragment_derivative","Derivative",10,""))}
+        self.fragment = {k:entry(bar,title,w,default,tip) for k,title,w,default,tip in (
+            ("fragment","Name",10,"","Unique name of the product ion."),
+            ("fragment_formula","Formula",12,"","Elemental formula of the product ion, excluding any separate derivative."),
+            ("fragment_charge","Charge",4,"1","Signed integer charge of the product."),
+            ("atoms","Retained atoms",18,"","Retained tracer atom positions, e.g. C2-5,N1. Use the same precursor numbering for every fragment."),
+            ("fragment_derivative","Derivative",10,"","Optional formula of the non-labelable derivative retained in the product."))}
         bar = line(molecule)
         for label,op in (("Add fragment","add"),("Update selected","update"),("Remove selected","remove")):
             button(bar,label,lambda op=op:self.modify(op,True))
@@ -124,16 +134,23 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         bar = line(plans)
         self.mode = choice(bar,MODES,29)
         self.mode.bind("<<ComboboxSelected>>",self.refresh)
+        Tooltip(self.mode, text="Choose MS, MS/MS with all precursors transmitted, or MS/MS with precursor selection.")
         self.part = choice(bar,[],14)
-        self.label = entry(bar,"Candidate name",22)
+        Tooltip(self.part, text="Select a previously defined product for the MS/MS acquisition.")
+        self.label = entry(bar,"Candidate name",22,tip="Optional descriptive name to distinguish candidate acquisitions.")
         self.qbar = line(plans)
-        self.windows = entry(self.qbar,"Q1 limits (low:high, …) or leave blank",30)
+        self.windows = entry(self.qbar,"Q1 limits (low:high, …) or leave blank",30,
+                             tip="Optional precursor isolation intervals in m/z, e.g. 37.9:38.1,38.9:39.1. The upper limit is excluded. Leave blank for automatic precursor selection.")
         self.separate = tk.BooleanVar(self)
-        ttk.Checkbutton(self.qbar,text="Independent scale per Q1 spectrum",variable=self.separate).pack(side="left",padx=8)
+        separate = ttk.Checkbutton(self.qbar,text="Independent scale per Q1 spectrum",variable=self.separate)
+        separate.pack(side="left",padx=8)
+        Tooltip(separate, text="Select if each precursor spectrum has its own normalization or response scale. Relative precursor abundances may then not be recoverable.")
         bar = line(plans)
-        self.scan = entry(bar,"Optional resolution scan (comma-separated)",28)
+        self.scan = entry(bar,"Optional resolution scan (comma-separated)",28,
+                          tip="Compare the isotopic information recovered at several resolving powers, e.g. 10000,30000,60000.")
         self.stage = choice(bar,["MS / product","Precursor"],15)
-        self.omit = entry(bar,"Omit rows",10)
+        Tooltip(self.stage, text="Choose which analyser's resolving power is varied in the scan.")
+        self.omit = entry(bar,"Omit rows",10,tip="Optional comma-separated row numbers of theoretical measurements to exclude, e.g. 2,5.")
         bar = line(plans)
         for label,op in (("Add candidate","add"),("Duplicate","duplicate"),("Update selected","update"),("Remove selected","remove")):
             button(bar,label,lambda op=op:self.modify(op,False))
@@ -142,22 +159,42 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         self.ct.bind("<<TreeviewSelect>>",self.edit_candidate)
         ttk.Label(plans,text="Tracer settings apply to all candidates. Use Add or Update to store acquisition changes.").pack(anchor="w")
         self.goals = {}
+        # Explain the isotopic quantities in the same terms as the results
+        # and documentation, with examples for multiple-isotope labeling.
+        goal_tips = {
+            "joint": "Fractions of precursor molecules with each combination of tracer counts, e.g. two 13C and one 15N atom.",
+            "nominal": "Precursor fractions grouped by nominal mass shift. For 13C and 15N, M+1 combines one 13C or one 15N substitution.",
+            "enrichment": "Mean fraction of atoms of each tracer element occupied by the tracer isotope, e.g. mean 13C enrichment.",
+            "marginal": "Distribution of the number of labels from one tracer, summed over all counts of the other tracers. For example, the 13C distribution regardless of 15N labeling.",
+            "fragment": "Fractions of each defined product ion with each combination of tracer counts, regardless of precursor labeling.",
+            "conditional": "Product isotopologue fractions among molecules with a specified precursor isotope composition. The corresponding precursor must be present."
+        }
         for k,title in GOALS.items():
             v = self.goals[k] = tk.BooleanVar(self,k=="joint")
-            ttk.Checkbutton(options,text=title,variable=v,command=self.invalidate).pack(anchor="w")
-        self.custom = entry(line(options),"Additional exact quantity names (separate with |)",42)
-        self.combine = entry(line(options),"Combine candidates by ID, e.g. 1+2, 1+3",26)
+            check = ttk.Checkbutton(options,text=title,variable=v)
+            check.pack(anchor="w")
+            Tooltip(check, text=goal_tips[k])
+        self.custom = entry(line(options),"Additional exact quantity names (separate with |)",42,
+                            tip="Specify individual quantities using their exact names from the Identifiability table. Separate names with |.")
+        self.combine = entry(line(options),"Combine candidates by ID, e.g. 1+2, 1+3",26,
+                             tip="Evaluate complementary acquisitions jointly, allowing each acquisition its own signal scale.")
         self.flags = {}
-        for k,title in (("suggest","Suggest complementary acquisitions by testing all pairs"),
-                        ("reduce","Find a reduced set of channels for each design"),
-                        ("bounds","Calculate ranges compatible with noiseless simulated areas")):
+        for k,title,tip in (
+            ("suggest","Suggest complementary acquisitions by testing all pairs",
+             "Test pairs of stored acquisitions to find combinations that recover additional selected quantities."),
+            ("reduce","Find a reduced set of channels for each design",
+             "Find fewer measurements while preserving the selected quantities determined in all three simulated patterns."),
+            ("bounds","Calculate ranges compatible with noiseless simulated areas",
+             "For quantities not uniquely determined, calculate their compatible lower and upper limits. This can take time for large designs.")):
             v = self.flags[k] = tk.BooleanVar(self)
-            ttk.Checkbutton(options,text=title,variable=v,command=self.invalidate).pack(anchor="w",pady=3)
+            check = ttk.Checkbutton(options,text=title,variable=v,command=self.invalidate)
+            check.pack(anchor="w",pady=3)
+            Tooltip(check, text=tip)
         bar = line(options)
-        self.budget = entry(bar,"Channel budget (optional)",7)
-        self.repeats = entry(bar,"Noise simulations per pattern",6,"0")
-        self.cv = entry(bar,"Area CV (%)",6,"5")
-        self.seed = entry(bar,"Seed",8,"42")
+        self.budget = entry(bar,"Channel budget (optional)",7,tip="Maximum number of measurements desired for a design.")
+        self.repeats = entry(bar,"Noise simulations per pattern",6,"0",tip="Number of independent noisy simulations for each labeling pattern. Zero skips the noise test.")
+        self.cv = entry(bar,"Area CV (%)",6,"5",tip="Relative standard deviation of simulated peak areas, expressed as a percentage.")
+        self.seed = entry(bar,"Seed",8,"42",tip="Random seed for reproducible labeling patterns and noise simulations.")
         ttk.Label(options,wraplength=790,text="Each design is tested on three simulated labeling patterns. "
                   "Use zero simulations to skip the noise test. Reduction preserves the selected quantities "
                   "determined in all three patterns. Verify precision experimentally.").pack(anchor="w",pady=12)
@@ -183,13 +220,17 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         bottom = line(self)
         self.run = button(bottom,"Evaluate acquisitions",self.evaluate)
         self.activity = ttk.Progressbar(bottom, mode="indeterminate", length=90)
+        Tooltip(self.run, text=lambda: "Stop the current evaluation." if self.busy else
+                self._missing_input() or "Compare the isotopic information provided by the stored acquisitions.")
         self.status = ttk.Label(bottom,text="Define an ion, then add acquisitions.",wraplength=760)
         self.status.pack(side="left",padx=6)
         self.controls.on_change = self.invalidate
         self.views[0].bind("<Double-1>",self.inspect_design)
-        for v in [*self.ion.values(),self.custom,self.combine,self.budget,self.repeats,self.cv,self.seed]:
+        for v in [*self.ion.values(), *self.goals.values(),
+                  self.custom,self.combine,self.budget,self.repeats,self.cv,self.seed]:
             v.trace_add("write",self.invalidate)
         self.refresh()
+        self.invalidate()
 
     def inspect_design(self,event):
         """Open the quantity view for the selected acquisition on double-click."""
@@ -200,12 +241,42 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             self.show()
             view.master.master.select(1)
 
+    def _missing_input(self):
+        """Check inexpensive prerequisites without constructing a correction model."""
+        if not self.ion["name"].get().strip():
+            return "Enter a metabolite name in Molecule and fragments."
+        try:
+            if not composition(self.ion["formula"].get().strip()):
+                raise ValueError
+        except ValueError:
+            return "Enter a valid ion formula in Molecule and fragments."
+        try:
+            if not int(self.ion["charge"].get()):
+                raise ValueError
+        except ValueError:
+            return "Enter a nonzero signed integer charge in Molecule and fragments."
+        if not self.candidates:
+            return "Add at least one candidate in Acquisitions."
+        if not any(v.get() for v in self.goals.values()) and not any(
+                s.strip() for s in self.custom.get().split("|")):
+            return "Select at least one quantity in Objectives and simulations."
+        return ""
+
+    def _refresh_run(self):
+        """Enable evaluation only when a design is ready. Never disable Stop."""
+        if not self.busy:
+            missing = self._missing_input()
+            self.run.state(["disabled"] if missing else ["!disabled"])
+            return missing
+
     def invalidate(self,*args):
         """Mark a report obsolete when the design changes."""
         self.revision += 1
         self.report = None
         self.tabs.tab(self.results,state="disabled")
-        self.status.configure(text="Evaluate the stored acquisitions to see results.")
+        if not self.busy:
+            self.status.configure(text=self._refresh_run() or
+                                  "Evaluate the stored acquisitions to see results.")
 
     def refresh(self,*args):
         """Expose only analyser and fragment controls relevant to the acquisition mode."""
@@ -347,6 +418,10 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         """Freeze all Tk inputs and discard obsolete worker results after edits."""
         if self.busy:
             return
+        missing = self._refresh_run()
+        if missing:
+            self.status.configure(text=missing)
+            return
         self.invalidate()
         ion = dict(self.metadata,**{k:v.get().strip() for k,v in self.ion.items()})
         if any(ion[k]!=self.metadata.get(k,ion[k]) for k in ("formula","charge","derivative_formula")):
@@ -400,6 +475,7 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         unlock_inputs(self._locked)
         self.run.configure(text="Evaluate acquisitions", command=self.evaluate)
         self.busy = False
+        self._refresh_run()
 
     def stop(self):
         """Immediately terminate read-only evaluation; preserve the design."""

@@ -6,7 +6,7 @@ from copy import copy
 from pathlib import Path
 from isocor.file_io import staged_outputs
 from isocor.ui.method_controls import MethodControls
-from isocor.ui.widgets import IsotopeControlsMixin
+from isocor.ui.widgets import IsotopeControlsMixin, Tooltip
 from isocor.ui.fraction_ranges import FractionRanges
 from isocor.ui.progress import lock_inputs, unlock_inputs
 from isocor.diagnostics import user_error
@@ -94,7 +94,6 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         top.columnconfigure(1, weight=1)
         self.file_path = tk.StringVar(self)
         self.file_label = ttk.Entry(top, width=30, state="readonly", textvariable=self.file_path)
-        from isocor.ui.widgets import Tooltip
         Tooltip(self.file_label, text=self.file_path.get)
         self.file_label.grid(row=0, column=1, sticky="ew", padx=5)
         ttk.Button(top, text="Load method…", command=self.load).grid(row=0, column=0)
@@ -108,30 +107,54 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
 
         ion = section("Measured ion", 1)
         self.vars = {key:tk.StringVar(self) for key in ("name", *FIELDS, "mode", "molecule_id")}
-        for i, (k, title) in enumerate(zip(("name","formula","charge","mode"),
-                                          ("Metabolite","Ion formula","Charge","Acquisition"))):
-            ion.columnconfigure(i, weight=1)
-            ttk.Label(ion,text=title).grid(row=0,column=i,sticky="w")
-            if k=="mode":
-                widget=ttk.Combobox(ion,textvariable=self.vars[k],state="readonly",values=MODES,width=28)
+        # Both ions use the same grid so corresponding inputs have identical
+        # positions and widths, regardless of caption or platform font.
+        for i, weight in enumerate((1, 1, 0, 1, 1)):
+            ion.columnconfigure(i, weight=weight)
+        self.fragment_fields = []
+        self.fields = {}
+
+        def field(key, title, row, column, tip, width=18, span=1):
+            label = ttk.Label(ion, text=title)
+            label.grid(row=row, column=column, columnspan=span, sticky="w")
+            if key == "mode":
+                widget = ttk.Combobox(ion, textvariable=self.vars[key],
+                                      state="readonly", values=MODES, width=width)
             else:
-                widget=ttk.Entry(ion,textvariable=self.vars[k],width=9 if k=="charge" else 18)
-            widget.grid(row=1,column=i,sticky="ew",padx=(0,6))
-        ttk.Label(ion,text="Shared molecule ID").grid(row=0,column=4,sticky="w")
-        identity = ttk.Entry(ion,textvariable=self.vars["molecule_id"],width=15)
-        identity.grid(row=1,column=4,sticky="ew")
-        Tooltip(identity,text="Optional for a single ion. Use the same ID and tracer atom numbering for different ion forms of the same metabolite.")
+                widget = ttk.Entry(ion, textvariable=self.vars[key], width=width)
+            widget.grid(row=row+1, column=column, columnspan=span, sticky="ew",
+                        padx=(0,6) if column < 4 and span == 1 else 0)
+            self.fields[key] = widget
+            for w in (label, widget):
+                Tooltip(w, text=tip)
+                if row == 3:
+                    self.fragment_fields.append(w)
+
+        field("name", "Metabolite", 0, 0,
+              "Name used to identify the metabolite in the measurements file.")
+        field("formula", "Ion formula", 0, 1,
+              "Elemental formula of the measured ion, for example C3H8NO2. Use the ion definition consistent with the method and any separately defined derivative.")
+        field("charge", "Charge", 0, 2,
+              "Signed integer charge of the ion, e.g. 1, -1 or 2.", width=9)
+        field("mode", "Acquisition", 0, 3,
+              "MS measures the intact ion. MS/MS can measure products from all transmitted precursors or from selected precursors.", width=28)
+        field("molecule_id", "Shared molecule ID", 0, 4,
+              "Optional for a single ion. Use the same ID and tracer atom numbering for different ion forms of the same metabolite.", width=15)
         self.frag = ttk.Frame(ion)
-        self.frag.grid(row=2,column=0,columnspan=4,sticky="ew",pady=4)
+        self.frag.grid(row=2,column=0,columnspan=5,sticky="ew",pady=4)
         self.parts = ttk.Combobox(self.frag,state="readonly",width=18)
         self.parts.grid(row=0,column=0,sticky="ew")
         self.parts.bind("<<ComboboxSelected>>", lambda e:self.select_part(self.parts.current()))
         ttk.Button(self.frag,text="Add fragment",command=self.add_part).grid(row=0,column=1)
         ttk.Button(self.frag,text="Remove fragment",command=self.remove_part).grid(row=0,column=2)
-        for i,(k,title) in enumerate(zip(FIELDS[2:],("Fragment","Product formula","Charge","Retained atoms (e.g. C2-5,N1)"))):
-            self.frag.columnconfigure(i,weight=1)
-            ttk.Label(self.frag,text=title).grid(row=1,column=i,sticky="w")
-            ttk.Entry(self.frag,textvariable=self.vars[k],width=14).grid(row=2,column=i,sticky="ew",padx=(0,6))
+        field("fragment", "Fragment", 3, 0,
+              "Unique name of the product ion within this metabolite.")
+        field("fragment_formula", "Product formula", 3, 1,
+              "Elemental formula of the product ion formed by fragmentation.")
+        field("fragment_charge", "Charge", 3, 2,
+              "Signed integer charge of the product ion.", width=9)
+        field("atoms", "Retained atoms (e.g. C2-5,N1)", 3, 3,
+              "List the retained tracer atom positions using precursor numbering. Ranges such as C2-5 are allowed. Use consistent numbering for all fragments.", span=2)
 
         # Share the controls and validation, with independent variables for test runs.
         opts = section("Correction settings · values in the method take precedence", 2)
@@ -190,6 +213,10 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         for b in (self.build,self.export_menu,self.test,self.commit):
             b.pack(side="left",padx=3)
         ttk.Button(buttons,text="Close",command=self.close).pack(side="right")
+        Tooltip(self.build, text=lambda: "Stop the current calculation." if self.busy else "Generate the theoretical peaks or transitions to integrate for the current method and tracer settings.")
+        Tooltip(self.test, text=lambda: "Stop the current calculation." if self.busy else "Correct the entered areas and determine which isotopic quantities can be recovered uniquely. Calculate ranges for the other quantities.")
+        Tooltip(self.export_menu, text="Save a measurements template containing the theoretical m/z values to integrate.")
+        Tooltip(self.commit, text="Save the ion definition and its fragments to the method after a successful correction test.")
         self._input_panels = (top, ion, opts, buttons)
         self.activity = ttk.Progressbar(buttons, mode="indeterminate", length=90)
         for var in self.vars.values():
@@ -445,10 +472,11 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
             return
         self.finish_cell()
         self.preview.delete(*self.preview.get_children())
-        if self.get("mode")==MODES[0]:
-            self.frag.grid_remove()
-        else:
-            self.frag.grid()
+        for widget in (self.frag, *self.fragment_fields):
+            if self.get("mode") == MODES[0]:
+                widget.grid_remove()
+            else:
+                widget.grid()
         controls = self.controls
         controls.selected = self.get("mode") == MODES[2]
         tandem = self.get("mode") != MODES[0]
