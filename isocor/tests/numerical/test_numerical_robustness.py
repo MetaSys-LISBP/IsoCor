@@ -48,6 +48,43 @@ def test_solver_checks_invalid_nnls_result(monkeypatch):
                                [0., 1.], atol=1e-13)
 
 
+def test_solver_restores_bvls_active_bound(monkeypatch):
+    """For y=(0,1), projection onto the second column gives x=(0,1).
+
+    An active bound can contain a small positive roundoff error even though
+    the gradient is positive there. Such a solution must not be rejected.
+    """
+    A = np.array([[1., .5], [0., .5]])
+    monkeypatch.setattr(least_squares, "nnls", lambda *a, **k: (np.ones(2), 0.))
+    monkeypatch.setattr(least_squares, "lsq_linear", lambda *a, **k:
+                       SimpleNamespace(success=True, x=np.array([4e-16, 1.]),
+                                       active_mask=np.array([-1, 0])))
+    np.testing.assert_array_equal(
+        least_squares._nnls(A, np.array([0., 1.]), 200, check_optimality=True),
+        [0., 1.])
+
+
+def test_solver_preserves_small_free_variable(monkeypatch):
+    """A genuinely positive free component is not an active bound."""
+    truth = np.array([4e-16, 1.])
+    monkeypatch.setattr(least_squares, "lsq_linear", lambda *a, **k:
+                       SimpleNamespace(success=True, x=truth.copy(),
+                                       active_mask=np.array([0, 0])))
+    np.testing.assert_array_equal(
+        least_squares._nnls(np.eye(2), truth, 200, prefer_bvls=True, check_optimality=True),
+        truth)
+
+
+def test_solver_rejects_nonroundoff_active_bound(monkeypatch):
+    """A materially inaccurate BVLS result must still fail the check."""
+    A = np.array([[1., .5], [0., .5]])
+    monkeypatch.setattr(least_squares, "lsq_linear", lambda *a, **k:
+                       SimpleNamespace(success=True, x=np.array([.01, 1.]),
+                                       active_mask=np.array([-1, 0])))
+    with pytest.raises(least_squares.FitError):
+        least_squares._nnls(A, np.array([0., 1.]), 200, prefer_bvls=True, check_optimality=True)
+
+
 @pytest.mark.parametrize("formula,tracers,n", [
     ("C150", {"13C":{"natural":False}}, 150),
     ("N170", {"15N":{"natural":False}}, 170),

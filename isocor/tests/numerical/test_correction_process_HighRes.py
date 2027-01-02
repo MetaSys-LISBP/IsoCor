@@ -137,4 +137,5 @@ def test_high_res_correction(data, data_iso):
                                                   charge=1)
     _, v_corrected, _, _ = metabolite.correct(v_measured)
     # Compare corrected vs. expected data
-    np.testing.assert_allclose(v_corrected, v_expected, rtol=1e-7)
+    # An expected zero permits floating-point roundoff, not a labeling error.
+    np.testing.assert_allclose(v_corrected, v_expected, rtol=1e-7, atol=1e-14)

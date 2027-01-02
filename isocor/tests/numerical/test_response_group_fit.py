@@ -367,9 +367,28 @@ def test_uninformative_spectrum_does_not_matter():
 # spectrum. It used to end without any result.
 @pytest.mark.parametrize("noise", [.01, .05])
 def test_unexplained_spectrum_is_excluded_and_reported(noise):
-    e, rows, x = simulate(1398, noise)
+    # Fixed ion, composition and perturbations: the distribution generated
+    # by a NumPy random seed is not identical in all supported versions.
+    e = GeneralizedMetaboliteCorrector(
+        "C3N2H2S", {"13C": {"natural": False}, "34S": {"natural": False}},
+        derivative="C", precursor={"charge": -1},
+        fragments={"F0": dict(formula="C2NS", atoms=["C1", "C3", "N1", "S1"], charge=2)})
+    rows = [dict(r, group="F0|" + r["precursor"]) for r in e.template(True)
+            if r["precursor"] in ("M+2", "M+3", "M+4", "M+5")]
+    rows = [r for r, keep in zip(rows, e.matrix(rows).any(axis=1)) if keep]
+    x = np.zeros(len(e.states))
+    x[e.states.index((0, 2, 0))] = .003665
+    x[e.states.index((1, 2, 0))] = .996335
+    # Perturb each measured transition by a prescribed relative amount.
+    # All other transitions retain their theoretical intensities.
+    shifts = {("M+2", "M+2"): 1.25, ("M+3", "M+2"): 1.70,
+              ("M+3", "M+3"): -.60, ("M+4", "M+2"): -1.02,
+              ("M+4", "M+3"): 1.45, ("M+5", "M+2"): .344,
+              ("M+5", "M+3"): -.298}
+    for r, area in zip(rows, e.matrix(rows) @ x):
+        r["area"] = float(area * (1 + noise * shifts.get((r["precursor"], r["product"]), 0.)))
     result = e.correct(rows, bounds=True)
-    assert len(result["internal_only"]) == 1 and result["set_aside"] == []
+    assert result["internal_only"] == ["F0|M+2"] and result["set_aside"] == []
     truth = {name: float(c @ x) for name, c in e.quantities()}
     identified = [q for q in result["quantities"]
                   if q["fraction"] is not None and q["quantity"] in truth]

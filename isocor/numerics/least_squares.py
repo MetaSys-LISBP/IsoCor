@@ -57,12 +57,21 @@ def _nnls(A, b, maxiter, prefer_bvls=False, check_optimality=False):
             pass
     result = lsq_linear(A, b, bounds=(0, np.inf), method="bvls",
                         tol=1e-13 if check_optimality else 1e-10)
-    # lsq_linear can report success on a feasible unconstrained solution
-    # or after reaching its convergence tolerance; verify either result.
-    require_fit(result.success and np.isfinite(result.x).all()
-                and (not check_optimality or _optimal(A, b, result.x)),
+    x = result.x
+    if check_optimality and result.success and np.isfinite(x).all():
+        # BVLS may return a roundoff-sized positive value for a variable
+        # explicitly on its lower bound. Restore that bound before checking
+        # stationarity. Never round a free variable, even if it is tiny.
+        roundoff = 64 * np.finfo(float).eps * np.max(np.abs(x))
+        active = (result.active_mask == -1) & (np.abs(x) <= roundoff)
+        if active.any():
+            x = x.copy()
+            x[active] = 0.
+    # Check the final solution independently of the solver's success flag.
+    require_fit(result.success and np.isfinite(x).all()
+                and (not check_optimality or _optimal(A, b, x)),
                 "Numerical least-squares solver did not converge. Check the measured areas, tracer purities, resolution and precursor selection. No reliable fit was obtained.")
-    return np.maximum(result.x, 0)
+    return np.maximum(x, 0)
 
 
 def poorly_conditioned(owner):
