@@ -11,7 +11,8 @@ from isocor.ui.fraction_ranges import FractionRanges
 from concurrent.futures import ThreadPoolExecutor
 
 from isocor.base import require, composition
-from isocor.workflows.method_editor import MethodFile, name, simulate, generate_draft
+from isocor.workflows.method_editor import MethodFile, name, simulate
+from isocor.ui import _editor_worker
 
 def channel_key(rows, options):
     """Tracer identity determines the targets. Purity and natural abundance affect only the fit."""
@@ -73,6 +74,9 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.title("IsoCor · Correction method editor")
         self.app = app
         self.busy = False
+        self._worker = None
+        self._io = ThreadPoolExecutor(max_workers=1)
+        self._poll_id = None
         self.cell = None
         self.switching = False
         self.protocol("WM_DELETE_WINDOW", self.close)
@@ -135,7 +139,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.cleanDfIsotopes = app.cleanDfIsotopes
         self.logger = app.logger
         self.db_files = dict(app.db_files)
-        self.varDatabasePath = app.varDatabasePath
+        self.varDatabasePath = tk.StringVar(self, value=app.varDatabasePath.get())
         self.controls = MethodControls(self, opts, editor=True)
         self.controls.isotope_path = app.method_controls.isotope_path
         self.controls.isotope_version = app.method_controls.isotope_version
@@ -172,8 +176,8 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.status.grid(row=4,column=0,sticky="w",padx=12)
         buttons=ttk.Frame(self)
         buttons.grid(row=5,column=0,sticky="ew",padx=10,pady=8)
-        self.build=ttk.Button(buttons,text="Generate m/z list",command=lambda:self.run(False))
-        self.test=ttk.Button(buttons,text="Test correction",command=lambda:self.run(True))
+        self.build=ttk.Button(buttons,text="Generate m/z list",command=lambda: self.stop() if self.busy else self.run(False))
+        self.test=ttk.Button(buttons,text="Test correction",command=lambda: self.stop() if self.busy else self.run(True))
         self.commit=ttk.Button(buttons,text="Save metabolite…",command=self.write)
         export = ttk.Menubutton(buttons,text="Export m/z list…")
         menu = tk.Menu(export,tearoff=False)
@@ -183,6 +187,8 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         for b in (self.build,export,self.test,self.commit):
             b.pack(side="left",padx=3)
         ttk.Button(buttons,text="Close",command=self.close).pack(side="right")
+        self._input_panels = (top, ion, opts, buttons)
+        self.activity = ttk.Progressbar(buttons, mode="indeterminate", length=90)
         for var in self.vars.values():
             var.trace_add("write",self.changed)
         self.old=None
@@ -210,8 +216,77 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
 
     def close(self):
         """Close only after the user has accepted any loss of unsaved changes."""
-        if self.discard():
-            self.destroy()
+        if self.busy:
+            if not messagebox.askyesno("Method editor",
+                    "Stop the calculation and discard this draft and its test areas?", parent=self):
+                return
+        elif not self.discard():
+            return
+        self.destroy()
+
+    def destroy(self):
+        """Also stop the child when the main window closes with an editor open."""
+        if self._poll_id is not None:
+            self.after_cancel(self._poll_id)
+            self._poll_id = None
+        self._end_worker()
+        self._io.shutdown(wait=False)
+        super().destroy()
+
+    def _end_worker(self):
+        process, self._worker = self._worker, None
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+            # Reap the child and close its pipes off the Tk thread. A pending
+            # read or write is released by termination, even during a native fit.
+            def cleanup():
+                process.wait()
+                process.stdin.close()
+                process.stdout.close()
+            self._io.submit(cleanup)
+
+    def _lock(self, button):
+        """Disable every editable control, preserving readonly and disabled states."""
+        self.busy = True
+        self._locked = []
+        pending = list(self._input_panels)
+        while pending:
+            widget = pending.pop()
+            pending.extend(widget.winfo_children())
+            if widget is not button and isinstance(widget, (
+                    ttk.Entry, ttk.Button, ttk.Checkbutton, ttk.Menubutton)):
+                if widget.instate(["!disabled"]):
+                    widget.state(["disabled"])
+                    self._locked.append(widget)
+        self._action = button
+        button.configure(text="Stop")
+        self.activity.pack(side="left", padx=5)
+        self.activity.start(40)
+        self.status.configure(text="Testing correction…" if button is self.test
+                              else "Generating m/z list…")
+
+    def _unlock(self):
+        self.activity.stop()
+        self.activity.pack_forget()
+        for widget in self._locked:
+            if widget.winfo_exists():
+                widget.state(["!disabled"])
+        self._locked.clear()
+        correct = self._action is self.test
+        self._action.configure(text="Test correction" if correct else "Generate m/z list")
+        self.busy = False
+
+    def stop(self):
+        """Abandon the pending result before terminating its process."""
+        if not self.busy:
+            return
+        if self._poll_id is not None:
+            self.after_cancel(self._poll_id)
+            self._poll_id = None
+        self._end_worker()
+        self._unlock()
+        self.status.configure(text="Stopped. Your method and entered areas are unchanged.")
 
     def load(self):
         """Prompt for an existing method file to edit."""
@@ -472,6 +547,8 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
     @checked
     def paste(self,event):
         """Accept a single spreadsheet column in channel order without changing the generated channels."""
+        if self.busy:
+            return "break"
         values=self.clipboard_get().strip("\r\n").splitlines()
         self.finish_cell()
         ids=self.table.get_children()
@@ -499,20 +576,27 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         if correct:
             require(channel_key(rows,options)==self.generated,"Generate the template again.")
         self.show_definition()
-        self.busy=True
-        self.status.configure(text="Calculating…")
-        pool=ThreadPoolExecutor(max_workers=1)
-        future = (pool.submit(simulate, rows, options, areas, self.template)
-                  if correct else pool.submit(generate_draft, rows, options))
-        pool.shutdown(wait=False)
+        if self._worker is None or self._worker.poll() is not None:
+            self._end_worker()
+            self._worker = _editor_worker.start()
+        future = self._io.submit(_editor_worker.calculate, self._worker,
+                                 rows, options, areas, self.template if correct else None)
+        self._lock(self.test if correct else self.build)
+
         @checked
         def finish(editor):
-            """Poll the worker and display its result only if the underlying draft is still unchanged."""
+            """Accept only a completed calculation for this draft."""
+            self._poll_id = None
             if not future.done():
-                return self.after(50,finish,self)
-            self.busy=False
+                self._poll_id = self.after(50, finish, self)
+                return
+            self._unlock()
             self.status.configure(text="Check the method and test settings.")
-            result=future.result()
+            try:
+                result, warning = future.result()
+            except Exception:
+                self._end_worker()
+                raise
             # The GUI may have changed while the worker was running. Discard its
             # result if either the definitions/settings or test areas have changed.
             if key!=(self.draft(),self.options()) or (correct and areas!=self.areas()):
@@ -548,12 +632,12 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
                     self.results.insert("","end",values=(r["quantity"],"—" if value is None else f"{value:.7g}",
                                         "Cannot separate" if value is None else "If present" if r["status"]=="if precursor present" else "Within spectrum" if r["status"]=="within spectrum only" else "Determined"))
                 self.status.configure(text=f"{count} of {len(result)} quantities cannot be determined separately. Review the results before saving." if count else "Correction complete. All reported fractions can be determined separately. Review the Method.dat preview before saving.")
-                self.test_warning = result.warning
-                if result.warning:
-                    self.status.configure(text=result.warning)
+                self.test_warning = warning
+                if warning:
+                    self.status.configure(text=warning)
                 self.passed=(key,areas)
                 self.commit.configure(state="normal")
-        self.after(40,finish,self)
+        self._poll_id = self.after(40, finish, self)
 
     @checked
     def export(self, whole):

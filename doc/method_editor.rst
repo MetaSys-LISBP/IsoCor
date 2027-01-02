@@ -165,7 +165,13 @@ calibrated groups, prepare a measurements file and use the main
 correction or the Python/command-line interfaces. To evaluate several
 separately acquired datasets together, use :ref:`tutorial_joint`.
 
-Click **Test correction**. If you change tracer purity or whether the
+Click **Test correction**. While IsoCor generates the m/z list or tests
+the correction, the active button changes to **Stop**. The method,
+correction settings and peak areas are locked during the calculation.
+Click **Stop** to interrupt it immediately. The editor keeps your draft
+and any previously entered areas. Run a successful test before saving.
+
+If you change tracer purity or whether the
 natural abundance of a tracer element is corrected, the same areas and
 mass channels are retained. Click **Test correction** again with the
 new settings. A new list is needed when changing the tracer identities,
