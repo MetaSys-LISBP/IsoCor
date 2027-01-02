@@ -138,8 +138,9 @@ Do I need to calculate the m/z of all isotopologues myself?
 
 No. IsoCor calculates monoisotopic and theoretical target masses
 from the ion formula, charge, isotope table and tracer(s).
-Select Correction > Generate measurements template to generate
-a list of masses or transitions. Fill it with the integrated areas
+Open **Correction > Correction method editor…**, select your method
+and use **Export m/z list…** to generate a list of masses or transitions
+for one metabolite or the whole saved method. Fill it with the integrated areas
 for your samples. See :ref:`tutorial_templates`. The reference m/z
 of an Orbitrap or FT-ICR setting is an instrument parameter, not
 the calculated monoisotopic m/z of a particular ion.

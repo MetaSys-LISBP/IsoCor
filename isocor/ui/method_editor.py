@@ -4,7 +4,7 @@ from tkinter import ttk, filedialog, messagebox
 from functools import wraps
 from copy import copy
 from pathlib import Path
-from isocor.file_io import save
+from isocor.file_io import staged_outputs
 from isocor.ui.method_controls import MethodControls
 from isocor.ui.widgets import IsotopeControlsMixin
 from isocor.ui.fraction_ranges import FractionRanges
@@ -12,7 +12,7 @@ from isocor.ui.progress import lock_inputs, unlock_inputs
 from isocor.diagnostics import user_error
 
 from isocor.base import require, composition
-from isocor.workflows.method_editor import MethodFile, name, simulate
+from isocor.workflows.method_editor import MethodFile, name
 from isocor.ui import _editor_worker
 
 def channel_key(rows, options):
@@ -179,12 +179,15 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.build=ttk.Button(buttons,text="Generate m/z list",command=lambda: self.stop() if self.busy else self.run(False))
         self.test=ttk.Button(buttons,text="Test correction",command=lambda: self.stop() if self.busy else self.run(True))
         self.commit=ttk.Button(buttons,text="Save metabolite…",command=self.write)
-        export = ttk.Menubutton(buttons,text="Export m/z list…")
-        menu = tk.Menu(export,tearoff=False)
+        self.export_menu = ttk.Menubutton(buttons,text="Export m/z list…")
+        menu = tk.Menu(self.export_menu,tearoff=False)
         menu.add_command(label="Current metabolite",command=lambda:self.export(False))
         menu.add_command(label="All metabolites in saved method",command=lambda:self.export(True))
-        export.configure(menu=menu)
-        for b in (self.build,export,self.test,self.commit):
+        self.export_menu.configure(menu=menu)
+        # A regular button replaces the menu only during export, allowing
+        # cancellation with one click rather than opening a menu.
+        self.export_stop = ttk.Button(buttons,text="Stop",command=self.stop)
+        for b in (self.build,self.export_menu,self.test,self.commit):
             b.pack(side="left",padx=3)
         ttk.Button(buttons,text="Close",command=self.close).pack(side="right")
         self._input_panels = (top, ion, opts, buttons)
@@ -239,24 +242,29 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
     def _end_worker(self):
         self._job.stop()
 
-    def _lock(self, button):
+    def _lock(self, button, status):
         """Disable every editable control, preserving readonly and disabled states."""
         self.busy = True
         self._locked = lock_inputs(self._input_panels, [button])
         self._action = button
+        self._action_label = button.cget("text")
+        if button is self.export_stop:
+            self.export_menu.pack_forget()
+            button.pack(before=self.test,side="left",padx=3)
         button.configure(text="Stop")
         self.activity.pack(side="left", padx=5)
         self.activity.start(40)
-        self.status.configure(text="Testing correction…" if button is self.test
-                              else "Generating m/z list…")
+        self.status.configure(text=status)
 
     def _unlock(self):
         self.activity.stop()
         self.activity.pack_forget()
         unlock_inputs(self._locked)
         self._locked.clear()
-        correct = self._action is self.test
-        self._action.configure(text="Test correction" if correct else "Generate m/z list")
+        self._action.configure(text=self._action_label)
+        if self._action is self.export_stop:
+            self.export_stop.pack_forget()
+            self.export_menu.pack(before=self.test,side="left",padx=3)
         self.busy = False
 
     def stop(self):
@@ -272,7 +280,11 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
 
     def load(self):
         """Prompt for an existing method file to edit."""
-        path=filedialog.askopenfilename(parent=self,title="Load Method.dat",filetypes=[("Method files","*.dat"),("All files","*")])
+        method = self.db.path or self.initial_method
+        path=filedialog.askopenfilename(parent=self,title="Load Method.dat",
+                                        initialdir=Path(method).parent if method else None,
+                                        initialfile=Path(method).name if method else None,
+                                        filetypes=[("Method files","*.dat"),("All files","*")])
         if path:
             self.open_file(path)
 
@@ -543,6 +555,27 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.invalidate()
         return "break"
 
+    def _submit(self, operation, arguments, button, status, receive):
+        """Keep Tk responsive and publish only a completed, uncancelled calculation."""
+        future = self._job.submit(operation, *arguments)
+        self._lock(button, status)
+
+        @checked
+        def finish(editor):
+            self._poll_id = None
+            if not future.done():
+                self._poll_id = self.after(50, finish, self)
+                return
+            self._unlock()
+            self.status.configure(text="Check the method and test settings.")
+            try:
+                result, warning = future.result()
+            except Exception:
+                self._end_worker()
+                raise
+            receive(result, warning)
+        self._poll_id = self.after(40, finish, self)
+
     @checked
     def run(self,correct):
         """Generate channels or fit test areas off the Tk thread, rejecting obsolete results."""
@@ -558,24 +591,8 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         if correct:
             require(channel_key(rows,options)==self.generated,"The method or acquisition has changed. Click Generate m/z list again before testing correction.")
         self.show_definition()
-        future = self._job.submit(_editor_worker.calculate,
-                                 rows, options, areas, self.template if correct else None)
-        self._lock(self.test if correct else self.build)
-
-        @checked
-        def finish(editor):
+        def receive(result, warning):
             """Accept only a completed calculation for this draft."""
-            self._poll_id = None
-            if not future.done():
-                self._poll_id = self.after(50, finish, self)
-                return
-            self._unlock()
-            self.status.configure(text="Check the method and test settings.")
-            try:
-                result, warning = future.result()
-            except Exception:
-                self._end_worker()
-                raise
             # The GUI may have changed while the worker was running. Discard its
             # result if either the definitions/settings or test areas have changed.
             if key!=(self.draft(),self.options()) or (correct and areas!=self.areas()):
@@ -616,33 +633,63 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
                     self.status.configure(text=warning)
                 self.passed=(key,areas)
                 self.commit.configure(state="normal")
-        self._poll_id = self.after(40, finish, self)
+        self._submit(_editor_worker.calculate,
+                     (rows, options, areas, self.template if correct else None),
+                     self.test if correct else self.build,
+                     "Testing correction…" if correct else "Generating m/z list…",
+                     receive)
 
     @checked
     def export(self, whole):
         """Export blank measurements for the current draft or the saved database."""
-        from isocor.workflows.file_correction import run_method
         if self.busy:
             return
+        self.finish_cell()
+        method = None
+        original = None
         if whole:
             require(self.db.path, "Load or save a method first.")
+            method, original = self.db.path, self.db.original
+            require(method.read_bytes() == original,
+                    "The saved method changed on disk. Reload it before exporting.")
             options = self.controls.settings(template=True)
             if any(r.get("derivative") for r in self.db.rows):
-                options["database_files"]["Derivatives.dat"] = self.reference_file("Derivatives.dat",self.db.path)
+                options["database_files"]["Derivatives.dat"] = self.reference_file("Derivatives.dat",method)
             options["tracers"] = list(options["tracers"])
-            rows = run_method(None,self.db.path,selected=self.controls.selected,**options)
+            options["selected"] = self.controls.selected
+            rows = None
         else:
-            rows = simulate(self.draft(),self.options())
+            rows, options = self.draft(), self.options()
+        # Choose the destination before starting a potentially long operation.
+        # Cancelling the file dialog therefore never starts a calculation.
+        source = method or self.db.path
         dest = filedialog.asksaveasfilename(parent=self,title="Export blank measurements",
+                                            initialdir=source.parent if source else None,
                                             initialfile="Measurements.tsv",defaultextension=".tsv")
         if not dest:
             return
         path = Path(dest).resolve()
         require(path.suffix.lower()==".tsv" and path!=self.db.path and
-                all(path!=d["path"] for d in self.app.datasets.items),
+                all(path!=Path(d["path"]).resolve() for d in self.app.datasets.items),
                 "Choose a new TSV file different from the loaded measurements and method.")
-        save(path,rows)
-        self.status.configure(text=f"Exported {len(rows)} channels to {path.name}. Test areas were excluded.")
+
+        def receive(result, warning):
+            if whole:
+                require(method.read_bytes() == original,
+                        "The saved method changed during export. Reload it and try again.")
+            else:
+                require((rows, options) == (self.draft(), self.options()),
+                        "The method or settings changed during export. Generate the list again.")
+            # No output is opened until the complete TSV is available.
+            # Publishing the single file safely preserves an existing target
+            # if the calculation was stopped or serialization failed.
+            self.status.configure(text="Saving measurement template…")
+            with staged_outputs(path) as output:
+                output.write_bytes(result["text"].encode("utf-8"))
+            self.status.configure(text=f"Exported {result['channels']} channels to {path.name}. Test areas were excluded.")
+
+        self._submit(_editor_worker.export_template, (rows, options, method),
+                     self.export_stop, "Preparing measurement template…", receive)
 
     @checked
     def write(self):

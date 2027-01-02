@@ -132,8 +132,7 @@ fractions are known.
    results intact. Once **Saving…** appears, allow IsoCor to finish writing
    the files. The button then returns to **Process**.
 
-   The same controls apply when checking measurements or generating a
-   template from the main window. After a correction, the log summarizes
+   The same controls apply when checking measurements. After a correction, the log summarizes
    the samples, analytes and distributions that could be determined.
 
 .. figure:: _static/correction_complete.png
@@ -211,23 +210,19 @@ Correction
 ----------
 
 .. figure:: _static/isocor_menu.png
-   :alt: Correction menu with Method editor, settings, template generation, checking and processing.
+   :alt: Correction menu with method editor, method designer, settings, checking and processing.
    :width: 100%
 
 * **MS method designer…** compares candidate acquisitions before collecting data. See :doc:`designer`.
 * **Correction method editor…** opens a separate window to define an ion or
-  fragments, generate their expected measurement channels, test the
-  correction and visualize compatible fraction ranges. This does not
+  fragments, generate and export their expected measurement channels, test the
+  correction and visualize compatible fraction ranges. You can also export
+  a measurements template for the entire saved method. This does not
   change the correction settings or data loaded in the main window.
-  See :ref:`build_method` for the complete tutorial.
+  See :ref:`build_method` and :ref:`tutorial_templates` for the tutorials.
 * **Load correction settings…** / **Save correction settings…** reuse tracer,
   purity and the selected dataset's analyser settings. The files are independent of samples and
   methods. File-specific resolution settings take precedence.
-* **Generate measurements template** is a shortcut for batch generation.
-  The Method editor also generates and exports these lists. It calculates the theoretical mass
-  channels from the method, tracers and resolution. It can generate
-  intact MS or all-precursor product data, or selected-precursor transitions.
-  See :ref:`tutorial_templates` for two practical examples.
 * **Check measurements** tests the current measurements and settings
   before correction. It does not write output files.
 * **Process** is equivalent to the main button.

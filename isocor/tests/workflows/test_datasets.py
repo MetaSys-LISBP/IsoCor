@@ -284,6 +284,7 @@ def test_gui_dataset_switching_and_retest(tmp_path, monkeypatch):
             dest = tmp_path / f"export{all_rows}.tsv"
             monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **kw: str(dest))
             editor.export(all_rows)
+            wait(lambda: editor.busy)
             assert not errors, errors
             with dest.open() as f:
                 rows = list(csv.DictReader(f, delimiter="\t"))

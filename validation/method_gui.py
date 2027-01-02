@@ -4,12 +4,18 @@ from pathlib import Path
 import tempfile, time
 from isocor.ui import isocorgui as gui
 from isocor import measurements_template
-from isocor.file_io import save
+from isocor.file_io import save, read
+from isocor.ui.method_editor import MODES
 
 
 def exercise(app):
     controls = app.method_controls
     root = app.master
+    menu = root.nametowidget(root.cget("menu"))
+    correction = root.nametowidget(menu.entrycget("Correction", "menu"))
+    assert "Generate measurements template" not in [
+        correction.entrycget(i, "label") for i in range(correction.index("end")+1)
+        if correction.type(i) != "separator"]
     errors = []
     messagebox.showerror = lambda *a, **kw: errors.append(str(a))
 
@@ -62,9 +68,25 @@ def exercise(app):
                     assert not controls.q.value.winfo_ismapped()
                 template = base / "generated.tsv"
                 filedialog.asksaveasfilename = lambda **kw: str(template)
-                controls.generate(mode == "selected")
-                wait()
-                assert template.exists()
+                editor = app.edit_method()
+                editor.open_file(method, "X")
+                editor.vars["mode"].set(MODES[("MS", "all", "selected").index(mode)])
+                editor.export(True)
+                end = time.monotonic() + 15
+                while editor.busy and time.monotonic() < end:
+                    root.update()
+                    time.sleep(.02)
+                assert not editor.busy and not errors, errors
+                expected = measurements_template(method, **{
+                    k:v for k,v in editor.controls.settings(template=True).items()
+                    if k != "tracers"}, tracers=list(editor.controls.settings()["tracers"]),
+                    selected=mode == "selected")
+                expected_path = base / "expected.tsv"
+                save(expected_path, expected)
+                assert template.read_bytes() == expected_path.read_bytes()
+                assert all(not r["area"] for r in read(template))
+                editor.destroy()
+                expected_path.unlink()
                 template.unlink()
                 before = {f.name: f.read_bytes() for f in base.iterdir()}
                 app.start_process(check=True)

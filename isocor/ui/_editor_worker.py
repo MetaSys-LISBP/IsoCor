@@ -1,4 +1,5 @@
 """Run read-only method calculations outside Tk, including blocking solver calls."""
+import io
 import json
 from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +24,11 @@ def start():
 def calculate(process, rows, settings, areas, template):
     """Exchange one draft and result over private pipes, without accessing Tk."""
     return exchange(process, dict(operation="editor", arguments=[rows, settings, areas, template]))
+
+
+def export_template(process, rows, settings, method=None):
+    """Calculate and serialize a blank template, without modifying a file."""
+    return exchange(process, dict(operation="template", arguments=[rows, settings, method]))
 
 
 def evaluate(process, plan):
@@ -51,11 +57,23 @@ def main():
         os.dup2(null.fileno(), 1)
         from isocor.workflows.method_editor import generate_draft, simulate
         from isocor.workflows.ms_method_design import design_method
+        from isocor.workflows.file_correction import run_method
+        from isocor.file_io import write_rows
+        from isocor.base import require
         for line in sys.stdin.buffer:
             try:
                 request = json.loads(line)
                 if request["operation"] == "design":
                     result = design_method(**request["arguments"])
+                elif request["operation"] == "template":
+                    rows, settings, method = request["arguments"]
+                    rows = run_method(None, method, **settings) if method else simulate(rows, settings)
+                    require(rows, "No measurable channels. Check the method, acquisition and tracers.")
+                    # Serialize in the worker too, so very large lists remain
+                    # cancellable. Only Tk publishes a successfully completed file.
+                    stream = io.StringIO(newline="")
+                    write_rows(stream, rows)
+                    result = dict(text=stream.getvalue(), channels=len(rows))
                 else:
                     rows, settings, areas, template = request["arguments"]
                     result = (generate_draft(rows, settings) if areas is None else

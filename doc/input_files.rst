@@ -305,10 +305,14 @@ Generation of theoretical measurements files
 ============================================
 
 The list of tracer targets can be generated from Method.dat, the selected
-tracers and the instrument settings. In the GUI select **Correction >
-Generate measurements template**. Choose **MS or all precursor masses**
-or **Selected precursor masses**. If no method is loaded, select a
-Method.dat file when prompted.
+tracers and the instrument settings. In the GUI open **Correction >
+Correction method editor…**, then load or define the method. Select
+the acquisition mode (MS, MS/MS with all precursors, or MS/MS with
+selected precursors) and the analyser settings. Use **Export m/z list…**
+to export the channels for the current metabolite or all metabolites
+in the saved method. In the latter case the chosen MS/MS precursor
+selection applies to all fragments. Intact MS ions are exported as MS
+channels. See :ref:`tutorial_templates` for practical examples.
 
 The template contains empty sample and area fields. Fill in the sample
 name and measured areas and copy the channels for each sample. Keep the

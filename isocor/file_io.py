@@ -25,13 +25,18 @@ def read(path, delimiter="\t"):
         return list(csv.DictReader(stream, delimiter=delimiter))
 
 
-def save(path, rows):
-    """Write heterogeneous records using the union of their keys in input order."""
+def write_rows(stream, rows):
+    """Serialize heterogeneous records with columns in their input order."""
     fields = list(dict.fromkeys(k for r in rows for k in r))
+    writer = csv.DictWriter(stream, fields, delimiter="\t")
+    writer.writeheader()
+    writer.writerows(rows)
+
+
+def save(path, rows):
+    """Write a tab-separated measurements or results table."""
     with open(path, "w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fields, delimiter="\t")
-        writer.writeheader()
-        writer.writerows(rows)
+        write_rows(stream, rows)
 
 
 def records(path, allowed, skip_empty=False, payload=None):

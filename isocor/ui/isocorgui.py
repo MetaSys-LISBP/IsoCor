@@ -602,10 +602,6 @@ def start_gui():
     correction.add_command(label="Load correction settings…",command=lambda:app.method_controls.settings_file(False))
     correction.add_command(label="Save correction settings…",command=lambda:app.method_controls.settings_file(True))
     correction.add_separator()
-    templates=tk.Menu(correction,tearoff=0)
-    templates.add_command(label="MS or all precursor masses",command=lambda:app.method_controls.generate(False))
-    templates.add_command(label="Selected precursor masses",command=lambda:app.method_controls.generate(True))
-    correction.add_cascade(label="Generate measurements template",menu=templates)
     correction.add_command(label="Check measurements",command=lambda:app.start_process(check=True))
     correction.add_command(label="Process",command=lambda:app.start_process())
 

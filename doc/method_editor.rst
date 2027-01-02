@@ -107,8 +107,15 @@ values. Choose **Export m/z list… > Current metabolite** to save the
 blank measurements for the acquisition you are preparing. Choose
 **All metabolites in saved method** for the complete saved method
 (using the selected acquisition mode and settings). Neither export
-includes the peak areas entered for the test. The main-window template
-generator remains available as a shortcut.
+includes the peak areas entered for the test. Exporting the entire
+method uses the saved ion and fragment definitions, not unsaved changes
+to the current metabolite. Select the acquisition mode and resolution
+settings to use for the export.
+
+During generation of either export, **Export m/z list…** becomes
+**Stop**. Click it to interrupt the calculation without changing the
+draft, entered test areas or previously saved files. IsoCor writes the
+new TSV only when the calculation is complete.
 
 The two channels from M+1 distinguish labels on carbon and nitrogen.
 The generated rows are numbered in the order shown in the table below.

@@ -782,38 +782,8 @@ class MethodControls:
             database_files={**a.db_files, "Isotopes.dat": self.isotope_path},
         )
 
-    def generate(self, selected=False):
-        """Choose a method and destination for the theoretical measurement table."""
-        a = self.app
-        method = self.method or a.resolve_method(Path(a.varDatabasePath.get()) / "unused")
-        if not method:
-            name = filedialog.askopenfilename(
-                title="Select Method.dat", filetypes=[("Method", "*.dat")]
-            )
-            if not name:
-                return
-            method = Path(name)
-        dest = filedialog.asksaveasfilename(
-            title="Save theoretical measurements",
-            initialdir=method.parent,
-            initialfile="Measurements.tsv",
-            defaultextension=".tsv",
-        )
-        if (
-            dest
-            and a.varInputPath.get()
-            and Path(dest).resolve() == Path(a.varInputPath.get()).resolve()
-        ):
-            messagebox.showerror(
-                "IsoCor",
-                "Choose a template filename different from the loaded measurements.",
-            )
-            return
-        if dest:
-            self.start(None, method, Path(dest), selected)
-
-    def start(self, path, method, out, selected=False, check=False):
-        """Run correction, checking or template generation without blocking Tk."""
+    def start(self, path, method, out, check=False):
+        """Run correction or checking without blocking Tk."""
         a = self.app
         if a._thread is not None:
             return
@@ -822,48 +792,31 @@ class MethodControls:
                 method,
                 "Select a method under Databases or place Method.dat beside the measurements.",
             )
-            if path is not None:
-                require(
-                    self.isotope_path.stat().st_mtime_ns == self.isotope_version,
-                    "The isotope database has changed. Reload the measurement file.",
-                )
-            options = self.settings(path is None)
+            options = self.settings()
         except Exception as exc:
             messagebox.showerror("IsoCor", user_error(exc))
             return
         a.cleanLog()
         a.logger.info("Calculation environment: %s", runtime_versions())
         a.logger.info("Method: %s", method)
-        a.logger.info(
-            "Generating theoretical measurements…"
-            if path is None
-            else "Checking measurements…" if check else "Correcting measurements…"
-        )
+        a.logger.info("Checking measurements…" if check else "Correcting measurements…")
+
         def worker():
-            return run_method(path, method, None if check else out,
-                              selected=selected, **options)
+            return run_method(path, method, None if check else out, **options)
 
         def finish(result):
-            if path is None:
-                a.logger.info(
-                    "Saved %d theoretical channels in %s", len(result), out
-                )
+            self.report(result, check)
+            if check:
+                a.logger.info("No files written.")
             else:
-                self.report(result, check)
-                if check:
-                    a.logger.info("No files written.")
+                a.logger.info("Saved %s and copies of the method and databases.", out)
+                from isocor.reports.quality_control import report_path
+                if report_path(out).is_file():
+                    a.logger.info("Quality control report: %s", report_path(out))
                 else:
-                    a.logger.info(
-                        "Saved %s and copies of the method and databases.", out
-                    )
-                    from isocor.reports.quality_control import report_path
-                    if report_path(out).is_file():
-                        a.logger.info("Quality control report: %s", report_path(out))
-                    else:
-                        a.logger.warning("Quality control report could not be saved.")
+                    a.logger.warning("Quality control report could not be saved.")
 
-        action = "Generating" if path is None else "Checking" if check else "Correcting"
-        a.progress.start(action, worker, finish)
+        a.progress.start("Checking" if check else "Correcting", worker, finish)
 
     def report(self, result, check):
         """Summarise the joint distributions that can be determined for each ion."""

@@ -540,7 +540,8 @@ Use **Generate m/z list** and **Export m/z list…** in the Method editor
 (:ref:`build_method`) to view and export the list for the current ion or
 the entire saved method. Purity and natural-abundance options can be
 changed without regenerating the editor's list or losing entered areas.
-The following examples use the main-window shortcut for batch generation.
+The following examples show how to export the channels for a saved method.
+You can also export only the metabolite currently being edited.
 
 The template refers to the theoretical targets under the specified
 acquisition model, not to peaks detected in raw spectra.
@@ -548,17 +549,17 @@ acquisition model, not to peaks detected in raw spectra.
 Example 1: resolved MS with two tracers
 ---------------------------------------
 
-1. Open IsoCor without loading measurements. Select the Method.dat
-   from ``MS/Multiple_13C_15N_high_resolution`` via **Method…**
-   or **Databases > Select method…**.
-2. Choose ¹³C and ¹⁵N, their purities (99% and 99.5%) and natural
-   abundance correction for both, then High, Constant and resolution
-   100000. Alternatively load its Settings.json.
-3. Select **Correction > Generate measurements template > MS or
-   all precursor masses**. Select a filename different from the
-   original measurements. IsoCor writes six resolved isotope targets
-   for X with their calculated theoretical m/z and isotope-count
-   identifiers.
+1. Open IsoCor without loading measurements. To reuse the example
+   correction settings, select **Correction > Load correction settings…**
+   and open Settings.json from ``MS/Multiple_13C_15N_high_resolution``.
+2. Open **Correction > Correction method editor…**. Click **Load method…**
+   and select Method.dat from the same example. Select X and the MS mode.
+   Check the ¹³C and ¹⁵N tracers and set High, Constant and resolution
+   100000 if you have not loaded the settings file.
+3. Click **Export m/z list… > All metabolites in saved method**.
+   Choose a filename different from the original measurements.
+   IsoCor writes six resolved isotope targets for X with their
+   calculated theoretical m/z and isotope-count identifiers.
 4. Open the generated TSV in a spreadsheet. In the ``mz`` column,
    keep the theoretical target m/z or provide the actual integrated peak m/z
    matching that target. Specify the integration interval instead if the
@@ -571,32 +572,31 @@ Example 1: resolved MS with two tracers
 Example 2: nominal MS/MS with selected precursors
 -------------------------------------------------
 
-Select Method.dat from
-``MSMS_selected_precursors/Multiple_13C_15N_low_resolution``,
-load its Settings.json and set the product resolution to Low.
-Choose **Correction > Generate measurements template > Selected
-precursor masses**. The resulting list has six transitions for
-fragment F. For each, the nominal precursor and product increments
+Load Settings.json from
+``MSMS_selected_precursors/Multiple_13C_15N_low_resolution``
+in the main window, then open the correction method editor and load
+Method.dat from the same folder. Select X and set the mode to
+**MS/MS · selected precursors**. Check that the precursor and product
+resolution are both Low. Click **Export m/z list… > All metabolites
+in saved method**. The resulting list has six transitions for fragment F. For each, the nominal precursor and product increments
 and theoretical constituent masses are given. It can be compared with
 Reference/Template.tsv in the example.
 
 .. figure:: _static/template_saved.png
-   :alt: Main correction interface showing the generated theoretical channels in the log.
+   :alt: Correction method editor showing the successful export of a blank measurements template.
    :width: 100%
 
-   The log reports the number of theoretical channels saved and
-   the destination of the template.
+   The status at the bottom of the editor reports the number of
+   exported channels and the template filename.
 
-For all-precursor MS/MS choose **MS or all precursor masses** instead.
+For all-precursor MS/MS choose **MS/MS · all precursors** instead.
 The precursor columns need not specify a selected precursor. For
-high-resolution selected Q1 designs, when no selected-precursor file
-is loaded, the main window does not show the Q1 controls: set the
-precursor-specific parameters in Method.dat, use the Method editor
-for an individual ion, or use the command line with
-``--precursor-resolution``. A method containing different types of
-MS/MS acquisition can be handled by generating separate templates
-and combining the applicable rows. Confirm the actual isolation
-and integration limits with the acquisition method.
+high-resolution precursor selection, set the resolving power of Q1
+in the editor or specify it in Method.dat. When exporting the whole
+saved method, the selected precursor mode applies to all fragments.
+For a method containing both MS/MS acquisition types, generate
+separate templates and combine the applicable rows. Confirm the
+actual isolation and integration limits with the acquisition method.
 
 The template contains tracer targets with nonzero predicted response.
 It does not enumerate every natural-abundance satellite. A method
