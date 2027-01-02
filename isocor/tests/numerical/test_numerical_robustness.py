@@ -149,3 +149,30 @@ def test_full_rank_hint_uses_singular_values_only_when_safe(smallest, expected_c
     assert info["warning"] == diagnostic["warning"]
     np.testing.assert_allclose(info["singular_values"], diagnostic["singular_values"])
     np.testing.assert_allclose(actual.T @ actual, basis.T @ basis, atol=1e-13)
+
+
+@pytest.mark.parametrize("scale", [1e-100, 1., 1e100])
+@pytest.mark.parametrize("difference,rank", [(1e-5, 2), (1e-8, 2), (1e-13, 1), (0., 1)])
+def test_nearly_indistinguishable_isotopologues(scale, difference, rank):
+    """Two equal columns have rank one; a perturbation adds one singular direction.
+
+    For symmetric stochastic columns, singular values are exactly 1 and
+    2*difference before scaling. The rank criterion must not depend on intensity.
+    """
+    A = scale * np.array([[.5 + difference, .5 - difference],
+                          [.5 - difference, .5 + difference]])
+    _, diagnostic = identifiability.space(A, full_rank_hint=True)
+    assert diagnostic["rank"] == rank
+    np.testing.assert_allclose(np.array(diagnostic["singular_values"]) / scale,
+                               [1., 2*difference], atol=2e-15, rtol=1e-4)
+
+
+@pytest.mark.parametrize("fraction", [1e-6, 1e-9, 1e-12])
+@pytest.mark.parametrize("scale", [1e-120, 1., 1e120])
+def test_rare_isotopologue_fraction(fraction, scale):
+    """For perfect tracers and a carbon-only ion, the forward matrix is identity."""
+    c = MetaboliteCorrectorFactory("C2", "13C", correct_NA_tracer=False)
+    truth = np.array([fraction, .3, .7 - fraction])
+    _, estimated, _, enrichment = c.correct(scale * truth)
+    np.testing.assert_allclose(estimated, truth, atol=1e-14, rtol=1e-6)
+    assert enrichment == pytest.approx((truth[1] + 2 * truth[2]) / 2, abs=1e-12)

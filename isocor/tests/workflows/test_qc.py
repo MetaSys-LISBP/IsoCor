@@ -143,6 +143,9 @@ def test_method_sidecar_and_assessment(tmp_path,suffix):
     assert p.name=="corrected_QC.html" and p.exists()
     assert ReportHTML(p).entries[0]["data-info"]=="Partially identified"
     assert result["X"]["S1"]["quantities"]
+    from isocor.diagnostics import runtime_versions
+    metadata = json.loads((tmp_path/"corrected.log").read_text())
+    assert metadata["environment"] == runtime_versions()
     assess=tmp_path/"assessment.json"
     isocor.correct_file(src, tracers=["13C","15N"],output=assess,assess=True)
     assert not report_path(assess).exists()
@@ -156,6 +159,8 @@ def test_joint_report_roles(tmp_path,combine):
     out=tmp_path/"results"
     r=isocor.correct_datasets([JOINT/"MS.tsv",JOINT/"MSMS.tsv"],tracers=["13C","15N"],combine=combine,output=out)
     p=out/"Quality_control.html"
+    from isocor.diagnostics import runtime_versions
+    assert json.loads((out/"Settings.json").read_text())["environment"] == runtime_versions()
     entries=ReportHTML(p).entries
     assert len(entries)==(3 if combine else 2)
     assert [v["data-role"] for v in entries]==(["comparison","comparison","result"] if combine else ["result","result"])

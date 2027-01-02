@@ -1,0 +1,27 @@
+name: Check upcoming dependency versions
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.15']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install newest compatible numerical libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --pre --upgrade numpy scipy pandas
+          python -m pip install . pytest
+          python -m pip freeze
+      - name: Check numerical and interface compatibility
+        run: xvfb-run -a python -m pytest -q

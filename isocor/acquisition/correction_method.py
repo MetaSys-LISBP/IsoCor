@@ -5,6 +5,7 @@ settings independently of samples and peak areas.
 """
 from collections import defaultdict
 from isocor.base import require, composition
+from isocor.diagnostics import numeric_input
 from isocor.acquisition.measurements import identifier
 from isocor.correctors.generalized import GeneralizedMetaboliteCorrector, _freeze
 
@@ -43,10 +44,17 @@ def definition(rows, tracers):
             value("charge") and value("formula"),
             f"Provide {prefix}formula and {prefix}charge",
         )
-        d = {"charge": int(value("charge"))}
+        try:
+            charge = int(value("charge"))
+            if not charge:
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"{prefix}charge: enter a nonzero signed integer "
+                             f"(received {value('charge')!r}, e.g. 1 or -2).") from None
+        d = {"charge": charge}
         for k in ("mz", "resolution", "reference", "model"):
             if value(k):
-                d[k] = value(k) if k == "model" else float(value(k))
+                d[k] = value(k) if k == "model" else numeric_input(value(k), prefix + k, positive=True)
         return d
 
     names = list(tracers)

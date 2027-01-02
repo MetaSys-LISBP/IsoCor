@@ -16,6 +16,7 @@ from copy import copy
 from queue import SimpleQueue
 from tempfile import TemporaryDirectory
 from isocor._progress import begin_save
+from isocor.diagnostics import user_error, numeric_input, runtime_versions
 from isocor.ui.progress import RunPanel
 import urllib.request
 
@@ -64,7 +65,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         try:
             work = self.classic_task(check)
         except Exception as exc:
-            messagebox.showerror("IsoCor", str(exc))
+            messagebox.showerror("IsoCor", user_error(exc))
             return
         self.progress.start("Checking" if check else "Correcting", work)
 
@@ -73,18 +74,22 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         try:
             self.classic_task(check)()
         except Exception as exc:
-            messagebox.showerror("IsoCor", str(exc))
+            messagebox.showerror("IsoCor", user_error(exc))
 
     def classic_task(self, check):
         """Read all Tk variables once, before starting the background thread."""
         self.cleanLog()
         env = copy(self.baseenv)
-        tracer = env.dfIsotopes[env.dfIsotopes['subscriptName']
-                                == self.isotopictracerCBB.get()]['name'].values[0]
+        selected = env.dfIsotopes[env.dfIsotopes['subscriptName']
+                                  == self.isotopictracerCBB.get()]['name']
+        if selected.empty:
+            raise ValueError("Select an isotopic tracer from the isotope database.")
+        tracer = selected.values[0]
         try:
-            purity = [float(v.get()) for v in self.purityManager.tracer_purity]
+            purity = [numeric_input(v.get(), f"{tracer} purity, isotope {i+1}")
+                      for i, v in enumerate(self.purityManager.tracer_purity)]
         except ValueError as exc:
-            raise ValueError("Enter a numerical purity for each isotope.") from exc
+            raise ValueError(f"Enter a numerical purity for each isotope. {exc}") from exc
         if any(v < 0 or v > 1 for v in purity) or sum(purity) != 1:
             raise ValueError("Purity values should be within the range [0, 1], and their sum should be 1.")
         high = self.chVarHR.get()
@@ -92,13 +97,9 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         useformula = not (self.method_controls.product_auto or (high and model == "datafile"))
         resolution, reference = 1, 1
         if high and useformula:
-            resolution = float(self.varMass.get())
-            if resolution <= 0:
-                raise ValueError("Resolution should be a positive number.")
+            resolution = numeric_input(self.varMass.get(), "Resolution", positive=True)
             if model in ("orbitrap", "ft-icr"):
-                reference = float(self.varMZ.get())
-                if reference <= 0:
-                    raise ValueError("Reference m/z should be a positive number.")
+                reference = numeric_input(self.varMZ.get(), "Reference m/z", positive=True)
         method = self.method_controls.method
         derivatives = (self.reference_file("Derivatives.dat", method)
                        if self.method_controls.uses_derivatives else None)
@@ -145,6 +146,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
             self.logger.info("   natural abundance of isotopes")
             self.logger.info("   {}".format(data_isotopes))
             self.logger.info("   IsoCor version: {}".format(hr.__version__))
+            self.logger.info("   Calculation environment: %s", runtime_versions())
 
             from isocor.workflows.single_tracer_ms import correct_classic
             from isocor.reports.quality_control import report_path, save_qc_report
@@ -167,6 +169,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
                     save_sources(staged_file, sources)
                     path = save_qc_report(report_path(staged_file), qc_records, settings=dict(
                         measurements=Path(input_file).name, method=Path(metabolitesfile).name,
+                        version=hr.__version__, environment=runtime_versions(),
                         tracer=tracer, tracer_purity=tracer_purity, correct_natural_abundance=correct_NA_tracer,
                         resolution="from measurements" if not useformula else resolution if high else "nominal",
                         resolution_model=resolution_formula_code if high and useformula else None,
@@ -243,7 +246,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
             try:
                 self.datasets.load(name,append)
             except Exception as exc:
-                messagebox.showerror("Cannot load measurements", str(exc))
+                messagebox.showerror("Cannot load measurements", user_error(exc))
 
     def design_method(self):
         """Compare candidate acquisitions independently of routine correction."""
@@ -256,7 +259,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
         try:
             return MethodEditor(self, self.method_controls.snapshot())
         except Exception as exc:
-            messagebox.showerror("Method editor", str(exc))
+            messagebox.showerror("Method editor", user_error(exc))
 
     def resolve_method(self, path):
         """Honor the selected method or locate one relative to the measurements."""
@@ -369,7 +372,7 @@ class GUIinterface(IsotopeControlsMixin, ttk.Frame):
             self.logger.info("Selected database files:\n%s", self.method_controls.database_paths())
         except Exception as exc:
             self.db_files = previous
-            messagebox.showerror("Cannot select database", str(exc))
+            messagebox.showerror("Cannot select database", user_error(exc))
             return False
 
     def enableHR(self):

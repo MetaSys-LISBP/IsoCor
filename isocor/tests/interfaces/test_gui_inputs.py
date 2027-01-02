@@ -66,3 +66,14 @@ def test_empty_spreadsheet_row_is_ignored(tmp_path):
     assert set(result["X"]) == {"S"}
     q = {r["quantity"]: r["fraction"] for r in result["X"]["S"]["quantities"]}
     assert q["precursor/13C=1"] == pytest.approx(.3)
+
+
+def test_invalid_resolution_diagnostic(tmp_path):
+    """Report filename, row, field, invalid value and how to fix it."""
+    method = tmp_path / "Method.dat"
+    method.write_text("name\tformula\tcharge\nX\tC\t1\n")
+    file = tmp_path / "Measurements.tsv"
+    file.write_text("sample\tmetabolite\tisotopologue\tarea\tresolution\n"
+                    "S\tX\t0\t70\tabc\n")
+    with pytest.raises(ValueError, match=r"Measurements.tsv, line 2: resolution: enter a positive finite number.*'abc'"):
+        validate(file, method)

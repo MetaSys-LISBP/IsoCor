@@ -95,7 +95,8 @@ The channels include their assigned physical channel, input area,
 predicted area and residual (observed minus predicted).
 Use the residuals and rank diagnostics to assess the fit.
 
-The ``.log`` file contains the actual correction settings,
+The ``.log`` file contains the actual correction settings, the IsoCor version
+and the Python, NumPy, SciPy and pandas versions used for the calculation,
 theoretical target masses and isotope-count identifiers. IsoCor
 also saves a copy of Method.dat and the relevant isotope and
 derivative databases, prefixed with the measurement filename.

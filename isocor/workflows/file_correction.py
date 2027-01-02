@@ -4,6 +4,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 from isocor._progress import begin_save
+from isocor.diagnostics import runtime_versions
 from isocor.base import require
 from isocor.file_io import (records, find_method, reference_table, isotope_table,
                             derivative_table, save, save_sources, staged_outputs)
@@ -118,6 +119,7 @@ def run_method(
                 save_sources(out, sources)
                 log = dict(
                     version=__version__,
+                    environment=runtime_versions(),
                     measurements=str(source),
                     method=str(method),
                     tracers=tracer_settings,
@@ -213,6 +215,7 @@ def correct_datasets(
             save(root / "Channels.tsv", channels)
             settings = dict(
                 version=__version__,
+                environment=runtime_versions(),
                 datasets=files,
                 tracers=tracers or ["13C"],
                 combine=combine,

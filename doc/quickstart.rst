@@ -126,7 +126,8 @@ fractions are known.
    The counter can therefore stay unchanged while the bar moves.
 
    To interrupt a calculation, click **Stop**. IsoCor displays **Stopping…**
-   until it reaches a safe point. A numerical operation already in progress
+   until it reaches a safe point. The correction settings and input files cannot
+   be changed while processing. A numerical operation already in progress
    may take some time to finish. A stopped calculation leaves previous
    results intact. Once **Saving…** appears, allow IsoCor to finish writing
    the files. The button then returns to **Process**.

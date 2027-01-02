@@ -13,6 +13,7 @@ from isocor.base import require, positive
 from isocor.numerics.identifiability import space
 from isocor.acquisition.resolution import response
 from isocor.acquisition.measurements import targets, template_channels, channel
+from isocor.numerics.resources import check_template
 
 GOALS = {"joint": "Joint precursor fractions", "nominal": "Nominal precursor fractions",
          "enrichment": "Mean precursor enrichments", "marginal": "Per-tracer distributions",
@@ -93,7 +94,7 @@ def _channels(base, ion, fragments, candidate, index):
     elif mode == "selected":
         qs = list(template_channels(parents, m.q, "precursor_"))
     products = list(template_channels(peaks, d, ""))
-    require(len(qs)*len(products) <= 200000, "Narrow the Q1 selection before comparing.")
+    check_template(len(qs)*len(products))
     rows, blank = [], []
     for j, parent in enumerate(qs, 1):
         pre = channel(parent, "precursor_", parents, m.q, 5)

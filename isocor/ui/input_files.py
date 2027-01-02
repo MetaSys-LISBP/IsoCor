@@ -1,7 +1,7 @@
 """Validate measurement tables before replacing the current preview."""
 
 import csv
-import math
+from isocor.diagnostics import numeric_input
 from pathlib import Path
 from isocor.acquisition.correction_method import METHOD
 from isocor.acquisition.measurements import COLUMNS
@@ -82,8 +82,7 @@ def validate(path, method):
                 candidates.add(sample)
             for key in ("response", "resolution", "precursor_resolution"):
                 if row.get(key) and (method or key == "resolution"):
-                    x = float(row[key])
-                    require(math.isfinite(x) and x > 0, f"Check {key}.")
+                    numeric_input(row[key], key, positive=True)
             for prefix in (("", "precursor_") if method else ("",)):
                 idx, mz, lo, hi = [
                     row.get(prefix + k, "")
@@ -94,13 +93,16 @@ def validate(path, method):
                 require(not prefix or row.get("fragment") not in ("", None, "MS"),
                         "Specify a fragment for precursor selection.")
                 if lo or hi:
-                    require(lo and hi and not idx and 0 < float(lo) < float(hi) < math.inf,
-                            "Check the m/z limits.")
+                    require(lo and hi and not idx,
+                            f"Provide both {prefix}mz_min and {prefix}mz_max, without an isotopologue index.")
+                    lower = numeric_input(lo, prefix + "mz_min", positive=True)
+                    upper = numeric_input(hi, prefix + "mz_max", positive=True)
+                    require(lower < upper, f"{prefix}mz_min must be smaller than {prefix}mz_max.")
                 else:
                     require(bool(idx) != bool(mz),
                             f"Supply either {prefix}isotopologue or {prefix}mz.")
                 if mz:
-                    require(0 < float(mz) < math.inf, "Check the m/z value.")
+                    numeric_input(mz, prefix + "mz", positive=True)
                 if idx:
                     isotopologue_index(idx)
         except ValueError as exc:

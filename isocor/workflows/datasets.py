@@ -14,6 +14,8 @@ from isocor.acquisition.correction_method import METHOD, definition, annotations
 from isocor.acquisition.measurements import COLUMNS, targets, channel, template_channels
 from isocor.correctors import MetaboliteCorrectorFactory
 from isocor.correctors.generalized_matrix import MatrixCache
+from isocor.numerics.resources import check_matrix, check_template
+from isocor.diagnostics import user_error
 
 
 @dataclass(frozen=True)
@@ -66,7 +68,7 @@ def _process_records(measurements, method_records, *, tracers=None, product=None
     todo = defaultdict(list)
     if has_measurements:
         for no, r in enumerate(measurements, 2):
-            require(r.get("metabolite") in methods, f"Unknown metabolite on line {no}")
+            require(r.get("metabolite") in methods, f"Unknown metabolite on line {no}: {r.get('metabolite')!r}. Check that the name matches an entry in Method.dat.")
             require(
                 r.get("sample") and (assess or "area" in r),
                 f"Missing sample or area column on line {no}",
@@ -168,8 +170,11 @@ def _process_records(measurements, method_records, *, tracers=None, product=None
                         if selected and f != "MS"
                         else [{}]
                     )
+                    products = list(template_channels(peaks[f], d, ""))
+                    check_template(len(data) + len(q) * len(products))
                     for parent in q:
-                        for ion in template_channels(peaks[f], d, ""):
+                        checkpoint()
+                        for ion in products:
                             data.append(
                                 dict(
                                     sample="",
@@ -259,8 +264,8 @@ def _process_records(measurements, method_records, *, tracers=None, product=None
             results.setdefault(
                 name if not derivative else f"{name} [{derivative}]", {}
             )[sample] = result
-        except (ValueError, TypeError, KeyError) as err:
-            raise ValueError(f"{name} {sample} — {err}") from err
+        except (ValueError, TypeError, KeyError, MemoryError) as err:
+            raise ValueError(f"{name} {sample} — {user_error(err)}") from err
     failed = [
         (name, sample, fit["error"])
         for name, samples in results.items()
@@ -391,10 +396,7 @@ class _Joint(CompositionCorrector):
             ]
 
     def matrix(self, rows):
-        require(
-            0 < len(rows) * len(self.states) <= 5000000,
-            "Empty or oversized joint matrix",
-        )
+        check_matrix(len(rows), len(self.states), "joint matrix")
         result = np.empty((len(rows), len(self.states)))
         for key, model in self.models.items():
             indices = [i for i, row in enumerate(rows) if row["dataset"] == key]
@@ -551,7 +553,7 @@ def fit_acquisitions(jobs, qc_records, *, combine, bounds, fit):
                     for r in res["channels"]
                 )
         except Exception as exc:
-            raise ValueError(f"{name}, {sample} — {exc}") from exc
+            raise ValueError(f"{name}, {sample} — {user_error(exc)}") from exc
     require_some_corrected(results)
     report = dict(results=results, comparison=comparisons)
     return dict(report=report, table=table, comparisons=comparisons,

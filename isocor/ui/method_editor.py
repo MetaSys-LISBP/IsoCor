@@ -8,7 +8,8 @@ from isocor.file_io import save
 from isocor.ui.method_controls import MethodControls
 from isocor.ui.widgets import IsotopeControlsMixin
 from isocor.ui.fraction_ranges import FractionRanges
-from concurrent.futures import ThreadPoolExecutor
+from isocor.ui.progress import lock_inputs, unlock_inputs
+from isocor.diagnostics import user_error
 
 from isocor.base import require, composition
 from isocor.workflows.method_editor import MethodFile, name, simulate
@@ -31,7 +32,7 @@ def checked(action):
         try:
             return action(self, *args)
         except Exception as exc:
-            messagebox.showerror("Method editor", str(exc), parent=self)
+            messagebox.showerror("Method editor", user_error(exc), parent=self)
     return call
 
 
@@ -74,8 +75,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         self.title("IsoCor · Correction method editor")
         self.app = app
         self.busy = False
-        self._worker = None
-        self._io = ThreadPoolExecutor(max_workers=1)
+        self._job = _editor_worker.CalculationProcess()
         self._poll_id = None
         self.cell = None
         self.switching = False
@@ -229,36 +229,20 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         if self._poll_id is not None:
             self.after_cancel(self._poll_id)
             self._poll_id = None
-        self._end_worker()
-        self._io.shutdown(wait=False)
+        self._job.close()
         super().destroy()
 
+    @property
+    def _worker(self):
+        return self._job.process
+
     def _end_worker(self):
-        process, self._worker = self._worker, None
-        if process is not None:
-            if process.poll() is None:
-                process.kill()
-            # Reap the child and close its pipes off the Tk thread. A pending
-            # read or write is released by termination, even during a native fit.
-            def cleanup():
-                process.wait()
-                process.stdin.close()
-                process.stdout.close()
-            self._io.submit(cleanup)
+        self._job.stop()
 
     def _lock(self, button):
         """Disable every editable control, preserving readonly and disabled states."""
         self.busy = True
-        self._locked = []
-        pending = list(self._input_panels)
-        while pending:
-            widget = pending.pop()
-            pending.extend(widget.winfo_children())
-            if widget is not button and isinstance(widget, (
-                    ttk.Entry, ttk.Button, ttk.Checkbutton, ttk.Menubutton)):
-                if widget.instate(["!disabled"]):
-                    widget.state(["disabled"])
-                    self._locked.append(widget)
+        self._locked = lock_inputs(self._input_panels, [button])
         self._action = button
         button.configure(text="Stop")
         self.activity.pack(side="left", padx=5)
@@ -269,9 +253,7 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
     def _unlock(self):
         self.activity.stop()
         self.activity.pack_forget()
-        for widget in self._locked:
-            if widget.winfo_exists():
-                widget.state(["!disabled"])
+        unlock_inputs(self._locked)
         self._locked.clear()
         correct = self._action is self.test
         self._action.configure(text="Test correction" if correct else "Generate m/z list")
@@ -574,12 +556,9 @@ class MethodEditor(IsotopeControlsMixin, tk.Toplevel):
         key=(rows,options)
         areas=self.areas() if correct else None
         if correct:
-            require(channel_key(rows,options)==self.generated,"Generate the template again.")
+            require(channel_key(rows,options)==self.generated,"The method or acquisition has changed. Click Generate m/z list again before testing correction.")
         self.show_definition()
-        if self._worker is None or self._worker.poll() is not None:
-            self._end_worker()
-            self._worker = _editor_worker.start()
-        future = self._io.submit(_editor_worker.calculate, self._worker,
+        future = self._job.submit(_editor_worker.calculate,
                                  rows, options, areas, self.template if correct else None)
         self._lock(self.test if correct else self.build)
 

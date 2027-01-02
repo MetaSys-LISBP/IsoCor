@@ -11,6 +11,7 @@ from isocor.base import LabelledChemical, InterfaceMSCorrector, ion_mz
 from isocor.numerics.isotope_clusters import SingleTracerMassKernel, power
 from isocor.acquisition.resolution import RES_FORMULAS
 from isocor.numerics.least_squares import direct_solution, poorly_conditioned, _nnls
+from isocor.numerics.resources import check_matrix, check_bins
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +149,8 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         Returns:
             list: mass distribution vector
         """
+        check_bins(1 + sum(n * (len(self.data_isotopes[el]["abundance"])-1)
+                           for el, n in self.correction_formula.items()))
         result = [1.]  # mass are normalized to 1; also default value if no correction_formula
         for el, n in self.correction_formula.items():
             checkpoint()
@@ -164,8 +167,9 @@ class LowResMetaboliteCorrector(LabelledChemical, InterfaceMSCorrector):
         Returns:
             array: correction_matrix
         """
-        correction_vector = self.get_mass_distribution_vector()
         n_isotopologues = self.formula[self._tracer_el] + 1
+        check_matrix(n_isotopologues, n_isotopologues)
+        correction_vector = self.get_mass_distribution_vector()
         correction_matrix = np.zeros((n_isotopologues, n_isotopologues))
         mask = np.arange(n_isotopologues) * self._idx_tracer
 
@@ -504,6 +508,8 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         Returns:
             array: correction_matrix
         """
+        count = self.formula[self._tracer_el] + 1
+        check_matrix(count, count)
         if self.threshold_p is None:
             return SingleTracerMassKernel(self).matrix()
         n_tracers = self.formula[self._tracer_el]
@@ -521,6 +527,7 @@ class HighResMetaboliteCorrector(LowResMetaboliteCorrector):
         correction_matrix = np.zeros((n_isotopologues, n_isotopologues))
         # For each measured peak, we compute the corresponding isotopic_cluster
         for n_traced_atoms in range(n_isotopologues):
+            checkpoint()
             data = {}
             if isoclust_notracer is not None:
                 data["cluster_notracer"] = correction_vector

@@ -37,7 +37,7 @@ def _run_gui(script, tmp_path, *arguments):
 
 @pytest.mark.parametrize("script", ["method_gui.py", "gui_smoke.py", "editor_gui.py",
                                     "method_files_gui.py", "classic_gui.py", "designer_gui.py",
-                                    "progress_gui.py", "close_gui.py", "editor_stop_gui.py"])
+                                    "progress_gui.py", "close_gui.py", "editor_stop_gui.py", "designer_stop_gui.py"])
 def test_native_workflow(script, tmp_path, tk_available):
     """Run the same callback sequences a user can perform in the GUI."""
     _run_gui(script, tmp_path)

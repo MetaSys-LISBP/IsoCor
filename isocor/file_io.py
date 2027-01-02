@@ -46,7 +46,7 @@ def records(path, allowed, skip_empty=False, payload=None):
         cols = reader.fieldnames or []
         require(
             cols and len(set(cols)) == len(cols),
-            f"{path.name} has an empty or duplicate header",
+            f"{path.name} has an empty or duplicate header. Use a tab-separated text file with one unique name per column.",
         )
         unknown = [
             k
@@ -54,7 +54,7 @@ def records(path, allowed, skip_empty=False, payload=None):
             if k not in allowed
         ]
         require(
-            not unknown, f"{path.name} has unrecognized columns " + ", ".join(unknown)
+            not unknown, f"{path.name} has unrecognized columns " + ", ".join(unknown) + ". Check the file type, tab separators and column names against the input-file documentation."
         )
         for no, r in enumerate(reader, 2):
             if skip_empty and all(
@@ -65,7 +65,7 @@ def records(path, allowed, skip_empty=False, payload=None):
                 continue
             require(
                 None not in r and None not in r.values(),
-                f"{path.name} line {no} has the wrong number of fields",
+                f"{path.name} line {no} has the wrong number of fields (expected {len(cols)}). Check tab separators and missing or extra cells.",
             )
             yield no, {k: v.strip() for k, v in r.items()}
 
@@ -122,7 +122,7 @@ def isotope_table(rows):
             entry["mass"].append(Decimal(r["mass"]))
             entry["abundance"].append(float(r["abundance"]))
     except (InvalidOperation, ValueError, TypeError) as err:
-        raise ValueError("Invalid isotope database") from err
+        raise ValueError("Invalid isotope database. Check isotope masses, abundances, and column names in Isotopes.dat.") from err
     return data
 
 

@@ -1,9 +1,43 @@
 """One Tk controller for checks, template generation and batch corrections."""
 import gc
 from concurrent.futures import ThreadPoolExecutor
+import tkinter as tk
 from tkinter import ttk, messagebox
+from isocor.diagnostics import user_error
 
 from isocor._progress import Progress, Stopped
+
+
+def lock_inputs(roots, exempt=()):
+    """Disable editable controls, without touching other windows or read-only views."""
+    locked = []
+    pending = list(roots)
+    while pending:
+        widget = pending.pop()
+        if widget in exempt or isinstance(widget, tk.Toplevel):
+            continue
+        pending.extend(widget.winfo_children())
+        if isinstance(widget, (ttk.Entry, ttk.Button, ttk.Checkbutton,
+                               ttk.Menubutton, ttk.Radiobutton)):
+            if widget.instate(["!disabled"]):
+                widget.state(["disabled"])
+                locked.append((widget, None))
+        elif isinstance(widget, (tk.Entry, tk.Button, tk.Checkbutton,
+                                 tk.Radiobutton, tk.Menubutton, tk.Spinbox, tk.Listbox)):
+            previous = widget.cget("state")
+            if previous != "disabled":
+                widget.configure(state="disabled")
+                locked.append((widget, previous))
+    return locked
+
+
+def unlock_inputs(locked):
+    for widget, previous in locked:
+        if widget.winfo_exists():
+            if previous is None:
+                widget.state(["!disabled"])
+            else:
+                widget.configure(state=previous)
 
 
 class RunPanel(ttk.Frame):
@@ -29,6 +63,7 @@ class RunPanel(ttk.Frame):
         self.grid()
         self.bar.configure(mode="indeterminate", value=0)
         self.bar.start(35)
+        self.locked = lock_inputs([app], [app.processButon])
         app.processButon.configure(text="Stop", state="normal", command=self.stop)
         # Finalize discarded Tk variables on their owning thread.
         gc.collect()
@@ -42,7 +77,8 @@ class RunPanel(ttk.Frame):
             return
         if self.job.stop():
             self.app.processButon.configure(text="Stopping…", state="disabled")
-            self.label.configure(text="Stopping…")
+            self.label.configure(text="Stopping safely…")
+            self.app.logger.info("Stop requested. Waiting for the current numerical operation to finish safely.")
         else:
             self.app.processButon.configure(text="Saving…", state="disabled")
 
@@ -84,6 +120,7 @@ class RunPanel(ttk.Frame):
         self.bar.stop()
         self.grid_remove()
         app._thread = None
+        unlock_inputs(self.locked)
         app.processButon.configure(text="Process", command=app.start_process,
                                    state="normal" if app.varInputPath.get() else "disabled")
         finished, self.finished = self.finished, None
@@ -94,8 +131,9 @@ class RunPanel(ttk.Frame):
         except Stopped:
             app.logger.info("Stopped. No new results were saved.")
         except Exception as exc:
-            app.logger.error("%s", exc)
-            messagebox.showerror("IsoCor", str(exc))
+            message = user_error(exc)
+            app.logger.error("%s", message)
+            messagebox.showerror("IsoCor", message)
         finally:
             if self.closing:
                 app.master.destroy()

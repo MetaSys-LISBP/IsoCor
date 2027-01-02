@@ -1,4 +1,5 @@
 import argparse
+from isocor.diagnostics import runtime_versions
 import csv
 import json
 import isocor as hr
@@ -139,6 +140,7 @@ def process(args):
     logger.info("   natural abundance of isotopes")
     logger.info("   {}".format(data_isotopes))
     logger.info("   IsoCor version: {}".format(hr.__version__))
+    logger.info("   Calculation environment: %s", runtime_versions())
 
     from isocor.workflows.single_tracer_ms import correct_classic
     from isocor.reports.quality_control import write_qc_report
@@ -173,6 +175,7 @@ def process(args):
 
     if report:
         write_qc_report(report, qc_records, settings=dict(measurements=Path(args.inputdata).name,
+            version=hr.__version__, environment=runtime_versions(),
             tracer=tracer, tracer_purity=tracer_purity, correct_natural_abundance=correct_NA_tracer,
             resolution=resolution, reference_mz=mz_of_resolution, resolution_model=resolution_formula_code))
         logger.info("Quality control report: %s", report)

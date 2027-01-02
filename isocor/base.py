@@ -207,14 +207,15 @@ class LabelledChemical(object):
             )
             if "atoms" in d:
                 ids = retained_atoms(d["atoms"], self.formula)
+                counts = Counter(re.match(r"[A-Za-z]+", atom).group() for atom in ids)
                 for e in self.formula:
-                    mapped = len(set(ids) & atoms({e: self.formula[e]}))
+                    mapped = counts[e]
                     require(mapped <= a[e], "Too many mapped atoms of " + e)
                     if e not in self.tracer_elements:
                         continue
                     require(
-                        len(set(ids) & atoms({e: self.formula[e]})) == a[e],
-                        "Inconsistent retained " + e,
+                        mapped == a[e],
+                        f"Inconsistent retained {e} in fragment {f}: mapped {mapped}, but its formula contains {a[e]}. Check the retained atom IDs and fragment formula.",
                     )
             # For a single fragment any numbering gives the same distribution.
             # With several fragments the intersection of retained sites matters.
@@ -578,6 +579,7 @@ def isotope_count_inchi(base, formula, tracers, isotopes, counts):
 
 def atoms(c):
     """Assign positions within each element, e.g. C1, C2 and N1 for C2N."""
+    require(sum(c.values()) <= 200000, "Too many atom positions to expand (limit 200,000). Check the elemental formula and atom counts.")
     return {e + str(i + 1) for e, n in c.items() for i in range(n)}
 
 
@@ -600,6 +602,8 @@ def retained_atoms(value, parent):
         require(end_element in (None, element), f"Invalid atom IDs: different elements in {token}")
         require(1 <= start <= end <= parent.get(element, 0),
                 f"Invalid atom IDs: {token} is outside the precursor or reversed")
+        require(len(result) + end - start + 1 <= 200000,
+                "Too many retained atom IDs (limit 200,000). Check the formula and atom ranges.")
         for number in range(start, end + 1):
             atom = f"{element}{number}"
             require(atom not in seen, f"Invalid atom IDs: duplicate atom {atom}")

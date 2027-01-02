@@ -21,6 +21,11 @@ class IsotopicStateSpace:
         The choice of measured channels can reduce the rank further.
         """
         self.tr = tuple(tr)
+        # Check the minimal count before allocating atom IDs (also for joint acquisitions).
+        minimum = 1
+        for element in tr:
+            minimum *= parent[element] + 1
+        require(minimum <= max_states, f"Too many states: at least {minimum:,} (max_states={max_states:,}). Check the tracer atom counts or use fewer tracers.")
         # Equivalent positions have identical membership across all products.
         blocks = Counter()
         for e in tr:
@@ -36,7 +41,8 @@ class IsotopicStateSpace:
             count *= blocks[b] + 1
         require(
             count <= max_states,
-            "Too many states. Split fragments or increase max_states.",
+            f"Too many states: {count:,} (max_states={max_states:,}). Use fewer fragments or tracer elements. "
+            "If you have sufficient memory, increase max_states in the Python API.",
         )
         self.states = list(product(*(range(blocks[b] + 1) for b in self.blocks)))
 

@@ -16,7 +16,7 @@ from isocor.acquisition.resolution import RES_FORMULAS
 
 # Bound transient Cartesian products and persistent matrix memory independently.
 CACHE_BYTES = 64 * 1024 * 1024
-MATRIX_ENTRIES = 5000000
+from isocor.numerics.resources import MATRIX_ENTRIES
 
 
 def nominal(label):

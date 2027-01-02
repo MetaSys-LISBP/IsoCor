@@ -33,5 +33,18 @@ jobs:
           --sdist
           --wheel
           --outdir dist/
+      - name: Install and verify the release wheel
+        run: |
+          python -m pip install dist/*.whl
+          cp validation/installed_package.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          python installed_package.py
+          isocorcli --help
+          isocor-design --help
+          isocor-examples --help
+      - name: Run release regression tests
+        run: |
+          python -m pip install pytest
+          xvfb-run -a python -m pytest -q
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

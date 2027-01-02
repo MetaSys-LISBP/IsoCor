@@ -4,14 +4,16 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from copy import copy, deepcopy
 from functools import wraps
-from concurrent.futures import ThreadPoolExecutor
+from isocor.ui import _editor_worker
+from isocor.ui.progress import lock_inputs, unlock_inputs
+from isocor.diagnostics import user_error, numeric_input
 from pathlib import Path
 
 from isocor.ui.method_controls import MethodControls
 from isocor.ui.method_editor import MODES, tree, peak, MethodEditor
 from isocor.workflows.method_editor import MethodFile, name
 from isocor.ui.widgets import IsotopeControlsMixin
-from isocor.workflows.ms_method_design import GOALS, design_method
+from isocor.workflows.ms_method_design import GOALS
 from isocor.acquisition.correction_method import method_rows
 from isocor.base import require
 from isocor.file_io import read_ion, export_design
@@ -22,9 +24,11 @@ def action(fn):
     @wraps(fn)
     def run(self, *args):
         try:
+            if self.busy and fn.__name__ != "finish":
+                return
             return fn(self,*args)
         except Exception as exc:
-            messagebox.showerror("MS method designer",str(exc),parent=self)
+            messagebox.showerror("MS method designer",user_error(exc),parent=self)
     return run
 
 
@@ -70,12 +74,14 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
         self.parts, self.candidates, self.metadata = [], [], {}
         self.report = None
         self.busy = False
+        self._job = _editor_worker.CalculationProcess()
+        self._poll_id = None
         self.revision = 0
         self.baseenv = copy(app.baseenv)
         self.cleanDfIsotopes = app.cleanDfIsotopes
         self.db_files = dict(app.db_files)
         self.logger = app.logger
-        self.varDatabasePath = app.varDatabasePath
+        self.varDatabasePath = tk.StringVar(self, value=app.varDatabasePath.get())
         self.tabs = ttk.Notebook(self)
         self.tabs.pack(fill="both",expand=True,padx=10,pady=8)
         def page(title):
@@ -176,6 +182,7 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             self.views.append(tree(frame,columns))
         bottom = line(self)
         self.run = button(bottom,"Evaluate acquisitions",self.evaluate)
+        self.activity = ttk.Progressbar(bottom, mode="indeterminate", length=90)
         self.status = ttk.Label(bottom,text="Define an ion, then add acquisitions.",wraplength=760)
         self.status.pack(side="left",padx=6)
         self.controls.on_change = self.invalidate
@@ -260,7 +267,7 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
 
     def edit_fragment(self,*args):
         """Copy a selected fragment definition into the editable fields."""
-        if self.ft.selection():
+        if not self.busy and self.ft.selection():
             r = self.parts[self.ft.index(self.ft.selection()[0])]
             for k,v in self.fragment.items():
                 v.set(r.get(k,""))
@@ -352,26 +359,32 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             candidates=deepcopy(self.candidates), goals=[k for k,v in self.goals.items() if v.get()]+
             [s.strip() for s in self.custom.get().split("|") if s.strip()],
             combinations=[[int(i.strip().lstrip("A")) for i in s.split("+")] for s in self.combine.get().split(",") if s.strip()],
-            repeats=int(self.repeats.get()),cv=float(self.cv.get())/100,seed=int(self.seed.get()),
+            repeats=int(self.repeats.get()),cv=numeric_input(self.cv.get(), "Simulation CV (%)")/100,seed=int(self.seed.get()),
             budget=int(self.budget.get()) if self.budget.get().strip() else None,
             **{k:v.get() for k,v in self.flags.items()})
         revision = self.revision
+        future = self._job.submit(_editor_worker.evaluate, plan)
         self.busy=True
-        self.run.configure(state="disabled")
+        self._locked = lock_inputs([self.tabs, self.run.master], [self.run])
+        self.run.configure(text="Stop", command=self.stop)
+        self.activity.pack(side="left", padx=5, after=self.run)
+        self.activity.start(40)
         self.status.configure(text="Comparing acquisitions…")
-        pool = ThreadPoolExecutor(max_workers=1)
-        future = pool.submit(design_method,**plan)
-        pool.shutdown(wait=False)
         @action
         def finish(window):
+            self._poll_id = None
             if not future.done():
-                return self.after(60,finish,self)
-            self.busy=False
-            self.run.configure(state="normal")
+                self._poll_id = self.after(60,finish,self)
+                return
+            self._unlock()
             if self.revision != revision:
                 return
             self.status.configure(text="Check the inputs and evaluate again.")
-            self.report=future.result()
+            try:
+                self.report=future.result()
+            except Exception:
+                self._job.stop()
+                raise
             results=self.report["results"]
             self.selected.configure(values=[r["name"] for r in results])
             self.selected.current(0)
@@ -379,7 +392,31 @@ class Designer(IsotopeControlsMixin,tk.Toplevel):
             self.tabs.select(self.results)
             self.show()
             self.status.configure(text="Select a design above to inspect its quantities and channels.")
-        self.after(60,finish,self)
+        self._poll_id = self.after(60,finish,self)
+
+    def _unlock(self):
+        self.activity.stop()
+        self.activity.pack_forget()
+        unlock_inputs(self._locked)
+        self.run.configure(text="Evaluate acquisitions", command=self.evaluate)
+        self.busy = False
+
+    def stop(self):
+        """Immediately terminate read-only evaluation; preserve the design."""
+        if self.busy:
+            if self._poll_id is not None:
+                self.after_cancel(self._poll_id)
+                self._poll_id = None
+            self._job.stop()
+            self._unlock()
+            self.status.configure(text="Evaluation stopped. Your acquisitions are unchanged.")
+
+    def destroy(self):
+        if self._poll_id is not None:
+            self.after_cancel(self._poll_id)
+            self._poll_id = None
+        self._job.close()
+        super().destroy()
 
     def show(self,*args):
         """Refresh per-design details alongside the complete comparison."""

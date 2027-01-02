@@ -22,6 +22,7 @@ from isocor.base import LabelledChemical, require, composition, positive, ion_mz
 from isocor.acquisition.resolution import RES_FORMULAS, mz, response
 from isocor.numerics.isotope_clusters import exact_mass_grid
 from isocor.correctors.generalized_matrix import MatrixBuilder, MatrixCache, MATRIX_ENTRIES
+from isocor.numerics.resources import check_matrix
 
 
 from isocor.correctors.composition import CompositionCorrector, _freeze
@@ -142,6 +143,11 @@ class GeneralizedMetaboliteCorrector(CompositionCorrector):
         self.fragments = fragments or {
             "MS": dict(formula=formula, derivative=derivative, **self.q)
         }
+        # Reject impossible state spaces before assigning millions of atom IDs.
+        minimum = 1
+        for element in self.tr:
+            minimum *= self.parent[element] + 1
+        require(minimum <= max_states, f"Too many states: at least {minimum:,} (max_states={max_states:,}). Check the tracer atom counts or reduce the number of tracer elements.")
         self.parts, self.kept = self.chemical.map_fragments(self.fragments)
         self._enumerate_states(max_states)
         # Cache only within this experiment. Isotope abundances and purities
@@ -218,10 +224,7 @@ class GeneralizedMetaboliteCorrector(CompositionCorrector):
         isotope shift of the complementary loss. Multiplying two independent
         precursor and product distributions would count retained atoms twice.
         """
-        require(
-            len(rows) > 0 and len(rows) * len(self.states) <= MATRIX_ENTRIES,
-            "Empty or oversized matrix",
-        )
+        check_matrix(len(rows), len(self.states), limit=MATRIX_ENTRIES)
         self._validate_channels(rows)
         signature = tuple(
             (row["fragment"], row["precursor"], row["product"],

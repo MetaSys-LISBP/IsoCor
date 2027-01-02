@@ -1,6 +1,7 @@
 """Dataset selection, per-file analyser controls and joint correction reports."""
 
 from pathlib import Path
+from isocor.diagnostics import user_error, runtime_versions
 import csv
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -223,7 +224,7 @@ class DatasetPanel:
         except Exception as exc:
             self.app.db_files = self.items[self.active]["files"].copy()
             self.table.selection_set(str(self.active))
-            messagebox.showerror("Cannot select measurements", str(exc))
+            messagebox.showerror("Cannot select measurements", user_error(exc))
 
     def remove(self):
         if self.app._thread or len(self.items) < 2:
@@ -239,7 +240,7 @@ class DatasetPanel:
         except Exception as exc:
             self.items.insert(index, old)
             self.app.db_files = old["files"].copy()
-            messagebox.showerror("Cannot select measurements", str(exc))
+            messagebox.showerror("Cannot select measurements", user_error(exc))
         self.redraw()
 
     def jobs(self):
@@ -284,7 +285,7 @@ class DatasetPanel:
         try:
             jobs, tracers = self.jobs()
         except Exception as exc:
-            return messagebox.showerror("Check settings", str(exc))
+            return messagebox.showerror("Check settings", user_error(exc))
         combine = self.combine.get()
         if (
             not check
@@ -305,6 +306,8 @@ class DatasetPanel:
                 i += 1
                 out = root / f"IsoCor_results_{i}"
         a.cleanLog()
+        a.logger.info("Calculation environment: %s", runtime_versions())
+
         def worker():
             return correct_datasets(jobs, tracers=tracers, combine=combine,
                                     bounds=not check, output=out)

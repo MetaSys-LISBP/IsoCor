@@ -61,7 +61,7 @@ def _nnls(A, b, maxiter, prefer_bvls=False, check_optimality=False):
     # or after reaching its convergence tolerance; verify either result.
     require_fit(result.success and np.isfinite(result.x).all()
                 and (not check_optimality or _optimal(A, b, result.x)),
-                "Numerical least-squares solver did not converge")
+                "Numerical least-squares solver did not converge. Check the measured areas, tracer purities, resolution and precursor selection. No reliable fit was obtained.")
     return np.maximum(result.x, 0)
 
 

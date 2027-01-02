@@ -46,7 +46,11 @@ are included and run when a Tk display is available.
 
 The repository includes continuous integration for Linux, Windows
 and macOS. GUI integration tests require a display (or Xvfb on
-Linux).
+Linux). The test workflow also checks the oldest supported numerical
+dependencies and the installed wheel independently of the source tree.
+A separate scheduled workflow checks upcoming numerical library versions.
+The release workflow verifies the wheel and runs the test suite before
+publishing to PyPI.
 
 Matrix construction benchmarks
 ==============================

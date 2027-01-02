@@ -12,6 +12,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from isocor.workflows.file_correction import run_method
 from isocor.base import require
+from isocor.diagnostics import numeric_input, user_error, runtime_versions
 
 MODELS = {
     "orbitrap": "Orbitrap",
@@ -736,10 +737,13 @@ class MethodControls:
             )
         ] + self.extra:
             db = a.baseenv.dfIsotopes
-            t = db[db.subscriptName == combo.get()].iloc[0]["name"]
+            selected = db[db.subscriptName == combo.get()]
+            require(not selected.empty, "Select a valid isotopic tracer from the isotope database.")
+            t = selected.iloc[0]["name"]
             require(t not in tracers, "Choose each tracer only once.")
             tracers[t] = dict(
-                natural=bool(natural.get()), purity=[float(v.get()) for v in entries]
+                natural=bool(natural.get()), purity=[numeric_input(v.get(), f"{t} purity, isotope {i+1}")
+                                                    for i, v in enumerate(entries)]
             )
 
             values = tracers[t]["purity"]
@@ -748,14 +752,14 @@ class MethodControls:
                 f"Check {t} purity. Fractions must be between 0 and 1 and sum to 1.",
             )
 
-        def spec(enabled, model, power, ref):
+        def spec(enabled, model, power, ref, stage):
             """Convert an enabled global analyser selection to the numerical correction options."""
             if not enabled or model.get() == "datafile":
                 return {}
             return dict(
-                resolution=float(power.get()),
+                resolution=numeric_input(power.get(), f"{stage} resolution", positive=True),
                 model=model.get(),
-                reference=float(ref.get()) if model.get() != "constant" else 200,
+                reference=numeric_input(ref.get(), f"{stage} Ref. m/z", positive=True) if model.get() != "constant" else 200,
             )
 
         return dict(
@@ -765,12 +769,14 @@ class MethodControls:
                 a.formulaEntered,
                 a.varMass,
                 a.varMZ,
+                "MS / product",
             ),
             precursor=spec(
                 self.high.get() and (template or (not self.q_auto and self.selected)),
                 self.model,
                 self.power,
                 self.ref,
+                "Precursor",
             ),
             database=a.varDatabasePath.get(),
             database_files={**a.db_files, "Isotopes.dat": self.isotope_path},
@@ -823,9 +829,10 @@ class MethodControls:
                 )
             options = self.settings(path is None)
         except Exception as exc:
-            messagebox.showerror("IsoCor", str(exc))
+            messagebox.showerror("IsoCor", user_error(exc))
             return
         a.cleanLog()
+        a.logger.info("Calculation environment: %s", runtime_versions())
         a.logger.info("Method: %s", method)
         a.logger.info(
             "Generating theoretical measurements…"
@@ -950,7 +957,7 @@ class MethodControls:
                     ["open" if sys.platform == "darwin" else "xdg-open", str(folder)]
                 )
         except Exception as exc:
-            messagebox.showerror("IsoCor", str(exc))
+            messagebox.showerror("IsoCor", user_error(exc))
 
     def snapshot(self):
         """Capture reusable correction settings independently of sample or file paths."""
@@ -1067,4 +1074,4 @@ class MethodControls:
                         filename,
                     )
         except Exception as exc:
-            messagebox.showerror("Correction settings", str(exc))
+            messagebox.showerror("Correction settings", user_error(exc))

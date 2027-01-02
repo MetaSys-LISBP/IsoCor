@@ -1,5 +1,8 @@
-"""Run read-only editor calculations outside Tk, including blocking solver calls."""
+"""Run read-only method calculations outside Tk, including blocking solver calls."""
 import json
+from decimal import Decimal
+from concurrent.futures import ThreadPoolExecutor
+from isocor.diagnostics import user_error
 import os
 from pathlib import Path
 import subprocess
@@ -19,12 +22,22 @@ def start():
 
 def calculate(process, rows, settings, areas, template):
     """Exchange one draft and result over private pipes, without accessing Tk."""
-    request = json.dumps([rows, settings, areas, template], default=os.fspath)
+    return exchange(process, dict(operation="editor", arguments=[rows, settings, areas, template]))
+
+
+def evaluate(process, plan):
+    """Evaluate an acquisition plan in the read-only subprocess."""
+    return exchange(process, dict(operation="design", arguments=plan))[0]
+
+
+def exchange(process, request):
+    """Serialize Decimal isotope masses without losing their precision."""
+    request = json.dumps(request, default=lambda v: str(v) if isinstance(v, Decimal) else os.fspath(v))
     process.stdin.write(request.encode("ascii") + b"\n")
     process.stdin.flush()
     reply = process.stdout.readline()
     if not reply:
-        raise RuntimeError("The calculation stopped unexpectedly. Check the method and retry.")
+        raise RuntimeError("The calculation stopped unexpectedly. The method was not saved. Check the inputs and available memory, then retry.")
     response = json.loads(reply)
     if "error" in response:
         raise ValueError(response["error"])
@@ -37,16 +50,54 @@ def main():
     with os.fdopen(os.dup(1), "wb") as output, open(os.devnull, "wb") as null:
         os.dup2(null.fileno(), 1)
         from isocor.workflows.method_editor import generate_draft, simulate
+        from isocor.workflows.ms_method_design import design_method
         for line in sys.stdin.buffer:
             try:
-                rows, settings, areas, template = json.loads(line)
-                result = (generate_draft(rows, settings) if areas is None else
-                          simulate(rows, settings, areas, template))
+                request = json.loads(line)
+                if request["operation"] == "design":
+                    result = design_method(**request["arguments"])
+                else:
+                    rows, settings, areas, template = request["arguments"]
+                    result = (generate_draft(rows, settings) if areas is None else
+                              simulate(rows, settings, areas, template))
                 reply = json.dumps(dict(result=result, warning=getattr(result, "warning", "")))
             except Exception as exc:
-                reply = json.dumps(dict(error=str(exc)))
+                reply = json.dumps(dict(error=user_error(exc)))
             output.write(reply.encode("ascii") + b"\n")
             output.flush()
+
+
+class CalculationProcess:
+    """Own a read-only subprocess and serialize pipe access and cleanup."""
+
+    def __init__(self):
+        self.process = None
+        self.io = ThreadPoolExecutor(max_workers=1)
+
+    def submit(self, operation, *args):
+        if self.process is None or self.process.poll() is not None:
+            self.stop()
+            self.process = start()
+        return self.io.submit(operation, self.process, *args)
+
+    def stop(self):
+        process, self.process = self.process, None
+        if process is not None:
+            if process.poll() is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+
+            def cleanup():
+                process.wait()
+                process.stdin.close()
+                process.stdout.close()
+            self.io.submit(cleanup)
+
+    def close(self):
+        self.stop()
+        self.io.shutdown(wait=False)
 
 
 if __name__ == "__main__":

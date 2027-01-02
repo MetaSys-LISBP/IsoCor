@@ -49,6 +49,7 @@ def exercise(folder, module, joint=False):
         try:
             until(lambda: arrived.is_set() and "/" in app.progress.label.cget("text"))
             assert button.cget("text") == "Stop" and app.progress.winfo_ismapped()
+            assert app.isotopictracerCBB.instate(["disabled"])
             ticking = Event()
             root.after(25, ticking.set)
             until(ticking.is_set)
@@ -58,6 +59,7 @@ def exercise(folder, module, joint=False):
             release.set()
         until(lambda: app._thread is None)
     assert button.cget("text") == "Process" and not app.progress.winfo_ismapped()
+    assert app.isotopictracerCBB.instate(["readonly", "!disabled"])
     assert {p.name: p.read_bytes() for p in output.iterdir()} == previous
     assert not error.called, error.call_args
     button.invoke()

@@ -510,3 +510,41 @@ Which editor should I use to add a metabolite?
 Use **Correction > Correction method editor…** to test and save a
 definition. Use the MS method designer if you are still deciding which
 ions to acquire. Routine correction does not require either window.
+
+
+Why does IsoCor report that a correction matrix or isotope cluster is too large?
+================================================================================
+
+The number of possible isotopic species can increase rapidly with molecule
+size, the number of tracers and the number of distinct fragment atom mappings.
+Selecting every precursor and product mass can also generate many measurements.
+
+IsoCor checks the size of large arrays before allocating them. The diagnostic
+indicates the limit reached and, for dense matrices, the number of channels,
+isotopic states and approximate size of the matrix. These limits prevent
+excessive memory allocations. They do not remove low-probability isotope
+species.
+
+First check the ion and derivative formulas, the tracer selection and the
+retained atoms. For MS/MS, consider fewer precursor selections or fragments,
+or use the MS method designer to find a smaller informative acquisition.
+Only separate datasets if independent correction is appropriate for the
+biological quantities of interest. Advanced Python users may adjust
+``max_states`` and ``max_peaks`` for the generalized corrector within the
+other allocation limits.
+
+Why did correction fail for one metabolite or sample?
+=====================================================
+
+Read the error in the log and check the indicated input file, row, metabolite
+or sample. Common causes are mismatched metabolite names, invalid atom
+mappings, missing measurements, non-numeric peak areas or incorrectly
+specified resolution and tracer purity. Purities are fractions between 0 and
+1 whose sum is 1. Peak areas must be finite and nonnegative. An omitted
+measurement is not equivalent to a measured zero.
+
+If the problem persists with a valid method and dataset, retain the input
+files and the log (including the software and dependency versions) when
+reporting the issue. A quantity that cannot be uniquely determined is not
+necessarily a correction failure: its compatible range can still provide
+useful information.

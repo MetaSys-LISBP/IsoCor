@@ -66,6 +66,9 @@ rows and clears the combination field.
 
 Under **Objectives and simulations**, keep **Joint precursor fractions**
 and enter ``1+2`` in the combination field. Click **Evaluate acquisitions**.
+While the calculation runs, inputs are locked and the button becomes **Stop**.
+Click it to interrupt the evaluation immediately. The ion definition and
+candidate acquisitions are retained, so you can change them and evaluate again.
 No measured areas are needed. Read the numerator in **Determined** as the
 number of requested isotopic quantities that can be uniquely
 determined for all three simulated labeling distributions.

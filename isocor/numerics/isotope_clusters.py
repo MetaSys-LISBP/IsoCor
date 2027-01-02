@@ -9,6 +9,7 @@ from fractions import Fraction
 import math
 import sys
 from isocor._progress import checkpoint
+from isocor.numerics.resources import check_bins
 import numpy as np
 from scipy.special import gammaln
 
@@ -18,7 +19,9 @@ WORK_ENTRIES = 262144
 def power(vector, n, support=False):
     """Polynomial exponentiation by convolution (including the n=0 case)."""
     out = np.array([1.])
+    check_bins(1 + n * (len(vector)-1))
     while n:
+        checkpoint()
         if n & 1:
             out = np.convolve(out, vector)
             if support:
@@ -119,7 +122,7 @@ class Peaks:
                 p = np.concatenate((result.prob, p))
             result = Peaks.aggregate(m, n, p, support)
             if len(result) > limit:
-                raise ValueError("Isotope cluster exceeds max_peaks")
+                raise ValueError("Isotope cluster exceeds max_peaks. Check molecular size and resolution; use fewer fragments or increase max_peaks in the Python API if memory permits.")
         return result
 
     def ranges(self, intervals):
@@ -222,7 +225,7 @@ class Spectrum:
                     merged = Peaks.aggregate(np.concatenate(masses),np.concatenate(neutrons),
                                              np.concatenate(probs),self.support)
                     if len(merged)>self.limit:
-                        raise ValueError("Isotope cluster exceeds max_peaks in the product window")
+                        raise ValueError("Isotope cluster exceeds max_peaks in the product window. Check the integration limits or increase max_peaks in the Python API if memory permits.")
                     masses,neutrons,probs = [merged.mass],[merged.neutron],[merged.prob]
                     size = len(merged)
         if not probs:
@@ -231,7 +234,7 @@ class Spectrum:
         out = Peaks.aggregate(np.concatenate(masses), np.concatenate(neutrons),
                               np.concatenate(probs),self.support)
         if len(out)>self.limit:
-            raise ValueError("Isotope cluster exceeds max_peaks in the product window")
+            raise ValueError("Isotope cluster exceeds max_peaks in the product window. Check the integration limits or increase max_peaks in the Python API if memory permits.")
         return out
 
     def transmit_windows(self, channels, shifts):
@@ -321,23 +324,29 @@ def elemental_peaks(masses, neutrons, probs, count, limit, support=False):
                      [n[0]*count], [p[0]**count])
     if len(p) == 2:
         if count+1>limit:
-            raise ValueError("Isotope cluster exceeds max_peaks")
+            raise ValueError("Isotope cluster exceeds max_peaks. Check molecular size and resolution; use fewer fragments or increase max_peaks in the Python API if memory permits.")
         k = np.arange(count+1, dtype=np.int64)
         v = power(p, count, support)
         mk = k.astype(object) if masses.dtype == object else k
         out = Peaks.aggregate(m[0]*(count-mk)+m[1]*mk,
                               n[0]*(count-k)+n[1]*k, v, support)
     else:
-        size = math.comb(count+len(p)-1, len(p)-1) if hasattr(math, "comb") else (
-            math.factorial(count+len(p)-1)//math.factorial(count)//math.factorial(len(p)-1))
-        if size > limit:
-            raise ValueError("Isotope cluster exceeds max_peaks")
+        # Count multinomial compositions without constructing enormous
+        # factorials on older Python versions. Stop as soon as the limit
+        # is exceeded; the count is monotonic for nonnegative atom counts.
+        size = 1
+        for i in range(1, len(p)):
+            size = size * (count + i) // i
+            if size > limit:
+                raise ValueError(f"Isotope cluster exceeds max_peaks ({limit:,}) for "
+                                 f"{count:,} atoms and {len(p)} isotopes. Check the formula "
+                                 "or increase max_peaks in the Python API if memory permits.")
         k = np.asarray(list(_compositions(count,len(p))), dtype=np.int64)
         v = (np.ones(len(k)) if support else
              np.exp(gammaln(count+1)-gammaln(k+1).sum(axis=1)+k@np.log(p)))
         out = Peaks.aggregate(k@m, k@n, v, support)
     if len(out) > limit:
-        raise ValueError("Isotope cluster exceeds max_peaks")
+        raise ValueError("Isotope cluster exceeds max_peaks. Check molecular size and resolution; use fewer fragments or increase max_peaks in the Python API if memory permits.")
     return out
 
 

@@ -3,6 +3,7 @@ import math
 from collections import defaultdict
 import numpy as np
 from isocor.base import require, positive, isotope_count_inchi
+from isocor.diagnostics import numeric_input
 from isocor.acquisition.resolution import RES_FORMULAS
 from decimal import Decimal, InvalidOperation
 
@@ -26,7 +27,7 @@ def peak_area(value):
             raise ValueError
         return area
     except (TypeError, ValueError, OverflowError):
-        raise ValueError(f"Invalid area {value!r}. Enter a finite nonnegative intensity.") from None
+        raise ValueError(f"Invalid area {value!r}. Enter a finite nonnegative intensity. Use 0 for a measured zero, not for an omitted measurement.") from None
 
 
 def area_vector(values):
@@ -136,7 +137,7 @@ def channel(row, prefix, peaks, spec, ppm, group_cache=None):
     if row.get(prefix + "resolution"):
         spec = dict(
             spec,
-            resolution=positive(float(row[prefix + "resolution"])),
+            resolution=numeric_input(row[prefix + "resolution"], prefix + "resolution", positive=True),
             model="constant",
         )
     def assigned_groups():
@@ -161,7 +162,7 @@ def channel(row, prefix, peaks, spec, ppm, group_cache=None):
             len(choices) == 1, "Multiple or missing peaks for M+" + index + ". Use m/z."
         )
     else:
-        x = positive(float(mass))
+        x = numeric_input(mass, prefix + "mz", positive=True)
         tol = max(0.00000051, x * positive(ppm) * 1e-6)
         choices = [
             g for g in assigned_groups() if min(g[3]) - tol <= x <= max(g[3]) + tol
